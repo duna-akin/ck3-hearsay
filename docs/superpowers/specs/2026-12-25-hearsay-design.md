@@ -37,7 +37,8 @@ v1 is deliberately small: **skills only**.
    through the shared localization key `SKILL_ITEM_VALUE` depend on what the player
    knows about that character:
    - **Known:** exact number, as now.
-   - **Rumored:** a vague but *true* value (see Display).
+   - **Faint rumor / Rumored / Reliable account:** a letter-grade range that is
+     broader the less certain the player is, and always true (see Display).
    - **Unknown:** `?`.
 2. The skill tooltip `SKILL_ITEM_TOOLTIP` (breakdown + effects) is replaced for rumored
    and unknown characters by a short text saying what the player knows and how to learn
@@ -47,15 +48,17 @@ v1 is deliberately small: **skills only**.
      (parents, children, siblings, spouses, grandparents, grandchildren); everyone in the
      player's court (courtiers and guests); the player's direct vassals; the player's
      liege; the player's councillors.
-   - **Automatically rumored (live check):** other landed rulers inside the player's top
-     liege's realm; independent rulers whose realms border the player's top realm; the
-     player's top liege.
+   - **Automatic baseline certainty (live check):** other landed rulers inside the
+     player's top liege's realm start at **Rumored**; independent rulers whose realms
+     border the player's top realm, and the player's top liege, start at **Faint rumor**.
+     Stored knowledge can raise someone above their baseline, never lower them below it.
    - **Learned, stored:** characters the player has learned about through events or
      meetings (below). Stored knowledge never decays in v1.
    - **Once known, stays known:** someone who was automatically known (e.g. a courtier)
      keeps known status after they leave court / stop being a vassal.
    - **Rumor events:** periodically, the player hears a rumor about a character they
-     don't know yet; that character becomes rumored. Flavored text (a merchant, a
+     don't know well; that character's certainty rises one step (Unknown → Faint rumor →
+     Rumored → Reliable account). Rumors never make someone Known; only meeting does. Flavored text (a merchant, a
      pilgrim, a letter from a vassal or courtier) that names the person and hints at their
      strongest skill. Candidates should be people the player plausibly cares about:
      rulers within diplomatic range, their heirs and spouses, and unmarried adult nobles
@@ -64,25 +67,59 @@ v1 is deliberately small: **skills only**.
      pilgrimage, tournament, etc.) as the player become known when it ends.
 4. **Succession (player's choice: secondhand inheritance).** When the player continues
    as an heir, everyone the previous character knew (stored or automatically known at
-   the moment of death) becomes **rumored** for the heir; rumored stays rumored. The
-   heir's own automatic known/rumored sets apply as usual. The heir does not inherit
-   "known" status directly. Knowledge belongs to the played character, so a succession
+   the moment of death) becomes a **Reliable account** for the heir; lower certainty
+   levels carry over unchanged. The heir's own automatic known/baseline sets apply as
+   usual. The heir does not inherit "Known" status directly. Knowledge belongs to the played character, so a succession
    hook must copy it across with that downgrade.
 5. **Single-player only** (Claude's call). Knowledge is tracked for the played character
    only; no per-player multiplayer handling.
 6. The AI is unaffected. AI characters keep perfect information; only what the player
    sees changes.
 
-## Display (rumored)
+## Display (player's choice: letter-grade ranges, in the style of obfusCKate)
 
-- Bands follow vanilla `NCharacter.SKILL_LEVELS_VALUES` (4/8/12/16):
-  terrible 0–4, poor 5–8, average 9–12, good 13–16, excellent 17+.
-- The value text must fit a 32 px wide list cell (`widget_skill_item_no_icon`), so a
-  rumored skill shows a short approximate number: `~2`, `~6`, `~10`, `~14`, `~18`, and
-  `20+` for very high values. (Builder's call to adjust the exact form after seeing it in
-  game, as long as it stays short, vague and never false.)
-- The rumored tooltip names the band in words and its range, e.g.
-  "Rumored to be a **Good** diplomat (13–16). Meet them in person to learn more."
+Grades follow vanilla `NCharacter.SKILL_LEVELS_VALUES` (4/8/12/16):
+
+| Grade | Skill | Vanilla level | Color |
+|-------|-------|---------------|-------|
+| F | 0–4 | terrible | grey |
+| D | 5–8 | poor | grey |
+| C | 9–12 | average | default |
+| B | 13–16 | good | green |
+| A | 17+ | excellent | gold |
+
+Certainty levels and what they show:
+
+| Certainty | Shown | Span |
+|-----------|-------|------|
+| Unknown | `?` | — |
+| Faint rumor | e.g. `D–B` | 3 grades |
+| Rumored | e.g. `C–B` | 2 grades |
+| Reliable account | e.g. `B` | 1 grade |
+| Known | e.g. `14` | exact |
+
+Rules:
+
+- **Always true:** the character's real grade is always inside the shown range.
+- **Not centered on the truth:** each character gets a random but fixed position of
+  their true grade within the span (per character, ideally per skill), so the middle
+  of the range never gives the answer away.
+- **Only narrows:** when certainty rises, the new, narrower range lies inside the old
+  one. It never jumps.
+- **Follows the character:** the range is computed from the current skill value, so it
+  stays true when skills change (aging, education, traits).
+- **Clamped at the ends:** a range never goes below F or above A (a faint rumor about a
+  great general shows `B–A`).
+- Ranges are at most 3 characters (`D–B`), which fits the 32 px list cell
+  (`widget_skill_item_no_icon`). Builder confirms in the first in-game test.
+- **Tooltip** (rumored levels) names the range in words and the certainty, e.g.
+  "Said to be between Average and Good (C–B). Your sources: hearsay." plus a line on
+  how to learn more (meet them in person). Unknown: "You know nothing reliable of
+  [name]."
+- Prior art: obfusCKate's
+  `localization/english/replace/gui/000_obf_character_window_l_english.yml` already
+  bands `SkillItem.GetValue` with `SelectLocalization` and `*_int32` comparisons inside
+  a localization key (game version 1.14), which supports the technical approach.
 
 ## Non-goals (v1)
 
@@ -146,8 +183,10 @@ before switching to approach 2.
 
 ## Decided
 
-- Approach 1; vague-but-true display; skills only; player knowledge only.
-- Succession: the heir inherits the predecessor's knowledge downgraded to rumored.
+- Approach 1; vague-but-true display as letter-grade ranges; skills only; player
+  knowledge only.
+- Succession: the heir inherits the predecessor's Known characters as Reliable
+  accounts; other certainty levels carry over unchanged.
 - Name: **Hearsay** (builder's call, made by Claude).
 - Local mod in this git repo; commits are single-line Conventional Commits with no body
   or attribution lines.
