@@ -43,3 +43,22 @@ hearsay_state = {
 		add = var:hearsay_b
 	}
 }
+
+# Military intelligence the player has on this ruler (root = the ruler being looked at).
+# 0 Unknown, 1 Faint estimate, 2 Estimate, 3 Good intelligence, 4 Exact (live only, never stored).
+hearsay_mil_level = {
+	value = 0
+	if = {
+		# Not initialised yet (e.g. a save from before the mod): show everything.
+		limit = { NOT = { exists = global_var:hearsay_player } }
+		value = 4
+	}
+	else_if = {
+		limit = { hearsay_mil_auto_exact_trigger = yes }
+		value = 4
+	}
+	else_if = {
+		limit = { has_variable = hearsay_mil }
+		value = var:hearsay_mil
+	}
+}

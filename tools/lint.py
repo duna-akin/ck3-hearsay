@@ -7,7 +7,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BOM = "\ufeff"
 CERT_WRITERS = ("hearsay_set_cert_at_least_effect", "hearsay_downgrade_known_effect")
-REQUIRED_EFFECTS = CERT_WRITERS
+MIL_WRITERS = ("hearsay_set_mil_at_least_effect", "hearsay_mil_inherit_effect")
+REQUIRED_EFFECTS = CERT_WRITERS + MIL_WRITERS
 
 
 def strip_comments_and_strings(text: str) -> str:
@@ -53,6 +54,7 @@ def lint() -> list[str]:
     effects, defined_events, used_events = {}, set(), set()
     our_on_actions, referenced_on_actions = set(), set()
     cert_writes = []
+    mil_writes = []
     for path in script_files():
         rel = path.relative_to(ROOT)
         raw = path.read_text(encoding="utf-8")
@@ -75,6 +77,8 @@ def lint() -> list[str]:
         for name, body in blocks.items():
             if re.search(r"name\s*=\s*hearsay_cert\b", body):
                 cert_writes.append((str(rel), name))
+            if re.search(r"name\s*=\s*hearsay_mil(?:_u)?\b", body):
+                mil_writes.append((str(rel), name))
         defined_events.update(re.findall(r"^(hearsay\.\d+)\s*=\s*\{", clean, re.M))
         used_events.update(re.findall(r"\b(?:id\s*=\s*|trigger_event\s*=\s*)(hearsay\.\d+)", clean))
 
@@ -84,6 +88,9 @@ def lint() -> list[str]:
     for rel, name in cert_writes:
         if name not in CERT_WRITERS:
             problems.append(f"{rel}: {name} writes hearsay_cert (only {', '.join(CERT_WRITERS)} may)")
+    for rel, name in mil_writes:
+        if name not in MIL_WRITERS:
+            problems.append(f"{rel}: {name} writes hearsay_mil (only {', '.join(MIL_WRITERS)} may)")
     for ev in sorted(used_events - defined_events):
         problems.append(f"event {ev} is triggered but not defined")
     for oa in sorted(n for n in referenced_on_actions if n.startswith("hearsay_") and n not in our_on_actions):

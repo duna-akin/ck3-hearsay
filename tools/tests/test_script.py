@@ -65,6 +65,69 @@ class TestScript(unittest.TestCase):
     def test_release_version(self):
         self.assertIn('version="1.0.0"', (ROOT / "descriptor.mod").read_text())
 
+    # --- military intelligence (Task 3) ---
+    def test_mil_written_only_in_setter(self):
+        self.assertEqual([x for x in lint.lint() if "hearsay_mil" in x], [])
+        self.assertEqual(lint.MIL_WRITERS, ("hearsay_set_mil_at_least_effect", "hearsay_mil_inherit_effect"))
+
+    def test_mil_setter_clamps_to_3(self):
+        body = blocks("common/scripted_effects/hearsay_effects.txt")["hearsay_set_mil_at_least_effect"]
+        self.assertRegex(body, r"name = hearsay_mil\s+value = \{\s*value = \$LEVEL\$\s+max = 3\s*\}")
+        self.assertIn("hearsay_assign_offsets_effect = yes", body)
+        self.assertRegex(body, r"name = hearsay_mil_u\s+value = \{ integer_range = \{ min = 0 max = 10 \} \}")
+
+    def test_mil_level_value(self):
+        body = blocks("common/script_values/hearsay_values.txt")["hearsay_mil_level"]
+        self.assertIn("NOT = { exists = global_var:hearsay_player }", body)
+        self.assertIn("hearsay_mil_auto_exact_trigger = yes", body)
+        self.assertIn("value = var:hearsay_mil", body)
+        trig = blocks("common/scripted_triggers/hearsay_triggers.txt")["hearsay_mil_auto_exact_trigger"]
+        self.assertIn("is_vassal_or_below_of = global_var:hearsay_player", trig)
+        self.assertIn("global_var:hearsay_player = { is_vassal_or_below_of = prev }", trig)
+
+    def test_mil_baseline_in_refresh(self):
+        body = blocks("common/scripted_effects/hearsay_effects.txt")["hearsay_refresh_effect"]
+        self.assertIn("hearsay_set_mil_at_least_effect = { LEVEL = 3 }", body)
+        self.assertRegex(
+            body,
+            r"every_neighboring_and_across_water_top_liege_realm_owner = \{\s*hearsay_set_cert_at_least_effect = \{ LEVEL = 1 \}\s*hearsay_set_mil_at_least_effect = \{ LEVEL = 1 \}",
+        )
+
+    def test_war_contact_weekly(self):
+        ticker = blocks("events/hearsay_ticker_events.txt")["hearsay.9000"]
+        self.assertIn("hearsay_mil_war_contact_effect = yes", ticker)
+        body = blocks("common/scripted_effects/hearsay_effects.txt")["hearsay_mil_war_contact_effect"]
+        self.assertIn("every_character_war", body)
+        self.assertIn("is_attacker = root", body)
+        self.assertRegex(body, r"every_war_defender = \{ hearsay_set_mil_at_least_effect = \{ LEVEL = 2 \} \}")
+        self.assertRegex(body, r"every_war_attacker = \{ hearsay_set_mil_at_least_effect = \{ LEVEL = 2 \} \}")
+
+    def test_battle_hook(self):
+        oa = blocks("common/on_action/hearsay_on_actions.txt")
+        self.assertIn("hearsay_on_combat_end", oa["on_combat_end_winner"])
+        self.assertIn("hearsay_on_combat_end", oa["on_combat_end_loser"])
+        body = oa["hearsay_on_combat_end"]
+        self.assertIn("side_primary_participant = global_var:hearsay_player", body)
+        self.assertIn("enemy_side.side_primary_participant = { hearsay_set_mil_at_least_effect = { LEVEL = 3 } }", body)
+
+    def test_foreign_succession_copy(self):
+        oa = blocks("common/on_action/hearsay_on_actions.txt")
+        self.assertIn("hearsay_mil_on_death", oa["on_death"])
+        body = oa["hearsay_mil_on_death"]
+        for needed in (
+            "exists = global_var:hearsay_player",
+            "has_variable = hearsay_mil",
+            "exists = primary_heir",
+            "NOT = { this = global_var:hearsay_player }",
+            "hearsay_mil_level < scope:hearsay_dead_ruler.var:hearsay_mil",
+            "hearsay_mil_inherit_effect = yes",
+        ):
+            self.assertIn(needed, body)
+        eff = blocks("common/scripted_effects/hearsay_effects.txt")["hearsay_mil_inherit_effect"]
+        u_at = eff.index("name = hearsay_mil_u")
+        set_at = eff.index("hearsay_set_mil_at_least_effect")
+        self.assertLess(u_at, set_at)
+
     def test_tracking_add_has_no_linear_scan(self):
         effects = blocks("common/scripted_effects/hearsay_effects.txt")
         self.assertNotIn("is_target_in_global_variable_list", effects["hearsay_set_cert_at_least_effect"])

@@ -1,5 +1,7 @@
 ﻿# Hearsay knowledge effects. Knowledge is stored on the character being known (single player).
 # var:hearsay_cert  1 Faint rumor, 2 Rumored, 3 Reliable account, 4 Known
+# var:hearsay_mil   1 Faint estimate, 2 Estimate, 3 Good intelligence (military intelligence, max 3)
+# var:hearsay_mil_u 0-10: fixed random position of the true strength inside a range (u/10)
 # var:hearsay_o3    0-2, var:hearsay_b 0-1: fixed random position of the true grade inside a range
 
 # Root = character. Gives them their fixed random offsets once.
@@ -33,6 +35,58 @@ hearsay_set_cert_at_least_effect = {
 		set_variable = {
 			name = hearsay_cert
 			value = $LEVEL$
+		}
+	}
+}
+
+# Root = character (a ruler). Raise stored military intelligence to at least LEVEL, never above 3;
+# never lowers it. The only effect (with hearsay_mil_inherit_effect) allowed to write hearsay_mil.
+hearsay_set_mil_at_least_effect = {
+	# Tracks the character once (shared with skill knowledge).
+	hearsay_assign_offsets_effect = yes
+	if = {
+		limit = { NOT = { has_variable = hearsay_mil_u } }
+		set_variable = {
+			name = hearsay_mil_u
+			value = { integer_range = { min = 0 max = 10 } }
+		}
+	}
+	if = {
+		limit = {
+			OR = {
+				NOT = { has_variable = hearsay_mil }
+				var:hearsay_mil < $LEVEL$
+			}
+		}
+		set_variable = {
+			name = hearsay_mil
+			value = {
+				value = $LEVEL$
+				max = 3
+			}
+		}
+	}
+}
+
+# Root = the heir of a foreign ruler, scope:hearsay_dead_ruler = that ruler (about to die).
+# Intelligence belongs to the realm: the heir takes the ruler's level and the same range position.
+hearsay_mil_inherit_effect = {
+	set_variable = {
+		name = hearsay_mil_u
+		value = scope:hearsay_dead_ruler.var:hearsay_mil_u
+	}
+	hearsay_set_mil_at_least_effect = { LEVEL = scope:hearsay_dead_ruler.var:hearsay_mil }
+}
+
+# Root = the player. Every ruler on the other side of the player's wars is at least an Estimate.
+hearsay_mil_war_contact_effect = {
+	every_character_war = {
+		if = {
+			limit = { is_attacker = root }
+			every_war_defender = { hearsay_set_mil_at_least_effect = { LEVEL = 2 } }
+		}
+		else = {
+			every_war_attacker = { hearsay_set_mil_at_least_effect = { LEVEL = 2 } }
 		}
 	}
 }
@@ -106,9 +160,12 @@ hearsay_refresh_effect = {
 				NOT = { this = root }
 			}
 			hearsay_set_cert_at_least_effect = { LEVEL = 2 }
+			# Military: rulers of the same top realm are well known (good intelligence).
+			hearsay_set_mil_at_least_effect = { LEVEL = 3 }
 		}
 		every_neighboring_and_across_water_top_liege_realm_owner = {
 			hearsay_set_cert_at_least_effect = { LEVEL = 1 }
+			hearsay_set_mil_at_least_effect = { LEVEL = 1 }
 		}
 	}
 	every_in_global_list = {

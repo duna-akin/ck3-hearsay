@@ -17,7 +17,13 @@ on_leave_court = {
 }
 
 on_death = {
-	on_actions = { hearsay_on_death }
+	on_actions = { hearsay_on_death hearsay_mil_on_death }
+}
+on_combat_end_winner = {
+	on_actions = { hearsay_on_combat_end }
+}
+on_combat_end_loser = {
+	on_actions = { hearsay_on_combat_end }
 }
 
 hearsay_on_game_start = {
@@ -78,5 +84,39 @@ hearsay_on_death = {
 	}
 	effect = {
 		hearsay_store_known_effect = yes
+	}
+}
+
+# Root = a ruler about to die. If the player has intelligence on their realm, the primary heir
+# inherits it (level and range position), unless the heir already knows more.
+hearsay_mil_on_death = {
+	trigger = {
+		exists = global_var:hearsay_player
+		has_variable = hearsay_mil
+		NOT = { this = global_var:hearsay_player }
+		exists = primary_heir
+	}
+	effect = {
+		save_scope_as = hearsay_dead_ruler
+		primary_heir = {
+			if = {
+				limit = {
+					NOT = { this = global_var:hearsay_player }
+					hearsay_mil_level < scope:hearsay_dead_ruler.var:hearsay_mil
+				}
+				hearsay_mil_inherit_effect = yes
+			}
+		}
+	}
+}
+
+# Root = a combat side. A battle the player's own army fought shows the enemy's forces clearly.
+hearsay_on_combat_end = {
+	trigger = {
+		exists = global_var:hearsay_player
+		side_primary_participant = global_var:hearsay_player
+	}
+	effect = {
+		enemy_side.side_primary_participant = { hearsay_set_mil_at_least_effect = { LEVEL = 3 } }
 	}
 }

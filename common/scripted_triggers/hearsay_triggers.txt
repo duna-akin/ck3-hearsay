@@ -20,3 +20,14 @@ hearsay_rumor_candidate_trigger = {
 	NOT = { this = global_var:hearsay_player }
 	hearsay_cert < 3
 }
+
+# Root = a character. True if the player always knows their military exactly (live check):
+# the player, anyone in the player's realm below them, and the player's liege chain.
+hearsay_mil_auto_exact_trigger = {
+	exists = global_var:hearsay_player
+	OR = {
+		this = global_var:hearsay_player
+		is_vassal_or_below_of = global_var:hearsay_player
+		global_var:hearsay_player = { is_vassal_or_below_of = prev }
+	}
+}
