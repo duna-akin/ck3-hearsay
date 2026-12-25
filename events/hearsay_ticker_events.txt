@@ -1,6 +1,6 @@
 ﻿namespace = hearsay
 
-# Monthly hidden ticker on the player (started by hearsay_start_effect). Stops by itself when the
+# Weekly hidden ticker (weekly so short activities are not missed) on the player (started by hearsay_start_effect). Stops by itself when the
 # character is no longer played.
 hearsay.9000 = {
 	hidden = yes
@@ -9,7 +9,7 @@ hearsay.9000 = {
 		set_variable = {
 			name = hearsay_ticker
 			value = yes
-			days = 45
+			days = 14
 		}
 		set_global_variable = {
 			name = hearsay_player
@@ -19,7 +19,7 @@ hearsay.9000 = {
 		hearsay_rumor_roll_effect = yes
 		trigger_event = {
 			id = hearsay.9000
-			days = 30
+			days = 7
 		}
 	}
 }

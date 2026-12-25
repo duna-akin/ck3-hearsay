@@ -16,6 +16,10 @@ on_leave_court = {
 	on_actions = { hearsay_on_leave_court }
 }
 
+on_death = {
+	on_actions = { hearsay_on_death }
+}
+
 hearsay_on_game_start = {
 	effect = {
 		every_player = { hearsay_start_effect = yes }
@@ -27,12 +31,19 @@ hearsay_on_game_start = {
 # court and vassals become Known again in the refresh below.
 hearsay_on_player_change = {
 	effect = {
-		every_in_global_list = {
-			variable = hearsay_tracked
-			hearsay_downgrade_known_effect = yes
-		}
-		scope:previous_player_character ?= {
-			every_close_family_member = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }
+		# Only on a real change of character (never on load or lobby exit).
+		if = {
+			limit = {
+				exists = scope:previous_player_character
+				NOT = { scope:previous_player_character = root }
+			}
+			every_in_global_list = {
+				variable = hearsay_tracked
+				hearsay_downgrade_known_effect = yes
+			}
+			scope:previous_player_character = {
+				every_close_family_member = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }
+			}
 		}
 		hearsay_start_effect = yes
 	}
@@ -51,4 +62,14 @@ hearsay_on_leave_court = {
 		scope:old_employer = global_var:hearsay_player
 	}
 	effect = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
+}
+
+# Root = the character about to die. If it is the player, store everyone they know exactly
+# before succession hands their court and vassals on, so the heir inherits them as Reliable accounts.
+hearsay_on_death = {
+	trigger = {
+		exists = global_var:hearsay_player
+		this = global_var:hearsay_player
+	}
+	effect = { hearsay_store_known_effect = yes }
 }

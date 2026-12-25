@@ -14,6 +14,8 @@ hearsay_assign_offsets_effect = {
 			name = hearsay_b
 			value = { integer_range = { min = 0 max = 1 } }
 		}
+		# Having offsets means already tracked, so no list scan is needed.
+		add_to_global_variable_list = { name = hearsay_tracked target = this }
 	}
 }
 
@@ -32,12 +34,6 @@ hearsay_set_cert_at_least_effect = {
 			name = hearsay_cert
 			value = $LEVEL$
 		}
-	}
-	if = {
-		limit = {
-			NOT = { is_target_in_global_variable_list = { name = hearsay_tracked target = this } }
-		}
-		add_to_global_variable_list = { name = hearsay_tracked target = this }
 	}
 }
 
@@ -71,14 +67,9 @@ hearsay_raise_cert_effect = {
 	}
 }
 
-# Root = the player. Remembers everyone they know exactly, sets the baseline for their realm and
-# neighbours, and drops dead characters from the tracked list.
-hearsay_refresh_effect = {
-	set_global_variable = {
-		name = hearsay_player
-		value = root
-	}
-	# Once known, stays known.
+# Root = the player. Stores everyone they currently know exactly as Known, so it outlasts the
+# relationship (and the player's death).
+hearsay_store_known_effect = {
 	every_close_family_member = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
 	every_spouse = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
 	every_courtier = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
@@ -92,6 +83,17 @@ hearsay_refresh_effect = {
 			hearsay_set_cert_at_least_effect = { LEVEL = 4 }
 		}
 	}
+}
+
+# Root = the player. Remembers everyone they know exactly, sets the baseline for their realm and
+# neighbours, and drops dead characters from the tracked list.
+hearsay_refresh_effect = {
+	set_global_variable = {
+		name = hearsay_player
+		value = root
+	}
+	# Once known, stays known.
+	hearsay_store_known_effect = yes
 	# Baseline: Rumored for rulers in the same top realm, Faint rumor for neighbours and the top liege.
 	top_liege = {
 		if = {
@@ -147,7 +149,7 @@ hearsay_start_effect = {
 		set_variable = {
 			name = hearsay_ticker
 			value = yes
-			days = 45
+			days = 14
 		}
 		trigger_event = {
 			id = hearsay.9000
@@ -159,7 +161,16 @@ hearsay_start_effect = {
 # Root = the player. Now and then, word reaches court about someone the player barely knows.
 hearsay_rumor_roll_effect = {
 	if = {
-		limit = { NOT = { has_variable = hearsay_rumor_cd } }
+		# The ticker runs weekly; roll at most once a month.
+		limit = {
+			NOT = { has_variable = hearsay_rumor_cd }
+			NOT = { has_variable = hearsay_rumor_month }
+		}
+		set_variable = {
+			name = hearsay_rumor_month
+			value = yes
+			days = 30
+		}
 		random = {
 			chance = 20
 			top_liege = {
