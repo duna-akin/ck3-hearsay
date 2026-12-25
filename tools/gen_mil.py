@@ -187,6 +187,7 @@ def _quality_blocks(keys: dict[str, str]) -> list[str]:
     keys["hearsay_mil_empty"] = ""
     keys["hearsay_mil_intel"] = "#S Intelligence:#! [ROOT.Char.Custom('HearsayMilLevelName')]\\n"
     keys["hearsay_mil_quality_unknown"] = "$hearsay_mil_intel$" + keys["hearsay_mil_quality_unknown"]
+    keys["hearsay_mil_flag"] = "x"
     keys["hearsay_mil_realm_note"] = "\\n[ROOT.Char.Custom('HearsayMilQuality')]"
     keys["hearsay_mil_q1"] = "$hearsay_mil_intel$[ROOT.Char.Custom('HearsayMilMix')][ROOT.Char.Custom('HearsayMilSome')]."
     keys["hearsay_mil_q2"] = (
@@ -207,6 +208,10 @@ def _quality_blocks(keys: dict[str, str]) -> list[str]:
             ("hearsay_mil_level = 1", "hearsay_mil_q1"),
             ("hearsay_mil_level = 2", "hearsay_mil_q2"),
             ("", "hearsay_mil_q3"),
+        ]),
+        _custom("HearsayMilExactFlag", "character", [
+            ("hearsay_mil_level >= 4", "hearsay_mil_flag"),
+            ("", "hearsay_mil_empty"),
         ]),
         _custom("HearsayMilRealmNote", "character", [
             ("hearsay_mil_level >= 4", "hearsay_mil_empty"),
@@ -300,9 +305,9 @@ SKIPPED = {
     "HOUSE_LIST_HEAD_MAX_MILITARY_STRENGTH",
 }
 STRENGTH_CALL = re.compile(r"\[([^\[\]|]*?)\.GetMilitaryStrengthText")
-LEVEL_EXPR = "FixedPointToInt( CharacterWindow.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) )"
+CW_EXACT = "Not( StringIsEmpty( CharacterWindow.GetCharacter.Custom('HearsayMilExactFlag') ) )"
 CW_TOOLTIP = (
-    f"[Select_CString( GreaterThanOrEqualTo_int32( {LEVEL_EXPR}, '(int32)4' ), "
+    f"[Select_CString( {CW_EXACT}, "
     "CharacterWindow.GetMilitaryStrengthTooltip, CharacterWindow.GetCharacter.Custom('HearsayMilQuality') )]"
 )
 
@@ -351,7 +356,7 @@ def build_lines() -> dict[str, str]:
     tip = index["CHARACTER_WINDOW_MILITARY_STRENGTH_TOOLTIP"][0]
     if "[CharacterWindow.GetMilitaryStrengthTooltip]" not in tip:
         raise SystemExit("CHARACTER_WINDOW_MILITARY_STRENGTH_TOOLTIP changed shape: " + tip)
-    gated = _gate_add_loc(tip, f"GreaterThanOrEqualTo_int32( {LEVEL_EXPR}, '(int32)4' )")
+    gated = _gate_add_loc(tip, CW_EXACT)
     out["CHARACTER_WINDOW_MILITARY_STRENGTH_TOOLTIP"] = gated.replace("[CharacterWindow.GetMilitaryStrengthTooltip]", CW_TOOLTIP)
     realm = out["COA_REALM_TOOLTIP_CHARACTER_ALIVE"]
     anchor = "[soldiers|E]\\n"

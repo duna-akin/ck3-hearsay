@@ -14,6 +14,7 @@
  hearsay_mil_def_range: "[ROOT.War.MakeScope.ScriptValue('hearsay_mil_defenders_low')|0]-[ROOT.War.MakeScope.ScriptValue('hearsay_mil_defenders_high')|0]"
  hearsay_mil_empty: ""
  hearsay_mil_intel: "#S Intelligence:#! [ROOT.Char.Custom('HearsayMilLevelName')]\n"
+ hearsay_mil_flag: "x"
  hearsay_mil_realm_note: "\n[ROOT.Char.Custom('HearsayMilQuality')]"
  hearsay_mil_q1: "$hearsay_mil_intel$[ROOT.Char.Custom('HearsayMilMix')][ROOT.Char.Custom('HearsayMilSome')]."
  hearsay_mil_q2: "$hearsay_mil_intel$Trained soldiers: [ROOT.Char.MakeScope.ScriptValue('hearsay_mil_share_band_low')|0]-[ROOT.Char.MakeScope.ScriptValue('hearsay_mil_share_band_high')|0]% of the host.\nFields: [ROOT.Char.Custom('HearsayMilTop')][ROOT.Char.Custom('HearsayMilField_heavy_infantry')][ROOT.Char.Custom('HearsayMilField_pikemen')][ROOT.Char.Custom('HearsayMilField_archers')][ROOT.Char.Custom('HearsayMilField_skirmishers')][ROOT.Char.Custom('HearsayMilField_heavy_cavalry')][ROOT.Char.Custom('HearsayMilField_light_cavalry')][ROOT.Char.Custom('HearsayMilField_archer_cavalry')][ROOT.Char.Custom('HearsayMilField_siege_weapon')][ROOT.Char.Custom('HearsayMilField_gunpowder')][ROOT.Char.Custom('HearsayMilField_peasant_militia')][ROOT.Char.Custom('HearsayMilField_camel_cavalry')][ROOT.Char.Custom('HearsayMilField_elephant_cavalry')][ROOT.Char.Custom('HearsayMilField_nomadic_horde')]."

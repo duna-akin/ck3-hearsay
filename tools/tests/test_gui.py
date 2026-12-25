@@ -58,7 +58,7 @@ class TestGui(unittest.TestCase):
                 context = text[max(0, m.start() - 200): m.end() + 50]
                 if any(a in context for a in allowed):
                     continue
-                self.assertIn("hearsay_mil", before, f"{rel}: unguarded {m.group(0)!r}")
+                self.assertRegex(before, r"hearsay_mil|HearsayMil", f"{rel}: unguarded {m.group(0)!r}")
 
     def test_bases_recorded(self):
         for rel, info in BASES.items():
@@ -81,11 +81,19 @@ class TestGui(unittest.TestCase):
             self.assertIn("[CharacterWindow.GetCharacter.Custom('HearsayMilStrength')]", text)
             self.assertIn("And( NotEqualTo_int32(CharacterWindow.GetMaxSoldiers, '(int32)0')", text)
 
+    def test_exact_check_uses_custom_loc(self):
+        # In game, a GUI ScriptValue('hearsay_mil_level') read 4 for unknown rulers while the
+        # custom loc path read 0: every exact check must go through the custom loc flag.
+        self.assertIn("Custom('HearsayMilExactFlag')", gui_patches.lvl("X"))
+        files = list((ROOT / "gui").glob("**/*.gui")) + [ROOT / "localization/replace/english/hearsay_mil_lines_l_english.yml"]
+        for f in files:
+            self.assertNotIn("ScriptValue( 'hearsay_mil_level' )", f.read_text(encoding="utf-8"), f.name)
+
     def test_miv_defender_rows_hidden_unless_exact(self):
         text = (ROOT / "gui/interaction_declare_war.gui").read_text(encoding="utf-8")
         for name in ("miv_defender_answering", "miv_defender_withheld", "miv_defender_betraying"):
             at = text.index(f'name = "{name}"')
-            self.assertIn("hearsay_mil_level", text[at: at + 400], name)
+            self.assertIn("HearsayMilExactFlag", text[at: at + 400], name)
 
     def test_declare_war_guards_top_liege(self):
         self.assertIn("DefenderTopLiegeMightJoinLater", gui_patches.DW_EXACT)

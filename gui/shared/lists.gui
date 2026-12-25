@@ -2059,7 +2059,7 @@ types Lists
 					align = nobaseline|center
 					autoresize = no
 					text = "[Character.Custom('HearsayMilStrength')]"
-					tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ), CharacterListItem.GetMilitaryStrengthTooltip, Character.Custom('HearsayMilQuality') )]"
+					tooltip = "[Select_CString( Not( StringIsEmpty( Character.Custom('HearsayMilExactFlag') ) ), CharacterListItem.GetMilitaryStrengthTooltip, Character.Custom('HearsayMilQuality') )]"
 					default_format = "#low"
 				}
 			}

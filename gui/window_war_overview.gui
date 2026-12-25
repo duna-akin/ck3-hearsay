@@ -1611,7 +1611,7 @@ hbox_soldiers_and_quality_small = {
 										layoutpolicy_vertical = growing
 
 										text_single = {
-	visible = "[Not( GreaterThanOrEqualTo_int32( FixedPointToInt( WarParticipantItem.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ) )]"
+	visible = "[Not( Not( StringIsEmpty( WarParticipantItem.GetCharacter.Custom('HearsayMilExactFlag') ) ) )]"
 	text = "[WarParticipantItem.GetCharacter.Custom('HearsayMilStrength')]"
 	tooltip = "[WarParticipantItem.GetCharacter.Custom('HearsayMilQuality')]"
 	default_format = "#high"
@@ -1619,7 +1619,7 @@ hbox_soldiers_and_quality_small = {
 	layoutpolicy_vertical = expanding
 }
 hbox_soldiers_and_quality_small = {
-	visible = "[GreaterThanOrEqualTo_int32( FixedPointToInt( WarParticipantItem.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' )]"
+	visible = "[Not( StringIsEmpty( WarParticipantItem.GetCharacter.Custom('HearsayMilExactFlag') ) )]"
 											datacontext = "[WarParticipantItem.GetComposition]"
 										}
 
@@ -1733,7 +1733,7 @@ hbox_soldiers_and_quality_small = {
 										layoutpolicy_vertical = growing
 
 										text_single = {
-	visible = "[Not( GreaterThanOrEqualTo_int32( FixedPointToInt( WarParticipantItem.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ) )]"
+	visible = "[Not( Not( StringIsEmpty( WarParticipantItem.GetCharacter.Custom('HearsayMilExactFlag') ) ) )]"
 	text = "[WarParticipantItem.GetCharacter.Custom('HearsayMilStrength')]"
 	tooltip = "[WarParticipantItem.GetCharacter.Custom('HearsayMilQuality')]"
 	default_format = "#high"
@@ -1741,7 +1741,7 @@ hbox_soldiers_and_quality_small = {
 	layoutpolicy_vertical = expanding
 }
 hbox_soldiers_and_quality_small = {
-	visible = "[GreaterThanOrEqualTo_int32( FixedPointToInt( WarParticipantItem.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' )]"
+	visible = "[Not( StringIsEmpty( WarParticipantItem.GetCharacter.Custom('HearsayMilExactFlag') ) )]"
 											datacontext = "[WarParticipantItem.GetComposition]"
 										}
 

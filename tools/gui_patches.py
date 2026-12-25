@@ -14,8 +14,8 @@ class AnchorError(Exception):
 
 def lvl(char: str) -> str:
     """GUI expression: the player knows this character's military exactly."""
-    return (f"GreaterThanOrEqualTo_int32( FixedPointToInt( {char}.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), "
-            "'(int32)4' )")
+    # Custom loc, not ScriptValue: in game the GUI ScriptValue read 4 for unknown rulers.
+    return f"Not( StringIsEmpty( {char}.Custom('HearsayMilExactFlag') ) )"
 
 
 def side_exact(war: str, side: str) -> str:

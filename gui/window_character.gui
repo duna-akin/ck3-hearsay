@@ -6555,7 +6555,7 @@ types CharacterWindow
 
 					progressbar_standard = {
 						name = "soldiers_max"
-						visible = "[And( NotEqualTo_int32(CharacterWindow.GetMaxSoldiers, '(int32)0'), GreaterThanOrEqualTo_int32( FixedPointToInt( CharacterWindow.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ) )]"
+						visible = "[And( NotEqualTo_int32(CharacterWindow.GetMaxSoldiers, '(int32)0'), Not( StringIsEmpty( CharacterWindow.GetCharacter.Custom('HearsayMilExactFlag') ) ) )]"
 						parentanchor = bottom|hcenter
 						position = { 0 5 }
 						size = { 33 8 }

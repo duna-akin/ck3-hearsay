@@ -71,14 +71,14 @@ class TestLines(unittest.TestCase):
     def test_character_window_tooltip(self):
         text = self.gen["CHARACTER_WINDOW_MILITARY_STRENGTH_TOOLTIP"]
         self.assertIn("Select_CString(", text)
-        self.assertIn("CharacterWindow.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' )", text)
+        self.assertIn("CharacterWindow.GetCharacter.Custom('HearsayMilExactFlag')", text)
         self.assertIn("CharacterWindow.GetMilitaryStrengthTooltip", text)
         self.assertIn("CharacterWindow.GetCharacter.Custom('HearsayMilQuality')", text)
         self.assertIn("AddLocalizationIf(", text)
         # More Interactive Vassals' replace version wins, and its vassal-strength part is gated.
         self.assertIn("MIV_BANNERMEN_STRENGTH", text)
         for part in re.findall(r"AddLocalizationIf\(.*?'[A-Z_]+' ?\)", text):
-            self.assertIn("hearsay_mil_level", part, part)
+            self.assertIn("HearsayMilExactFlag", part, part)
 
     def test_realm_tooltip_has_quality(self):
         text = self.gen["COA_REALM_TOOLTIP_CHARACTER_ALIVE"]
