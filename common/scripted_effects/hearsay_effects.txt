@@ -1,0 +1,157 @@
+﻿# Hearsay knowledge effects. Knowledge is stored on the character being known (single player).
+# var:hearsay_cert  1 Faint rumor, 2 Rumored, 3 Reliable account, 4 Known
+# var:hearsay_o3    0-2, var:hearsay_b 0-1: fixed random position of the true grade inside a range
+
+# Root = character. Gives them their fixed random offsets once.
+hearsay_assign_offsets_effect = {
+	if = {
+		limit = { NOT = { has_variable = hearsay_o3 } }
+		set_variable = {
+			name = hearsay_o3
+			value = { integer_range = { min = 0 max = 2 } }
+		}
+		set_variable = {
+			name = hearsay_b
+			value = { integer_range = { min = 0 max = 1 } }
+		}
+	}
+}
+
+# Root = character. Raise stored certainty to at least LEVEL; never lowers it.
+# The only effect (with hearsay_downgrade_known_effect) allowed to write hearsay_cert.
+hearsay_set_cert_at_least_effect = {
+	hearsay_assign_offsets_effect = yes
+	if = {
+		limit = {
+			OR = {
+				NOT = { has_variable = hearsay_cert }
+				var:hearsay_cert < $LEVEL$
+			}
+		}
+		set_variable = {
+			name = hearsay_cert
+			value = $LEVEL$
+		}
+	}
+	if = {
+		limit = {
+			NOT = { is_target_in_global_variable_list = { name = hearsay_tracked target = this } }
+		}
+		add_to_global_variable_list = { name = hearsay_tracked target = this }
+	}
+}
+
+# Root = character. Succession: a Known character becomes a Reliable account for the heir.
+hearsay_downgrade_known_effect = {
+	if = {
+		limit = {
+			has_variable = hearsay_cert
+			var:hearsay_cert >= 4
+		}
+		set_variable = {
+			name = hearsay_cert
+			value = 3
+		}
+	}
+}
+
+# Root = character. A rumor: one step more certain, never beyond Reliable account.
+hearsay_raise_cert_effect = {
+	if = {
+		limit = { hearsay_cert < 1 }
+		hearsay_set_cert_at_least_effect = { LEVEL = 1 }
+	}
+	else_if = {
+		limit = { hearsay_cert < 2 }
+		hearsay_set_cert_at_least_effect = { LEVEL = 2 }
+	}
+	else_if = {
+		limit = { hearsay_cert < 3 }
+		hearsay_set_cert_at_least_effect = { LEVEL = 3 }
+	}
+}
+
+# Root = the player. Remembers everyone they know exactly, sets the baseline for their realm and
+# neighbours, and drops dead characters from the tracked list.
+hearsay_refresh_effect = {
+	set_global_variable = {
+		name = hearsay_player
+		value = root
+	}
+	# Once known, stays known.
+	every_close_family_member = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
+	every_spouse = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
+	every_courtier = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
+	every_pool_guest = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
+	every_foreign_court_guest = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
+	every_vassal = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
+	every_councillor = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
+	liege ?= {
+		if = {
+			limit = { NOT = { this = root } }
+			hearsay_set_cert_at_least_effect = { LEVEL = 4 }
+		}
+	}
+	# Baseline: Rumored for rulers in the same top realm, Faint rumor for neighbours and the top liege.
+	top_liege = {
+		if = {
+			limit = { NOT = { this = root } }
+			hearsay_set_cert_at_least_effect = { LEVEL = 1 }
+		}
+		every_vassal_or_below = {
+			limit = {
+				is_landed = yes
+				NOT = { this = root }
+			}
+			hearsay_set_cert_at_least_effect = { LEVEL = 2 }
+		}
+		every_neighboring_and_across_water_top_liege_realm_owner = {
+			hearsay_set_cert_at_least_effect = { LEVEL = 1 }
+		}
+	}
+	every_in_global_list = {
+		variable = hearsay_tracked
+		limit = { is_alive = no }
+		add_to_temporary_list = hearsay_dead
+	}
+	every_in_list = {
+		list = hearsay_dead
+		save_temporary_scope_as = hearsay_dead_character
+		root = {
+			remove_list_global_variable = {
+				name = hearsay_tracked
+				target = scope:hearsay_dead_character
+			}
+		}
+	}
+}
+
+# Root = the player. Everyone at the same activity becomes Known.
+hearsay_attendance_effect = {
+	if = {
+		limit = { exists = involved_activity }
+		involved_activity = {
+			every_attending_character = {
+				limit = { NOT = { this = root } }
+				hearsay_set_cert_at_least_effect = { LEVEL = 4 }
+			}
+		}
+	}
+}
+
+# Root = the player. Refresh, and make sure the monthly ticker is running.
+hearsay_start_effect = {
+	hearsay_refresh_effect = yes
+	if = {
+		limit = { NOT = { has_variable = hearsay_ticker } }
+		set_variable = {
+			name = hearsay_ticker
+			value = yes
+			days = 45
+		}
+		trigger_event = {
+			id = hearsay.9000
+			days = 1
+		}
+	}
+}

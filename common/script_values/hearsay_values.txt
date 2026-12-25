@@ -1,8 +1,45 @@
-﻿# SPIKE (Task 2): 1 for the player, 0 for everyone else. Replaced in Task 3.
-hearsay_spike_value = {
+﻿﻿# Hearsay: what the player knows about this character (root = the character being looked at).
+# Read by localization/replace/english/hearsay_skill_l_english.yml.
+
+# 0 Unknown, 1 Faint rumor, 2 Rumored, 3 Reliable account, 4 Known (exact).
+hearsay_cert = {
 	value = 0
 	if = {
-		limit = { is_ai = no }
-		value = 1
+		# Not initialised yet (e.g. a save from before the mod): show everything.
+		limit = { NOT = { exists = global_var:hearsay_player } }
+		value = 4
+	}
+	else_if = {
+		limit = {
+			has_variable = hearsay_cert
+			var:hearsay_cert >= 4
+		}
+		value = 4
+	}
+	else_if = {
+		limit = { hearsay_auto_known_trigger = yes }
+		value = 4
+	}
+	else_if = {
+		limit = { has_variable = hearsay_cert }
+		value = var:hearsay_cert
+	}
+}
+
+# Packs certainty and the character's two fixed random offsets into one number for the display:
+# cert * 6 + o3 * 2 + b  (0-29; 24 and above means Known).
+hearsay_state = {
+	value = hearsay_cert
+	multiply = 6
+	if = {
+		limit = { has_variable = hearsay_o3 }
+		add = {
+			value = var:hearsay_o3
+			multiply = 2
+		}
+	}
+	if = {
+		limit = { has_variable = hearsay_b }
+		add = var:hearsay_b
 	}
 }

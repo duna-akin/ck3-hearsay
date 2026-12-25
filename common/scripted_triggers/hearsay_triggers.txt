@@ -1,0 +1,14 @@
+﻿# Root = a character. True if the player always knows them exactly (live check).
+hearsay_auto_known_trigger = {
+	exists = global_var:hearsay_player
+	OR = {
+		this = global_var:hearsay_player
+		is_courtier_of = global_var:hearsay_player
+		is_vassal_of = global_var:hearsay_player
+		is_close_family_of = global_var:hearsay_player
+		is_spouse_of = global_var:hearsay_player
+		is_councillor_of = global_var:hearsay_player
+		is_foreign_court_or_pool_guest_of = global_var:hearsay_player
+		global_var:hearsay_player.liege ?= this
+	}
+}

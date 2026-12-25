@@ -1,0 +1,54 @@
+﻿# Hearsay hooks. Each vanilla on_action gets our own on_action appended (they merge across files).
+
+on_game_start_after_lobby = {
+	on_actions = { hearsay_on_game_start }
+}
+
+on_player_character_change = {
+	on_actions = { hearsay_on_player_change }
+}
+
+quarterly_playable_pulse = {
+	on_actions = { hearsay_on_quarterly }
+}
+
+on_leave_court = {
+	on_actions = { hearsay_on_leave_court }
+}
+
+hearsay_on_game_start = {
+	effect = {
+		every_player = { hearsay_start_effect = yes }
+	}
+}
+
+# Root = new player character, scope:previous_player_character = the old one.
+# The heir inherits secondhand knowledge: Known becomes Reliable account. Their own family,
+# court and vassals become Known again in the refresh below.
+hearsay_on_player_change = {
+	effect = {
+		every_in_global_list = {
+			variable = hearsay_tracked
+			hearsay_downgrade_known_effect = yes
+		}
+		scope:previous_player_character ?= {
+			every_close_family_member = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }
+		}
+		hearsay_start_effect = yes
+	}
+}
+
+hearsay_on_quarterly = {
+	trigger = { is_ai = no }
+	effect = { hearsay_start_effect = yes }
+}
+
+# Root = the character leaving, scope:old_employer = the court they left.
+hearsay_on_leave_court = {
+	trigger = {
+		exists = global_var:hearsay_player
+		exists = scope:old_employer
+		scope:old_employer = global_var:hearsay_player
+	}
+	effect = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
+}

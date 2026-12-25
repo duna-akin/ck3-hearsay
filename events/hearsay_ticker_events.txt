@@ -1,0 +1,24 @@
+﻿namespace = hearsay
+
+# Monthly hidden ticker on the player (started by hearsay_start_effect). Stops by itself when the
+# character is no longer played.
+hearsay.9000 = {
+	hidden = yes
+	trigger = { is_ai = no }
+	immediate = {
+		set_variable = {
+			name = hearsay_ticker
+			value = yes
+			days = 45
+		}
+		set_global_variable = {
+			name = hearsay_player
+			value = root
+		}
+		hearsay_attendance_effect = yes
+		trigger_event = {
+			id = hearsay.9000
+			days = 30
+		}
+	}
+}
