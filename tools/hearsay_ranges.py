@@ -37,9 +37,9 @@ def _letter(index: int) -> str:
 
 
 def range_text(low: int, high: int) -> str:
-    if low == high:
-        return _letter(low)
-    return f"{_letter(low)}–{_letter(high)}"
+    # Size 14 (vanilla format DIE1) and a hyphen keep the range inside the skill cells.
+    inner = _letter(low) if low == high else f"{_letter(low)}-{_letter(high)}"
+    return f"#DIE1 {inner}#!"
 
 
 def range_words(low: int, high: int) -> str:

@@ -63,10 +63,10 @@ class TestRanges(unittest.TestCase):
             self.assertIn(be, range(2))
 
     def test_text(self):
-        self.assertEqual(range_text(1, 3), "#weak D#!–#P B#!")
-        self.assertEqual(range_text(2, 2), "C")
-        self.assertEqual(range_text(4, 5), "#color_goldy_yellow A#!–#color_porple S#!")
-        self.assertEqual(range_text(0, 0), "#weak F#!")
+        self.assertEqual(range_text(1, 3), "#DIE1 #weak D#!-#P B#!#!")
+        self.assertEqual(range_text(2, 2), "#DIE1 C#!")
+        self.assertEqual(range_text(4, 5), "#DIE1 #color_goldy_yellow A#!-#color_porple S#!#!")
+        self.assertEqual(range_text(0, 0), "#DIE1 #weak F#!#!")
 
     def test_words(self):
         self.assertEqual(range_words(2, 3), "between Average and Good")
