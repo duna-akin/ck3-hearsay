@@ -25,13 +25,13 @@ class TestLoc(unittest.TestCase):
     def test_every_display_code_has_both_leaves(self):
         for state, frame, value in itertools.product(range(24), range(12), range(0, 41)):
             code = gen_loc.display_code(state, frame, value)
-            self.assertIn(f"HEARSAY_V{code}", self.keys, (state, frame, value))
-            self.assertIn(f"HEARSAY_W{code}", self.keys, (state, frame, value))
+            self.assertIn(f"HSY_V{code}", self.keys, (state, frame, value))
+            self.assertIn(f"HSY_W{code}", self.keys, (state, frame, value))
 
     def test_value_leaf_matches_logic(self):
         for state, frame, value in itertools.product(range(24), range(10), range(0, 25)):
             cert, o3, b = state // 6, (state % 6) // 2, state % 2
-            text = self.keys[f"HEARSAY_V{gen_loc.display_code(state, frame, value)}"]
+            text = self.keys[f"HSY_V{gen_loc.display_code(state, frame, value)}"]
             if cert == 0:
                 self.assertEqual(text, "#DIE1 #weak ?#!#!")
             else:
@@ -39,19 +39,19 @@ class TestLoc(unittest.TestCase):
                 self.assertEqual(text, range_text(low, high), (state, frame, value))
 
     def test_word_leaf_names_range_and_source(self):
-        text = self.keys[f"HEARSAY_W{gen_loc.display_code(2 * 6, 1, 14)}"]
+        text = self.keys[f"HSY_W{gen_loc.display_code(2 * 6, 1, 14)}"]
         low, high = grade_range(3, 2, *effective_offsets(0, 0, 1))
         self.assertIn(f"Said to be {range_words(low, high)}.", text)
         self.assertIn("Your sources: rumor.", text)
         self.assertTrue(text.startswith("#T Diplomacy#!\\n"))
-        unknown = self.keys[f"HEARSAY_W{gen_loc.display_code(0, 2, 14)}"]
+        unknown = self.keys[f"HSY_W{gen_loc.display_code(0, 2, 14)}"]
         self.assertIn("You know nothing reliable", unknown)
 
     def test_top_level_value_expression(self):
         value = self.keys["SKILL_ITEM_VALUE"]
         self.assertIn("Character.MakeScope.ScriptValue( 'hearsay_state' )", value)
         self.assertIn("IntToString( SkillItem.GetValue )", value)
-        self.assertIn("Localize( Concatenate( 'HEARSAY_V'", value)
+        self.assertIn("Localize( Concatenate( 'HSY_V'", value)
 
     def test_vanilla_tooltip_preserved_when_known(self):
         tooltip = self.keys["SKILL_ITEM_TOOLTIP"]
@@ -61,7 +61,7 @@ class TestLoc(unittest.TestCase):
 
     def test_leaves_have_no_data_access(self):
         for key, text in self.keys.items():
-            if key.startswith(("HEARSAY_V", "HEARSAY_W", "HEARSAY_TT")):
+            if key.startswith(("HSY_V", "HSY_W", "HEARSAY_TT")):
                 self.assertNotIn("[", text, key)
 
     def test_brackets_balanced(self):

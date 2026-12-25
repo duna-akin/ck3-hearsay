@@ -3,7 +3,7 @@
 All data access happens in the two top-level keys (nested keys lose the GUI data context). They
 compute an integer display code from the character's packed knowledge state (script value
 hearsay_state), the skill's icon frame and its grade, then show the plain-text leaf key
-HEARSAY_V<code> (cell) or HEARSAY_W<code> (tooltip).
+HSY_V<code> (cell) or HSY_W<code> (tooltip).
 """
 
 import itertools
@@ -58,19 +58,19 @@ def _leaves(state: int, frame: int, grade: int) -> tuple[str, str]:
 def build() -> dict[str, str]:
     keys = {
         "SKILL_ITEM_VALUE": (f"[Select_CString( {EXACT}, IntToString( SkillItem.GetValue ), "
-                             f"Localize( Concatenate( 'HEARSAY_V', {CODE} ) ) )]"),
+                             f"Localize( Concatenate( 'HSY_V', {CODE} ) ) )]"),
         "SKILL_ITEM_TOOLTIP": (f"[Select_CString( {EXACT}, SkillItem.GetSkillBreakdownTooltip, "
-                               f"Localize( Concatenate( 'HEARSAY_W', {CODE} ) ) )]"
+                               f"Localize( Concatenate( 'HSY_W', {CODE} ) ) )]"
                                f"[Select_CString( {EXACT}, Concatenate( Localize( 'HEARSAY_TT_EFFECTS' ), "
                                "SkillItem.GetSkillEffects ), '' )]"),
         "HEARSAY_TT_EFFECTS": "\\n\\n#S Effects:#!\\n",
     }
     for state, frame, grade in itertools.product(STATES, FRAMES, range(len(GRADES))):
         code = (state * 10 + frame) * 6 + grade
-        keys[f"HEARSAY_V{code}"], keys[f"HEARSAY_W{code}"] = _leaves(state, frame, grade)
+        keys[f"HSY_V{code}"], keys[f"HSY_W{code}"] = _leaves(state, frame, grade)
     for frame, grade in itertools.product(FRAMES, range(len(GRADES))):
         code = (24 * 10 + frame) * 6 + grade
-        keys[f"HEARSAY_V{code}"], keys[f"HEARSAY_W{code}"] = "", ""
+        keys[f"HSY_V{code}"], keys[f"HSY_W{code}"] = "", ""
     return keys
 
 
