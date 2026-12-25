@@ -1,0 +1,5 @@
+﻿l_english:
+ SKILL_ITEM_VALUE: "[SelectLocalization( EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('hearsay_spike_value'), '(CFixedPoint)1' ), 'HEARSAY_SPIKE_ME', 'HEARSAY_SPIKE_OTHER' )]"
+ HEARSAY_SPIKE_ME: "[SkillItem.GetValue]"
+ HEARSAY_SPIKE_OTHER: "#weak D#!–#P B#!"
+ SKILL_ITEM_TOOLTIP: "Frame: [SkillItem.GetFrame]\n[SkillItem.GetSkillBreakdownTooltip]\n\n#S Effects:#!\n[SkillItem.GetSkillEffects]"

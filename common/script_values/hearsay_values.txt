@@ -1,0 +1,8 @@
+# SPIKE (Task 2): 1 for the player, 0 for everyone else. Replaced in Task 3.
+hearsay_spike_value = {
+	value = 0
+	if = {
+		limit = { is_ai = no }
+		value = 1
+	}
+}
