@@ -1,0 +1,53 @@
+"""Read the active launcher playset and find the winning version of localization keys."""
+import os
+import pathlib
+import re
+import sqlite3
+
+PDX = pathlib.Path(os.path.expanduser("~/.local/share/Paradox Interactive/Crusader Kings III"))
+GAME = pathlib.Path(os.path.expanduser("~/.local/share/Steam/steamapps/common/Crusader Kings III/game"))
+HEARSAY = pathlib.Path(__file__).resolve().parent.parent
+LOC_LINE = re.compile(r'^\s*([A-Za-z0-9_.\-]+):\d*\s*"(.*)"', re.M)
+
+
+def enabled_mod_dirs() -> list[pathlib.Path]:
+    """Enabled mods of the active playset, in load order (Hearsay itself excluded)."""
+    db = PDX / "launcher-v2.sqlite"
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    try:
+        rows = con.execute(
+            "select m.dirPath from playsets p join playsets_mods pm on pm.playsetId = p.id "
+            "join mods m on m.id = pm.modId where p.isActive = 1 and pm.enabled = 1 order by pm.position"
+        ).fetchall()
+    finally:
+        con.close()
+    dirs = [pathlib.Path(r[0]) for r in rows if r[0]]
+    return [d for d in dirs if d.resolve() != HEARSAY]
+
+
+def game_and_mod_dirs() -> list[pathlib.Path]:
+    return [GAME] + enabled_mod_dirs()
+
+
+def _loc_files(d: pathlib.Path):
+    base = d / "localization" / "english"
+    if not base.exists():
+        return [], []
+    files = sorted(base.rglob("*.yml"))
+    replace = [f for f in files if "replace" in f.relative_to(base).parts]
+    normal = [f for f in files if f not in replace]
+    return normal, replace
+
+
+def loc_index(dirs: list[pathlib.Path]) -> dict[str, tuple[str, pathlib.Path]]:
+    """key -> (text, file) of the winning definition: replace/ beats normal; later dir wins."""
+    normal, replace = {}, {}
+    for d in dirs:
+        n, r = _loc_files(d)
+        for files, target in ((n, normal), (r, replace)):
+            for f in files:
+                text = f.read_text(encoding="utf-8-sig", errors="replace")
+                for key, value in LOC_LINE.findall(text):
+                    target[key] = (value, f)
+    normal.update(replace)
+    return normal

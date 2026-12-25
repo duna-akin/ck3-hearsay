@@ -67,7 +67,7 @@ class TestMilRanges(unittest.TestCase):
             found = {
                 (int(lv), int(u)): float(v)
                 for lv, u, v in re.findall(
-                    r"hearsay_mil_level = (\d) hearsay_mil_u_val = (\d+) \} value = ([0-9.]+)", body
+                    r"hearsay_mil_level_eff = (\d) hearsay_mil_u_val = (\d+) \} value = ([0-9.]+)", body
                 )
             }
             self.assertEqual(len(found), len(RATIOS) * U_STEPS, name)

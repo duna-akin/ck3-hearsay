@@ -1,6 +1,9 @@
 """Generate Hearsay military-intelligence files. Usage: python3 tools/gen_mil.py [target ...]"""
 import pathlib
+import re
 import sys
+
+import playset
 
 from hearsay_mil import RATIOS, U_STEPS, factor_high, factor_low
 
@@ -11,14 +14,14 @@ LADDER = ((100000, 10000), (10000, 1000), (1000, 100), (100, 10))
 
 
 def _factor_block(name: str, fn) -> str:
-    lines = [f"{name} = {{", "\tvalue = 1"]
+    lines = [f"{name} = {{", "\tvalue = 1"]  # level 4 (exact): factor 1
     first = True
     for level in RATIOS:
         for u in range(U_STEPS):
             kw = "if" if first else "else_if"
             first = False
             lines.append(
-                f"\t{kw} = {{ limit = {{ hearsay_mil_level = {level} hearsay_mil_u_val = {u} }} value = {fn(level, u):.3f} }}"
+                f"\t{kw} = {{ limit = {{ hearsay_mil_level_eff = {level} hearsay_mil_u_val = {u} }} value = {fn(level, u):.3f} }}"
             )
     lines.append("}")
     return "\n".join(lines)
@@ -41,13 +44,23 @@ def build_values() -> str:
         "hearsay_mil_s = { value = current_military_strength }",
         "# Fixed random position u (0..10); 5 until assigned.",
         "hearsay_mil_u_val = {\n\tvalue = 5\n\tif = { limit = { has_variable = hearsay_mil_u } value = var:hearsay_mil_u }\n}",
+        "# Level used for range width: unknown (0) counts as faint (1) so side totals stay vague.",
+        "hearsay_mil_level_eff = {\n\tvalue = hearsay_mil_level\n\tmin = 1\n}",
         _factor_block("hearsay_mil_low_factor", factor_low),
         _factor_block("hearsay_mil_high_factor", factor_high),
         "hearsay_mil_low_raw = {\n\tvalue = hearsay_mil_s\n\tmultiply = hearsay_mil_low_factor\n}",
         "hearsay_mil_high_raw = {\n\tvalue = hearsay_mil_s\n\tmultiply = hearsay_mil_high_factor\n}",
         _rounded_block("hearsay_mil_low", "hearsay_mil_low_raw", "floor"),
         _rounded_block("hearsay_mil_high", "hearsay_mil_high_raw", "ceiling"),
+        "# War sides (root = war): sums of members' bounds; exact only if every member is exact.",
     ]
+    for side, it in (("attackers", "every_war_attacker"), ("defenders", "every_war_defender")):
+        any_it = it.replace("every_", "any_")
+        for part in ("low", "high", "s"):
+            parts.append(f"hearsay_mil_{side}_{part} = {{\n\tvalue = 0\n\t{it} = {{ add = hearsay_mil_{part} }}\n}}")
+        parts.append(
+            f"hearsay_mil_{side}_exact = {{\n\tvalue = 1\n\tif = {{ limit = {{ {any_it} = {{ hearsay_mil_level < 4 }} }} value = 0 }}\n}}"
+        )
     return "\n".join(parts) + "\n"
 
 
@@ -99,6 +112,14 @@ def build_loc() -> tuple[str, dict[str, str]]:
         keys[key] = words
         names.append((f"hearsay_mil_level = {level}" if level < 4 else "", key))
     blocks.append(_custom("HearsayMilLevelName", "character", names))
+    wsv = "[ROOT.War.MakeScope.ScriptValue('{}')|0]"
+    for side, name, short in (("attackers", "HearsayMilAttackers", "att"), ("defenders", "HearsayMilDefenders", "def")):
+        keys[f"hearsay_mil_{short}_exact"] = wsv.format(f"hearsay_mil_{side}_s")
+        keys[f"hearsay_mil_{short}_range"] = wsv.format(f"hearsay_mil_{side}_low") + "-" + wsv.format(f"hearsay_mil_{side}_high")
+        blocks.append(_custom(name, "war", [
+            (f"hearsay_mil_{side}_exact = 1", f"hearsay_mil_{short}_exact"),
+            ("", f"hearsay_mil_{short}_range"),
+        ]))
     blocks.append(_custom("HearsayMilQuality", "character", [
         ("hearsay_mil_level >= 4", "hearsay_mil_quality_exact"),
         ("", "hearsay_mil_quality_unknown"),
@@ -116,6 +137,46 @@ def write_loc() -> pathlib.Path:
     return write("common/customizable_localization/hearsay_mil_loc.txt", custom)
 
 
+# Keys that print strength through something other than a character's strength text.
+SKIPPED = {
+    "DYNASTIC_CYCLE_WINDOW_PORTRAIT_INDEPENDENT_RULER_POWER",
+    "SITUATION_PARTICIPANT_MILITARY",
+    "HOUSE_VIEW_MAX_MILITARY_STRENGTH",
+    "HOUSE_LIST_HEAD_MAX_MILITARY_STRENGTH",
+}
+STRENGTH_CALL = re.compile(r"\[([^\[\]|]*?)\.GetMilitaryStrengthText")
+LEVEL_EXPR = "FixedPointToInt( CharacterWindow.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) )"
+CW_TOOLTIP = (
+    f"[Select_CString( GreaterThanOrEqualTo_int32( {LEVEL_EXPR}, '(int32)4' ), "
+    "CharacterWindow.GetMilitaryStrengthTooltip, CharacterWindow.GetCharacter.Custom('HearsayMilQuality') )]"
+)
+
+
+def swap_strength(text: str) -> str:
+    return STRENGTH_CALL.sub(lambda m: f"[{m.group(1)}.Custom('HearsayMilStrength')", text)
+
+
+def build_lines() -> dict[str, str]:
+    index = playset.loc_index(playset.game_and_mod_dirs())
+    out = {}
+    for key, (text, _) in sorted(index.items()):
+        if key in SKIPPED or "GetMilitaryStrengthText" not in text:
+            continue
+        new = swap_strength(text)
+        if "GetMilitaryStrengthText" in new:
+            raise SystemExit(f"{key}: strength call in an unhandled form: {text}")
+        out[key] = new
+    tip = index["CHARACTER_WINDOW_MILITARY_STRENGTH_TOOLTIP"][0]
+    if "[CharacterWindow.GetMilitaryStrengthTooltip]" not in tip:
+        raise SystemExit("CHARACTER_WINDOW_MILITARY_STRENGTH_TOOLTIP changed shape: " + tip)
+    out["CHARACTER_WINDOW_MILITARY_STRENGTH_TOOLTIP"] = tip.replace("[CharacterWindow.GetMilitaryStrengthTooltip]", CW_TOOLTIP)
+    return out
+
+
+def write_lines() -> pathlib.Path:
+    return write("localization/replace/english/hearsay_mil_lines_l_english.yml", yml(build_lines()))
+
+
 def write(rel: str, text: str) -> pathlib.Path:
     path = ROOT / rel
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -126,6 +187,7 @@ def write(rel: str, text: str) -> pathlib.Path:
 TARGETS = {
     "values": lambda: write("common/script_values/hearsay_mil_values.txt", build_values()),
     "loc": write_loc,
+    "lines": write_lines,
 }
 
 

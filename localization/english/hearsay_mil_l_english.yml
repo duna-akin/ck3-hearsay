@@ -9,3 +9,7 @@
  hearsay_mil_level_2: "an estimate"
  hearsay_mil_level_3: "good intelligence"
  hearsay_mil_level_4: "exact"
+ hearsay_mil_att_exact: "[ROOT.War.MakeScope.ScriptValue('hearsay_mil_attackers_s')|0]"
+ hearsay_mil_att_range: "[ROOT.War.MakeScope.ScriptValue('hearsay_mil_attackers_low')|0]-[ROOT.War.MakeScope.ScriptValue('hearsay_mil_attackers_high')|0]"
+ hearsay_mil_def_exact: "[ROOT.War.MakeScope.ScriptValue('hearsay_mil_defenders_s')|0]"
+ hearsay_mil_def_range: "[ROOT.War.MakeScope.ScriptValue('hearsay_mil_defenders_low')|0]-[ROOT.War.MakeScope.ScriptValue('hearsay_mil_defenders_high')|0]"

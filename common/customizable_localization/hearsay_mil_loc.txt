@@ -37,6 +37,28 @@ HearsayMilLevelName = {
 		localization_key = hearsay_mil_level_4
 	}
 }
+HearsayMilAttackers = {
+	type = war
+	text = {
+		trigger = { hearsay_mil_attackers_exact = 1 }
+		localization_key = hearsay_mil_att_exact
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_att_range
+	}
+}
+HearsayMilDefenders = {
+	type = war
+	text = {
+		trigger = { hearsay_mil_defenders_exact = 1 }
+		localization_key = hearsay_mil_def_exact
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_def_range
+	}
+}
 HearsayMilQuality = {
 	type = character
 	text = {
