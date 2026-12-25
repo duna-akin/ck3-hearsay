@@ -1,4 +1,4 @@
-﻿﻿# Hearsay: what the player knows about this character (root = the character being looked at).
+﻿# Hearsay: what the player knows about this character (root = the character being looked at).
 # Read by localization/replace/english/hearsay_skill_l_english.yml.
 
 # 0 Unknown, 1 Faint rumor, 2 Rumored, 3 Reliable account, 4 Known (exact).

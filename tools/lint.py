@@ -58,6 +58,8 @@ def lint() -> list[str]:
         raw = path.read_text(encoding="utf-8")
         if not raw.startswith(BOM):
             problems.append(f"{rel}: missing UTF-8 BOM")
+        elif raw.startswith(BOM + BOM):
+            problems.append(f"{rel}: double UTF-8 BOM")
         clean = strip_comments_and_strings(raw)
         if clean.count("{") != clean.count("}"):
             problems.append(f"{rel}: unbalanced braces ({clean.count('{')} vs {clean.count('}')})")
