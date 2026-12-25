@@ -63,10 +63,493 @@ HearsayMilQuality = {
 	type = character
 	text = {
 		trigger = { hearsay_mil_level >= 4 }
-		localization_key = hearsay_mil_quality_exact
+		localization_key = hearsay_mil_q4
+	}
+	text = {
+		trigger = { hearsay_mil_level <= 0 }
+		localization_key = hearsay_mil_quality_unknown
+	}
+	text = {
+		trigger = { hearsay_mil_level = 1 }
+		localization_key = hearsay_mil_q1
+	}
+	text = {
+		trigger = { hearsay_mil_level = 2 }
+		localization_key = hearsay_mil_q2
 	}
 	text = {
 		fallback = yes
-		localization_key = hearsay_mil_quality_unknown
+		localization_key = hearsay_mil_q3
+	}
+}
+HearsayMilMix = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_maa_share < 15 }
+		localization_key = hearsay_mil_mix_0
+	}
+	text = {
+		trigger = { hearsay_mil_maa_share <= 40 }
+		localization_key = hearsay_mil_mix_1
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_mix_2
+	}
+}
+HearsayMilSome = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_heavy_infantry > 0 hearsay_mil_n_heavy_infantry >= hearsay_mil_top_n hearsay_mil_n_heavy_infantry >= hearsay_mil_s_some }
+		localization_key = hearsay_mil_some_heavy_infantry
+	}
+	text = {
+		trigger = { hearsay_mil_n_pikemen > 0 hearsay_mil_n_pikemen >= hearsay_mil_top_n hearsay_mil_n_pikemen >= hearsay_mil_s_some }
+		localization_key = hearsay_mil_some_pikemen
+	}
+	text = {
+		trigger = { hearsay_mil_n_archers > 0 hearsay_mil_n_archers >= hearsay_mil_top_n hearsay_mil_n_archers >= hearsay_mil_s_some }
+		localization_key = hearsay_mil_some_archers
+	}
+	text = {
+		trigger = { hearsay_mil_n_skirmishers > 0 hearsay_mil_n_skirmishers >= hearsay_mil_top_n hearsay_mil_n_skirmishers >= hearsay_mil_s_some }
+		localization_key = hearsay_mil_some_skirmishers
+	}
+	text = {
+		trigger = { hearsay_mil_n_heavy_cavalry > 0 hearsay_mil_n_heavy_cavalry >= hearsay_mil_top_n hearsay_mil_n_heavy_cavalry >= hearsay_mil_s_some }
+		localization_key = hearsay_mil_some_heavy_cavalry
+	}
+	text = {
+		trigger = { hearsay_mil_n_light_cavalry > 0 hearsay_mil_n_light_cavalry >= hearsay_mil_top_n hearsay_mil_n_light_cavalry >= hearsay_mil_s_some }
+		localization_key = hearsay_mil_some_light_cavalry
+	}
+	text = {
+		trigger = { hearsay_mil_n_archer_cavalry > 0 hearsay_mil_n_archer_cavalry >= hearsay_mil_top_n hearsay_mil_n_archer_cavalry >= hearsay_mil_s_some }
+		localization_key = hearsay_mil_some_archer_cavalry
+	}
+	text = {
+		trigger = { hearsay_mil_n_siege_weapon > 0 hearsay_mil_n_siege_weapon >= hearsay_mil_top_n hearsay_mil_n_siege_weapon >= hearsay_mil_s_some }
+		localization_key = hearsay_mil_some_siege_weapon
+	}
+	text = {
+		trigger = { hearsay_mil_n_gunpowder > 0 hearsay_mil_n_gunpowder >= hearsay_mil_top_n hearsay_mil_n_gunpowder >= hearsay_mil_s_some }
+		localization_key = hearsay_mil_some_gunpowder
+	}
+	text = {
+		trigger = { hearsay_mil_n_peasant_militia > 0 hearsay_mil_n_peasant_militia >= hearsay_mil_top_n hearsay_mil_n_peasant_militia >= hearsay_mil_s_some }
+		localization_key = hearsay_mil_some_peasant_militia
+	}
+	text = {
+		trigger = { hearsay_mil_n_camel_cavalry > 0 hearsay_mil_n_camel_cavalry >= hearsay_mil_top_n hearsay_mil_n_camel_cavalry >= hearsay_mil_s_some }
+		localization_key = hearsay_mil_some_camel_cavalry
+	}
+	text = {
+		trigger = { hearsay_mil_n_elephant_cavalry > 0 hearsay_mil_n_elephant_cavalry >= hearsay_mil_top_n hearsay_mil_n_elephant_cavalry >= hearsay_mil_s_some }
+		localization_key = hearsay_mil_some_elephant_cavalry
+	}
+	text = {
+		trigger = { hearsay_mil_n_nomadic_horde > 0 hearsay_mil_n_nomadic_horde >= hearsay_mil_top_n hearsay_mil_n_nomadic_horde >= hearsay_mil_s_some }
+		localization_key = hearsay_mil_some_nomadic_horde
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilTop = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_heavy_infantry > 0 hearsay_mil_n_heavy_infantry >= hearsay_mil_top_n }
+		localization_key = hearsay_mil_name_heavy_infantry
+	}
+	text = {
+		trigger = { hearsay_mil_n_pikemen > 0 hearsay_mil_n_pikemen >= hearsay_mil_top_n }
+		localization_key = hearsay_mil_name_pikemen
+	}
+	text = {
+		trigger = { hearsay_mil_n_archers > 0 hearsay_mil_n_archers >= hearsay_mil_top_n }
+		localization_key = hearsay_mil_name_archers
+	}
+	text = {
+		trigger = { hearsay_mil_n_skirmishers > 0 hearsay_mil_n_skirmishers >= hearsay_mil_top_n }
+		localization_key = hearsay_mil_name_skirmishers
+	}
+	text = {
+		trigger = { hearsay_mil_n_heavy_cavalry > 0 hearsay_mil_n_heavy_cavalry >= hearsay_mil_top_n }
+		localization_key = hearsay_mil_name_heavy_cavalry
+	}
+	text = {
+		trigger = { hearsay_mil_n_light_cavalry > 0 hearsay_mil_n_light_cavalry >= hearsay_mil_top_n }
+		localization_key = hearsay_mil_name_light_cavalry
+	}
+	text = {
+		trigger = { hearsay_mil_n_archer_cavalry > 0 hearsay_mil_n_archer_cavalry >= hearsay_mil_top_n }
+		localization_key = hearsay_mil_name_archer_cavalry
+	}
+	text = {
+		trigger = { hearsay_mil_n_siege_weapon > 0 hearsay_mil_n_siege_weapon >= hearsay_mil_top_n }
+		localization_key = hearsay_mil_name_siege_weapon
+	}
+	text = {
+		trigger = { hearsay_mil_n_gunpowder > 0 hearsay_mil_n_gunpowder >= hearsay_mil_top_n }
+		localization_key = hearsay_mil_name_gunpowder
+	}
+	text = {
+		trigger = { hearsay_mil_n_peasant_militia > 0 hearsay_mil_n_peasant_militia >= hearsay_mil_top_n }
+		localization_key = hearsay_mil_name_peasant_militia
+	}
+	text = {
+		trigger = { hearsay_mil_n_camel_cavalry > 0 hearsay_mil_n_camel_cavalry >= hearsay_mil_top_n }
+		localization_key = hearsay_mil_name_camel_cavalry
+	}
+	text = {
+		trigger = { hearsay_mil_n_elephant_cavalry > 0 hearsay_mil_n_elephant_cavalry >= hearsay_mil_top_n }
+		localization_key = hearsay_mil_name_elephant_cavalry
+	}
+	text = {
+		trigger = { hearsay_mil_n_nomadic_horde > 0 hearsay_mil_n_nomadic_horde >= hearsay_mil_top_n }
+		localization_key = hearsay_mil_name_nomadic_horde
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_top_none
+	}
+}
+HearsayMilField_heavy_infantry = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_heavy_infantry > 0 OR = { hearsay_mil_n_heavy_infantry < hearsay_mil_top_n } }
+		localization_key = hearsay_mil_field_heavy_infantry
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilLine_heavy_infantry = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_heavy_infantry > 0 hearsay_mil_level >= 4 }
+		localization_key = hearsay_mil_exact_heavy_infantry
+	}
+	text = {
+		trigger = { hearsay_mil_n_heavy_infantry > 0 }
+		localization_key = hearsay_mil_good_heavy_infantry
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilField_pikemen = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_pikemen > 0 OR = { hearsay_mil_n_pikemen < hearsay_mil_top_n AND = { hearsay_mil_n_heavy_infantry > 0 hearsay_mil_n_heavy_infantry >= hearsay_mil_top_n } } }
+		localization_key = hearsay_mil_field_pikemen
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilLine_pikemen = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_pikemen > 0 hearsay_mil_level >= 4 }
+		localization_key = hearsay_mil_exact_pikemen
+	}
+	text = {
+		trigger = { hearsay_mil_n_pikemen > 0 }
+		localization_key = hearsay_mil_good_pikemen
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilField_archers = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_archers > 0 OR = { hearsay_mil_n_archers < hearsay_mil_top_n AND = { hearsay_mil_n_heavy_infantry > 0 hearsay_mil_n_heavy_infantry >= hearsay_mil_top_n } AND = { hearsay_mil_n_pikemen > 0 hearsay_mil_n_pikemen >= hearsay_mil_top_n } } }
+		localization_key = hearsay_mil_field_archers
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilLine_archers = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_archers > 0 hearsay_mil_level >= 4 }
+		localization_key = hearsay_mil_exact_archers
+	}
+	text = {
+		trigger = { hearsay_mil_n_archers > 0 }
+		localization_key = hearsay_mil_good_archers
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilField_skirmishers = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_skirmishers > 0 OR = { hearsay_mil_n_skirmishers < hearsay_mil_top_n AND = { hearsay_mil_n_heavy_infantry > 0 hearsay_mil_n_heavy_infantry >= hearsay_mil_top_n } AND = { hearsay_mil_n_pikemen > 0 hearsay_mil_n_pikemen >= hearsay_mil_top_n } AND = { hearsay_mil_n_archers > 0 hearsay_mil_n_archers >= hearsay_mil_top_n } } }
+		localization_key = hearsay_mil_field_skirmishers
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilLine_skirmishers = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_skirmishers > 0 hearsay_mil_level >= 4 }
+		localization_key = hearsay_mil_exact_skirmishers
+	}
+	text = {
+		trigger = { hearsay_mil_n_skirmishers > 0 }
+		localization_key = hearsay_mil_good_skirmishers
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilField_heavy_cavalry = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_heavy_cavalry > 0 OR = { hearsay_mil_n_heavy_cavalry < hearsay_mil_top_n AND = { hearsay_mil_n_heavy_infantry > 0 hearsay_mil_n_heavy_infantry >= hearsay_mil_top_n } AND = { hearsay_mil_n_pikemen > 0 hearsay_mil_n_pikemen >= hearsay_mil_top_n } AND = { hearsay_mil_n_archers > 0 hearsay_mil_n_archers >= hearsay_mil_top_n } AND = { hearsay_mil_n_skirmishers > 0 hearsay_mil_n_skirmishers >= hearsay_mil_top_n } } }
+		localization_key = hearsay_mil_field_heavy_cavalry
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilLine_heavy_cavalry = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_heavy_cavalry > 0 hearsay_mil_level >= 4 }
+		localization_key = hearsay_mil_exact_heavy_cavalry
+	}
+	text = {
+		trigger = { hearsay_mil_n_heavy_cavalry > 0 }
+		localization_key = hearsay_mil_good_heavy_cavalry
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilField_light_cavalry = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_light_cavalry > 0 OR = { hearsay_mil_n_light_cavalry < hearsay_mil_top_n AND = { hearsay_mil_n_heavy_infantry > 0 hearsay_mil_n_heavy_infantry >= hearsay_mil_top_n } AND = { hearsay_mil_n_pikemen > 0 hearsay_mil_n_pikemen >= hearsay_mil_top_n } AND = { hearsay_mil_n_archers > 0 hearsay_mil_n_archers >= hearsay_mil_top_n } AND = { hearsay_mil_n_skirmishers > 0 hearsay_mil_n_skirmishers >= hearsay_mil_top_n } AND = { hearsay_mil_n_heavy_cavalry > 0 hearsay_mil_n_heavy_cavalry >= hearsay_mil_top_n } } }
+		localization_key = hearsay_mil_field_light_cavalry
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilLine_light_cavalry = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_light_cavalry > 0 hearsay_mil_level >= 4 }
+		localization_key = hearsay_mil_exact_light_cavalry
+	}
+	text = {
+		trigger = { hearsay_mil_n_light_cavalry > 0 }
+		localization_key = hearsay_mil_good_light_cavalry
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilField_archer_cavalry = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_archer_cavalry > 0 OR = { hearsay_mil_n_archer_cavalry < hearsay_mil_top_n AND = { hearsay_mil_n_heavy_infantry > 0 hearsay_mil_n_heavy_infantry >= hearsay_mil_top_n } AND = { hearsay_mil_n_pikemen > 0 hearsay_mil_n_pikemen >= hearsay_mil_top_n } AND = { hearsay_mil_n_archers > 0 hearsay_mil_n_archers >= hearsay_mil_top_n } AND = { hearsay_mil_n_skirmishers > 0 hearsay_mil_n_skirmishers >= hearsay_mil_top_n } AND = { hearsay_mil_n_heavy_cavalry > 0 hearsay_mil_n_heavy_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_light_cavalry > 0 hearsay_mil_n_light_cavalry >= hearsay_mil_top_n } } }
+		localization_key = hearsay_mil_field_archer_cavalry
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilLine_archer_cavalry = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_archer_cavalry > 0 hearsay_mil_level >= 4 }
+		localization_key = hearsay_mil_exact_archer_cavalry
+	}
+	text = {
+		trigger = { hearsay_mil_n_archer_cavalry > 0 }
+		localization_key = hearsay_mil_good_archer_cavalry
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilField_siege_weapon = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_siege_weapon > 0 OR = { hearsay_mil_n_siege_weapon < hearsay_mil_top_n AND = { hearsay_mil_n_heavy_infantry > 0 hearsay_mil_n_heavy_infantry >= hearsay_mil_top_n } AND = { hearsay_mil_n_pikemen > 0 hearsay_mil_n_pikemen >= hearsay_mil_top_n } AND = { hearsay_mil_n_archers > 0 hearsay_mil_n_archers >= hearsay_mil_top_n } AND = { hearsay_mil_n_skirmishers > 0 hearsay_mil_n_skirmishers >= hearsay_mil_top_n } AND = { hearsay_mil_n_heavy_cavalry > 0 hearsay_mil_n_heavy_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_light_cavalry > 0 hearsay_mil_n_light_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_archer_cavalry > 0 hearsay_mil_n_archer_cavalry >= hearsay_mil_top_n } } }
+		localization_key = hearsay_mil_field_siege_weapon
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilLine_siege_weapon = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_siege_weapon > 0 hearsay_mil_level >= 4 }
+		localization_key = hearsay_mil_exact_siege_weapon
+	}
+	text = {
+		trigger = { hearsay_mil_n_siege_weapon > 0 }
+		localization_key = hearsay_mil_good_siege_weapon
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilField_gunpowder = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_gunpowder > 0 OR = { hearsay_mil_n_gunpowder < hearsay_mil_top_n AND = { hearsay_mil_n_heavy_infantry > 0 hearsay_mil_n_heavy_infantry >= hearsay_mil_top_n } AND = { hearsay_mil_n_pikemen > 0 hearsay_mil_n_pikemen >= hearsay_mil_top_n } AND = { hearsay_mil_n_archers > 0 hearsay_mil_n_archers >= hearsay_mil_top_n } AND = { hearsay_mil_n_skirmishers > 0 hearsay_mil_n_skirmishers >= hearsay_mil_top_n } AND = { hearsay_mil_n_heavy_cavalry > 0 hearsay_mil_n_heavy_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_light_cavalry > 0 hearsay_mil_n_light_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_archer_cavalry > 0 hearsay_mil_n_archer_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_siege_weapon > 0 hearsay_mil_n_siege_weapon >= hearsay_mil_top_n } } }
+		localization_key = hearsay_mil_field_gunpowder
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilLine_gunpowder = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_gunpowder > 0 hearsay_mil_level >= 4 }
+		localization_key = hearsay_mil_exact_gunpowder
+	}
+	text = {
+		trigger = { hearsay_mil_n_gunpowder > 0 }
+		localization_key = hearsay_mil_good_gunpowder
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilField_peasant_militia = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_peasant_militia > 0 OR = { hearsay_mil_n_peasant_militia < hearsay_mil_top_n AND = { hearsay_mil_n_heavy_infantry > 0 hearsay_mil_n_heavy_infantry >= hearsay_mil_top_n } AND = { hearsay_mil_n_pikemen > 0 hearsay_mil_n_pikemen >= hearsay_mil_top_n } AND = { hearsay_mil_n_archers > 0 hearsay_mil_n_archers >= hearsay_mil_top_n } AND = { hearsay_mil_n_skirmishers > 0 hearsay_mil_n_skirmishers >= hearsay_mil_top_n } AND = { hearsay_mil_n_heavy_cavalry > 0 hearsay_mil_n_heavy_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_light_cavalry > 0 hearsay_mil_n_light_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_archer_cavalry > 0 hearsay_mil_n_archer_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_siege_weapon > 0 hearsay_mil_n_siege_weapon >= hearsay_mil_top_n } AND = { hearsay_mil_n_gunpowder > 0 hearsay_mil_n_gunpowder >= hearsay_mil_top_n } } }
+		localization_key = hearsay_mil_field_peasant_militia
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilLine_peasant_militia = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_peasant_militia > 0 hearsay_mil_level >= 4 }
+		localization_key = hearsay_mil_exact_peasant_militia
+	}
+	text = {
+		trigger = { hearsay_mil_n_peasant_militia > 0 }
+		localization_key = hearsay_mil_good_peasant_militia
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilField_camel_cavalry = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_camel_cavalry > 0 OR = { hearsay_mil_n_camel_cavalry < hearsay_mil_top_n AND = { hearsay_mil_n_heavy_infantry > 0 hearsay_mil_n_heavy_infantry >= hearsay_mil_top_n } AND = { hearsay_mil_n_pikemen > 0 hearsay_mil_n_pikemen >= hearsay_mil_top_n } AND = { hearsay_mil_n_archers > 0 hearsay_mil_n_archers >= hearsay_mil_top_n } AND = { hearsay_mil_n_skirmishers > 0 hearsay_mil_n_skirmishers >= hearsay_mil_top_n } AND = { hearsay_mil_n_heavy_cavalry > 0 hearsay_mil_n_heavy_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_light_cavalry > 0 hearsay_mil_n_light_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_archer_cavalry > 0 hearsay_mil_n_archer_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_siege_weapon > 0 hearsay_mil_n_siege_weapon >= hearsay_mil_top_n } AND = { hearsay_mil_n_gunpowder > 0 hearsay_mil_n_gunpowder >= hearsay_mil_top_n } AND = { hearsay_mil_n_peasant_militia > 0 hearsay_mil_n_peasant_militia >= hearsay_mil_top_n } } }
+		localization_key = hearsay_mil_field_camel_cavalry
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilLine_camel_cavalry = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_camel_cavalry > 0 hearsay_mil_level >= 4 }
+		localization_key = hearsay_mil_exact_camel_cavalry
+	}
+	text = {
+		trigger = { hearsay_mil_n_camel_cavalry > 0 }
+		localization_key = hearsay_mil_good_camel_cavalry
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilField_elephant_cavalry = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_elephant_cavalry > 0 OR = { hearsay_mil_n_elephant_cavalry < hearsay_mil_top_n AND = { hearsay_mil_n_heavy_infantry > 0 hearsay_mil_n_heavy_infantry >= hearsay_mil_top_n } AND = { hearsay_mil_n_pikemen > 0 hearsay_mil_n_pikemen >= hearsay_mil_top_n } AND = { hearsay_mil_n_archers > 0 hearsay_mil_n_archers >= hearsay_mil_top_n } AND = { hearsay_mil_n_skirmishers > 0 hearsay_mil_n_skirmishers >= hearsay_mil_top_n } AND = { hearsay_mil_n_heavy_cavalry > 0 hearsay_mil_n_heavy_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_light_cavalry > 0 hearsay_mil_n_light_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_archer_cavalry > 0 hearsay_mil_n_archer_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_siege_weapon > 0 hearsay_mil_n_siege_weapon >= hearsay_mil_top_n } AND = { hearsay_mil_n_gunpowder > 0 hearsay_mil_n_gunpowder >= hearsay_mil_top_n } AND = { hearsay_mil_n_peasant_militia > 0 hearsay_mil_n_peasant_militia >= hearsay_mil_top_n } AND = { hearsay_mil_n_camel_cavalry > 0 hearsay_mil_n_camel_cavalry >= hearsay_mil_top_n } } }
+		localization_key = hearsay_mil_field_elephant_cavalry
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilLine_elephant_cavalry = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_elephant_cavalry > 0 hearsay_mil_level >= 4 }
+		localization_key = hearsay_mil_exact_elephant_cavalry
+	}
+	text = {
+		trigger = { hearsay_mil_n_elephant_cavalry > 0 }
+		localization_key = hearsay_mil_good_elephant_cavalry
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilField_nomadic_horde = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_nomadic_horde > 0 OR = { hearsay_mil_n_nomadic_horde < hearsay_mil_top_n AND = { hearsay_mil_n_heavy_infantry > 0 hearsay_mil_n_heavy_infantry >= hearsay_mil_top_n } AND = { hearsay_mil_n_pikemen > 0 hearsay_mil_n_pikemen >= hearsay_mil_top_n } AND = { hearsay_mil_n_archers > 0 hearsay_mil_n_archers >= hearsay_mil_top_n } AND = { hearsay_mil_n_skirmishers > 0 hearsay_mil_n_skirmishers >= hearsay_mil_top_n } AND = { hearsay_mil_n_heavy_cavalry > 0 hearsay_mil_n_heavy_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_light_cavalry > 0 hearsay_mil_n_light_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_archer_cavalry > 0 hearsay_mil_n_archer_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_siege_weapon > 0 hearsay_mil_n_siege_weapon >= hearsay_mil_top_n } AND = { hearsay_mil_n_gunpowder > 0 hearsay_mil_n_gunpowder >= hearsay_mil_top_n } AND = { hearsay_mil_n_peasant_militia > 0 hearsay_mil_n_peasant_militia >= hearsay_mil_top_n } AND = { hearsay_mil_n_camel_cavalry > 0 hearsay_mil_n_camel_cavalry >= hearsay_mil_top_n } AND = { hearsay_mil_n_elephant_cavalry > 0 hearsay_mil_n_elephant_cavalry >= hearsay_mil_top_n } } }
+		localization_key = hearsay_mil_field_nomadic_horde
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
+HearsayMilLine_nomadic_horde = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_n_nomadic_horde > 0 hearsay_mil_level >= 4 }
+		localization_key = hearsay_mil_exact_nomadic_horde
+	}
+	text = {
+		trigger = { hearsay_mil_n_nomadic_horde > 0 }
+		localization_key = hearsay_mil_good_nomadic_horde
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
 	}
 }

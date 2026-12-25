@@ -5,7 +5,19 @@ import sys
 
 import playset
 
-from hearsay_mil import RATIOS, U_STEPS, factor_high, factor_low
+import functools
+
+from hearsay_mil import (
+    BAND,
+    MIX_HIGH,
+    MIX_LOW,
+    MIX_PHRASES,
+    RATIOS,
+    SOME_MIN_PCT,
+    U_STEPS,
+    factor_high,
+    factor_low,
+)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BOM = "\ufeff"
@@ -35,6 +47,84 @@ def _rounded_block(name: str, raw: str, op: str) -> str:
     lines.append(f"\telse = {{ {op} = yes }}")
     lines.append("}")
     return "\n".join(lines)
+
+
+@functools.lru_cache(maxsize=None)
+def base_types() -> dict[str, tuple[str, ...]]:
+    """Men-at-arms base type -> unit keys, from vanilla and enabled mods (last definition wins)."""
+    unit_type, order = {}, []
+    block = re.compile(r"^([A-Za-z0-9_]+)\s*=\s*\{(.*?)^\}", re.S | re.M)
+    for d in playset.game_and_mod_dirs():
+        folder = d / "common" / "men_at_arms_types"
+        if not folder.exists():
+            continue
+        for f in sorted(folder.glob("*.txt")):
+            text = f.read_text(encoding="utf-8-sig", errors="replace")
+            for name, body in block.findall(text):
+                m = re.search(r"^\ttype\s*=\s*([a-z_]+)", body, re.M)
+                if m:
+                    unit_type[name] = m.group(1)
+                    if m.group(1) not in order:
+                        order.append(m.group(1))
+    return {t: tuple(sorted(u for u, ut in unit_type.items() if ut == t)) for t in order
+            if any(ut == t for ut in unit_type.values())}
+
+
+@functools.lru_cache(maxsize=None)
+def _index():
+    return playset.loc_index(playset.game_and_mod_dirs())
+
+
+def type_names() -> dict[str, str]:
+    """Display text per base type: the game's own key (with its concept link) when it exists."""
+    return {t: (f"${t}$" if t in _index() else t.replace("_", " ")) for t in base_types()}
+
+
+def _u_factor_block(name: str, fn, level: int) -> str:
+    lines = [f"{name} = {{", "\tvalue = 1"]
+    for u in range(U_STEPS):
+        kw = "if" if u == 0 else "else_if"
+        lines.append(f"\t{kw} = {{ limit = {{ hearsay_mil_u_val = {u} }} value = {fn(level, u):.3f} }}")
+    lines.append("}")
+    return "\n".join(lines)
+
+
+def _good_bounds(prefix: str) -> list[str]:
+    return [
+        f"{prefix}_low_raw = {{\n\tvalue = {prefix}\n\tmultiply = hearsay_mil_good_low_factor\n}}",
+        f"{prefix}_high_raw = {{\n\tvalue = {prefix}\n\tmultiply = hearsay_mil_good_high_factor\n}}",
+        _rounded_block(f"{prefix}_low", f"{prefix}_low_raw", "floor"),
+        _rounded_block(f"{prefix}_high", f"{prefix}_high_raw", "ceiling"),
+    ]
+
+
+def build_quality_values() -> str:
+    types = base_types()
+    parts = [
+        HEADER.rstrip("\n"),
+        "# Army makeup (root = ruler). Men-at-arms are counted per base type; everything else in the",
+        "# strength (levies, provincial armies) is 'levies and others'.",
+        "hearsay_mil_maa = {\n\tvalue = 0\n\tevery_maa_regiment = { add = maa_current_troops_count }\n}",
+        "hearsay_mil_others = {\n\tvalue = hearsay_mil_s\n\tsubtract = hearsay_mil_maa\n\tmin = 0\n}",
+        "hearsay_mil_maa_share = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { hearsay_mil_s > 0 }\n"
+        "\t\tvalue = hearsay_mil_maa\n\t\tmultiply = 100\n\t\tdivide = hearsay_mil_s\n\t}\n\tmax = 100\n}",
+        f"hearsay_mil_s_some = {{\n\tvalue = hearsay_mil_s\n\tmultiply = {SOME_MIN_PCT}\n\tdivide = 100\n}}",
+        f"hearsay_mil_share_band_low = {{\n\tvalue = hearsay_mil_maa_share\n\tdivide = {BAND}\n\tfloor = yes\n"
+        f"\tmultiply = {BAND}\n\tmax = {100 - BAND}\n}}",
+        f"hearsay_mil_share_band_high = {{\n\tvalue = hearsay_mil_share_band_low\n\tadd = {BAND}\n}}",
+        _u_factor_block("hearsay_mil_good_low_factor", factor_low, 3),
+        _u_factor_block("hearsay_mil_good_high_factor", factor_high, 3),
+    ]
+    parts += _good_bounds("hearsay_mil_others")
+    for t, units in types.items():
+        ors = "\n".join(f"\t\t\t\tis_maa_type = {u}" for u in units)
+        parts.append(
+            f"hearsay_mil_n_{t} = {{\n\tvalue = 0\n\tevery_maa_regiment = {{\n\t\tlimit = {{\n\t\t\tOR = {{\n{ors}\n"
+            f"\t\t\t}}\n\t\t}}\n\t\tadd = maa_current_troops_count\n\t}}\n}}"
+        )
+        parts += _good_bounds(f"hearsay_mil_n_{t}")
+    parts.append("hearsay_mil_top_n = {\n\tvalue = 0\n" + "".join(f"\tmin = hearsay_mil_n_{t}\n" for t in types) + "}")
+    return "\n".join(parts) + "\n"
 
 
 def build_values() -> str:
@@ -90,6 +180,67 @@ def _custom(name: str, scope: str, branches: list[tuple[str, str]]) -> str:
     return "\n".join(lines)
 
 
+def _quality_blocks(keys: dict[str, str]) -> list[str]:
+    types, names = base_types(), type_names()
+    v = SV.format
+    keys["hearsay_mil_empty"] = ""
+    keys["hearsay_mil_q1"] = "[ROOT.Char.Custom('HearsayMilMix')][ROOT.Char.Custom('HearsayMilSome')]."
+    keys["hearsay_mil_q2"] = (
+        f"Trained soldiers: {v('hearsay_mil_share_band_low')}-{v('hearsay_mil_share_band_high')}% of the host.\\n"
+        "Fields: [ROOT.Char.Custom('HearsayMilTop')]"
+        + "".join(f"[ROOT.Char.Custom('HearsayMilField_{t}')]" for t in types) + "."
+    )
+    lines = "".join(f"[ROOT.Char.Custom('HearsayMilLine_{t}')]" for t in types)
+    keys["hearsay_mil_q3"] = f"Levies and others: {v('hearsay_mil_others_low')}-{v('hearsay_mil_others_high')}" + lines
+    keys["hearsay_mil_q4"] = f"Levies and others: {v('hearsay_mil_others')}" + lines
+    keys["hearsay_mil_top_none"] = "no trained soldiers"
+    for i, phrase in enumerate(MIX_PHRASES):
+        keys[f"hearsay_mil_mix_{i}"] = phrase
+    out = [
+        _custom("HearsayMilQuality", "character", [
+            ("hearsay_mil_level >= 4", "hearsay_mil_q4"),
+            ("hearsay_mil_level <= 0", "hearsay_mil_quality_unknown"),
+            ("hearsay_mil_level = 1", "hearsay_mil_q1"),
+            ("hearsay_mil_level = 2", "hearsay_mil_q2"),
+            ("", "hearsay_mil_q3"),
+        ]),
+        _custom("HearsayMilMix", "character", [
+            (f"hearsay_mil_maa_share < {MIX_LOW}", "hearsay_mil_mix_0"),
+            (f"hearsay_mil_maa_share <= {MIX_HIGH}", "hearsay_mil_mix_1"),
+            ("", "hearsay_mil_mix_2"),
+        ]),
+    ]
+    some, top = [], []
+    for t in types:
+        n = f"hearsay_mil_n_{t}"
+        keys[f"hearsay_mil_some_{t}"] = f", with some {names[t]}"
+        keys[f"hearsay_mil_name_{t}"] = names[t]
+        keys[f"hearsay_mil_field_{t}"] = f", {names[t]}"
+        keys[f"hearsay_mil_good_{t}"] = f"\\n{names[t]}: {v(n + '_low')}-{v(n + '_high')}"
+        keys[f"hearsay_mil_exact_{t}"] = f"\\n{names[t]}: {v(n)}"
+        is_top = f"{n} > 0 {n} >= hearsay_mil_top_n"
+        some.append((f"{is_top} {n} >= hearsay_mil_s_some", f"hearsay_mil_some_{t}"))
+        top.append((is_top, f"hearsay_mil_name_{t}"))
+    out.append(_custom("HearsayMilSome", "character", some + [("", "hearsay_mil_empty")]))
+    out.append(_custom("HearsayMilTop", "character", top + [("", "hearsay_mil_top_none")]))
+    earlier = []
+    for t in types:
+        n = f"hearsay_mil_n_{t}"
+        # Listed after the largest type: fielded, and not the one already named first.
+        not_top = " ".join([f"{n} < hearsay_mil_top_n"] + [f"AND = {{ hearsay_mil_n_{e} > 0 hearsay_mil_n_{e} >= hearsay_mil_top_n }}" for e in earlier])
+        out.append(_custom(f"HearsayMilField_{t}", "character", [
+            (f"{n} > 0 OR = {{ {not_top} }}", f"hearsay_mil_field_{t}"),
+            ("", "hearsay_mil_empty"),
+        ]))
+        out.append(_custom(f"HearsayMilLine_{t}", "character", [
+            (f"{n} > 0 hearsay_mil_level >= 4", f"hearsay_mil_exact_{t}"),
+            (f"{n} > 0", f"hearsay_mil_good_{t}"),
+            ("", "hearsay_mil_empty"),
+        ]))
+        earlier.append(t)
+    return out
+
+
 def build_loc() -> tuple[str, dict[str, str]]:
     """Customizable localization and its keys (Task 5 extends HearsayMilQuality)."""
     keys = {
@@ -97,7 +248,6 @@ def build_loc() -> tuple[str, dict[str, str]]:
         "hearsay_mil_unknown": "#weak ?#!",
         "hearsay_mil_range": SV.format("hearsay_mil_low") + "-" + SV.format("hearsay_mil_high"),
         "hearsay_mil_quality_unknown": "Nothing is known of their forces.",
-        "hearsay_mil_quality_exact": "",
     }
     blocks = [
         _custom("HearsayMilStrength", "character", [
@@ -120,10 +270,7 @@ def build_loc() -> tuple[str, dict[str, str]]:
             (f"hearsay_mil_{side}_exact = 1", f"hearsay_mil_{short}_exact"),
             ("", f"hearsay_mil_{short}_range"),
         ]))
-    blocks.append(_custom("HearsayMilQuality", "character", [
-        ("hearsay_mil_level >= 4", "hearsay_mil_quality_exact"),
-        ("", "hearsay_mil_quality_unknown"),
-    ]))
+    blocks += _quality_blocks(keys)
     return HEADER + "\n".join(blocks) + "\n", keys
 
 
@@ -188,6 +335,7 @@ TARGETS = {
     "values": lambda: write("common/script_values/hearsay_mil_values.txt", build_values()),
     "loc": write_loc,
     "lines": write_lines,
+    "quality": lambda: write("common/script_values/hearsay_mil_quality_values.txt", build_quality_values()),
 }
 
 

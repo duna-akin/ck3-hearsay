@@ -46,3 +46,36 @@ def mil_range(s: int, level: int, u: int) -> tuple[int, int]:
 
 def fmt_short(n: int) -> str:
     return str(int(n))
+
+
+# Army quality thresholds (shared with the generated script values and custom localization).
+MIX_LOW = 15  # men-at-arms share below this: "mostly levies"
+MIX_HIGH = 40  # up to this: "a mix"; above: "known for their trained soldiers"
+SOME_MIN_PCT = 10  # largest type mentioned when it is at least this share of the host
+BAND = 20  # width of the men-at-arms share band at Estimate level
+MIX_PHRASES = (
+    "Said to be mostly levies",
+    "Said to field a mix of levies and trained soldiers",
+    "Said to be known for their trained soldiers",
+)
+
+
+def maa_share(others: int, counts: dict[str, int]) -> float:
+    total = others + sum(counts.values())
+    return 100 * sum(counts.values()) / total if total else 0.0
+
+
+def faint_phrase(others: int, counts: dict[str, int]) -> str:
+    share = maa_share(others, counts)
+    phrase = MIX_PHRASES[0] if share < MIX_LOW else MIX_PHRASES[1] if share <= MIX_HIGH else MIX_PHRASES[2]
+    total = others + sum(counts.values())
+    if counts:
+        top = max(counts, key=lambda t: counts[t])
+        if counts[top] > 0 and counts[top] * 100 >= SOME_MIN_PCT * total:
+            phrase += f", with some {top}"
+    return phrase + "."
+
+
+def share_band(share: float) -> tuple[int, int]:
+    lo = min(int(share // BAND) * BAND, 100 - BAND)
+    return lo, lo + BAND

@@ -89,6 +89,62 @@ class TestMilRanges(unittest.TestCase):
         self.assertIn('hearsay_mil_exact: "[ROOT.Char.GetMilitaryStrengthText]"', yml)
         self.assertIn("[ROOT.Char.MakeScope.ScriptValue('hearsay_mil_low')|0]-[ROOT.Char.MakeScope.ScriptValue('hearsay_mil_high')|0]", yml)
 
+    # --- army quality (Task 5) ---
+    def test_base_types_from_files(self):
+        import gen_mil
+        types = gen_mil.base_types()
+        for t in ("heavy_infantry", "heavy_cavalry", "archers", "pikemen", "light_cavalry",
+                  "skirmishers", "siege_weapon", "archer_cavalry"):
+            self.assertIn(t, types)
+        self.assertNotIn("vanguard_attribute", types)
+        self.assertTrue(all(units for units in types.values()))
+
+    def test_faint_phrase_bands(self):
+        from hearsay_mil import faint_phrase
+        self.assertEqual(faint_phrase(900, {"heavy_cavalry": 100}),
+                         "Said to be mostly levies, with some heavy_cavalry.")
+        self.assertEqual(faint_phrase(700, {"heavy_cavalry": 300}),
+                         "Said to field a mix of levies and trained soldiers, with some heavy_cavalry.")
+        self.assertEqual(faint_phrase(400, {"archers": 50, "heavy_cavalry": 550}),
+                         "Said to be known for their trained soldiers, with some heavy_cavalry.")
+        self.assertEqual(faint_phrase(950, {"heavy_cavalry": 50}), "Said to be mostly levies.")
+        self.assertEqual(faint_phrase(0, {}), "Said to be mostly levies.")
+
+    def test_share_band_contains_truth(self):
+        from hearsay_mil import share_band
+        for share in (0, 19, 20, 99, 100):
+            lo, hi = share_band(share)
+            self.assertTrue(lo <= share <= hi and hi - lo == 20, (share, lo, hi))
+
+    def test_quality_keys_defined(self):
+        import gen_mil
+        custom, keys = gen_mil.build_loc()
+        used = set(re.findall(r"localization_key = (\w+)", custom))
+        self.assertEqual(used - set(keys), set())
+        cl = (ROOT / "common/customizable_localization/hearsay_mil_loc.txt").read_text(encoding="utf-8")
+        self.assertEqual(cl.lstrip("\ufeff"), custom)
+        names = gen_mil.type_names()
+        self.assertEqual(set(names), set(gen_mil.base_types()))
+        quality = custom.split("HearsayMilQuality = {")[1].split("\n}\n")[0]
+        for level in (1, 2):
+            self.assertIn(f"hearsay_mil_level = {level}", quality)
+        self.assertIn("fallback = yes\n\t\tlocalization_key = hearsay_mil_q3", quality)
+
+    def test_quality_values_per_type(self):
+        import gen_mil
+        body = lint.top_level_blocks(
+            (ROOT / "common/script_values/hearsay_mil_quality_values.txt").read_text(encoding="utf-8"))
+        for t, units in gen_mil.base_types().items():
+            n = body[f"hearsay_mil_n_{t}"]
+            self.assertIn("add = maa_current_troops_count", n)
+            for u in units:
+                self.assertIn(f"is_maa_type = {u}", n)
+            self.assertIn(f"hearsay_mil_n_{t}_low", body)
+            self.assertIn(f"hearsay_mil_n_{t}_high", body)
+        self.assertIn("hearsay_mil_others_low", body)
+        self.assertIn("min = 0", body["hearsay_mil_others"])
+        self.assertIn("max = 100", body["hearsay_mil_maa_share"])
+
     def test_spike_removed(self):
         for rel in (
             "common/script_values/hearsay_spike_values.txt",
