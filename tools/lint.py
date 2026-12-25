@@ -88,6 +88,11 @@ def lint() -> list[str]:
         problems.append(f"on_action {oa} is referenced but not defined")
 
     seen = {}
+    event_loc_refs = set()
+    for path in sorted((ROOT / "events").rglob("*.txt")) if (ROOT / "events").exists() else []:
+        clean = strip_comments_and_strings(path.read_text(encoding="utf-8"))
+        event_loc_refs.update(re.findall(r"\b(?:title|desc|custom_tooltip)\s*=\s*(hearsay[\w.]*)", clean))
+        event_loc_refs.update(re.findall(r"\bname\s*=\s*(hearsay\.[\w.]+)", clean))
     for path in loc_files():
         rel = path.relative_to(ROOT)
         raw = path.read_text(encoding="utf-8")
@@ -99,6 +104,8 @@ def lint() -> list[str]:
             elif key in seen:
                 problems.append(f"duplicate loc key {key} in {rel}")
             seen[key] = rel
+    for ref in sorted(event_loc_refs - set(seen)):
+        problems.append(f"loc key {ref} is used in events but not defined")
     return problems
 
 

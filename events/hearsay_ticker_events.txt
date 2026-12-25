@@ -16,6 +16,7 @@ hearsay.9000 = {
 			value = root
 		}
 		hearsay_attendance_effect = yes
+		hearsay_rumor_roll_effect = yes
 		trigger_event = {
 			id = hearsay.9000
 			days = 30

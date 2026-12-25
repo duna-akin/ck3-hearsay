@@ -155,3 +155,87 @@ hearsay_start_effect = {
 		}
 	}
 }
+
+# Root = the player. Now and then, word reaches court about someone the player barely knows.
+hearsay_rumor_roll_effect = {
+	if = {
+		limit = { NOT = { has_variable = hearsay_rumor_cd } }
+		random = {
+			chance = 20
+			top_liege = {
+				every_neighboring_and_across_water_top_liege_realm_owner = {
+					add_to_list = hearsay_pool
+					primary_heir ?= {
+						if = {
+							limit = { NOT = { is_in_list = hearsay_pool } }
+							add_to_list = hearsay_pool
+						}
+					}
+					primary_spouse ?= {
+						if = {
+							limit = { NOT = { is_in_list = hearsay_pool } }
+							add_to_list = hearsay_pool
+						}
+					}
+					every_courtier = {
+						limit = {
+							is_adult = yes
+							is_married = no
+							is_lowborn = no
+							age <= 35
+							NOT = { is_in_list = hearsay_pool }
+						}
+						add_to_list = hearsay_pool
+					}
+				}
+				every_vassal_or_below = {
+					limit = { highest_held_title_tier >= tier_duchy }
+					add_to_list = hearsay_pool
+				}
+				if = {
+					limit = { NOT = { is_in_list = hearsay_pool } }
+					add_to_list = hearsay_pool
+				}
+			}
+			random_in_list = {
+				list = hearsay_pool
+				limit = { hearsay_rumor_candidate_trigger = yes }
+				save_scope_as = hearsay_subject
+			}
+			if = {
+				limit = { exists = scope:hearsay_subject }
+				set_variable = {
+					name = hearsay_rumor_cd
+					value = yes
+					days = 90
+				}
+				random_list = {
+					40 = { trigger_event = hearsay.0001 }
+					40 = { trigger_event = hearsay.0002 }
+					20 = {
+						trigger = {
+							OR = {
+								any_vassal = { is_adult = yes }
+								any_courtier = { is_adult = yes }
+							}
+						}
+						if = {
+							limit = { any_vassal = { is_adult = yes } }
+							random_vassal = {
+								limit = { is_adult = yes }
+								save_scope_as = hearsay_messenger
+							}
+						}
+						else = {
+							random_courtier = {
+								limit = { is_adult = yes }
+								save_scope_as = hearsay_messenger
+							}
+						}
+						trigger_event = hearsay.0003
+					}
+				}
+			}
+		}
+	}
+}

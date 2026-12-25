@@ -1,0 +1,131 @@
+﻿namespace = hearsay
+
+# Rumor events, triggered from hearsay_rumor_roll_effect with scope:hearsay_subject (and
+# scope:hearsay_messenger for the letter). Each makes the player one step more certain about them.
+
+hearsay.0001 = {
+	type = character_event
+	title = hearsay.0001.t
+	desc = {
+		desc = hearsay.0001.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:hearsay_subject = { diplomacy >= martial diplomacy >= stewardship diplomacy >= intrigue diplomacy >= learning diplomacy >= prowess } }
+				desc = hearsay_hint_diplomacy
+			}
+			triggered_desc = {
+				trigger = { scope:hearsay_subject = { martial >= diplomacy martial >= stewardship martial >= intrigue martial >= learning martial >= prowess } }
+				desc = hearsay_hint_martial
+			}
+			triggered_desc = {
+				trigger = { scope:hearsay_subject = { stewardship >= diplomacy stewardship >= martial stewardship >= intrigue stewardship >= learning stewardship >= prowess } }
+				desc = hearsay_hint_stewardship
+			}
+			triggered_desc = {
+				trigger = { scope:hearsay_subject = { intrigue >= diplomacy intrigue >= martial intrigue >= stewardship intrigue >= learning intrigue >= prowess } }
+				desc = hearsay_hint_intrigue
+			}
+			triggered_desc = {
+				trigger = { scope:hearsay_subject = { learning >= diplomacy learning >= martial learning >= stewardship learning >= intrigue learning >= prowess } }
+				desc = hearsay_hint_learning
+			}
+			desc = hearsay_hint_prowess
+		}
+	}
+	theme = court
+	left_portrait = {
+		character = scope:hearsay_subject
+		animation = personality_rational
+	}
+	option = {
+		name = hearsay.0001.a
+		custom_tooltip = hearsay_learned_tt
+		scope:hearsay_subject = { hearsay_raise_cert_effect = yes }
+	}
+}
+
+hearsay.0002 = {
+	type = character_event
+	title = hearsay.0002.t
+	desc = {
+		desc = hearsay.0002.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:hearsay_subject = { diplomacy >= martial diplomacy >= stewardship diplomacy >= intrigue diplomacy >= learning diplomacy >= prowess } }
+				desc = hearsay_hint_diplomacy
+			}
+			triggered_desc = {
+				trigger = { scope:hearsay_subject = { martial >= diplomacy martial >= stewardship martial >= intrigue martial >= learning martial >= prowess } }
+				desc = hearsay_hint_martial
+			}
+			triggered_desc = {
+				trigger = { scope:hearsay_subject = { stewardship >= diplomacy stewardship >= martial stewardship >= intrigue stewardship >= learning stewardship >= prowess } }
+				desc = hearsay_hint_stewardship
+			}
+			triggered_desc = {
+				trigger = { scope:hearsay_subject = { intrigue >= diplomacy intrigue >= martial intrigue >= stewardship intrigue >= learning intrigue >= prowess } }
+				desc = hearsay_hint_intrigue
+			}
+			triggered_desc = {
+				trigger = { scope:hearsay_subject = { learning >= diplomacy learning >= martial learning >= stewardship learning >= intrigue learning >= prowess } }
+				desc = hearsay_hint_learning
+			}
+			desc = hearsay_hint_prowess
+		}
+	}
+	theme = court
+	left_portrait = {
+		character = scope:hearsay_subject
+		animation = personality_rational
+	}
+	option = {
+		name = hearsay.0002.a
+		custom_tooltip = hearsay_learned_tt
+		scope:hearsay_subject = { hearsay_raise_cert_effect = yes }
+	}
+}
+
+hearsay.0003 = {
+	type = character_event
+	title = hearsay.0003.t
+	desc = {
+		desc = hearsay.0003.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:hearsay_subject = { diplomacy >= martial diplomacy >= stewardship diplomacy >= intrigue diplomacy >= learning diplomacy >= prowess } }
+				desc = hearsay_hint_diplomacy
+			}
+			triggered_desc = {
+				trigger = { scope:hearsay_subject = { martial >= diplomacy martial >= stewardship martial >= intrigue martial >= learning martial >= prowess } }
+				desc = hearsay_hint_martial
+			}
+			triggered_desc = {
+				trigger = { scope:hearsay_subject = { stewardship >= diplomacy stewardship >= martial stewardship >= intrigue stewardship >= learning stewardship >= prowess } }
+				desc = hearsay_hint_stewardship
+			}
+			triggered_desc = {
+				trigger = { scope:hearsay_subject = { intrigue >= diplomacy intrigue >= martial intrigue >= stewardship intrigue >= learning intrigue >= prowess } }
+				desc = hearsay_hint_intrigue
+			}
+			triggered_desc = {
+				trigger = { scope:hearsay_subject = { learning >= diplomacy learning >= martial learning >= stewardship learning >= intrigue learning >= prowess } }
+				desc = hearsay_hint_learning
+			}
+			desc = hearsay_hint_prowess
+		}
+	}
+	theme = court
+	left_portrait = {
+		character = scope:hearsay_subject
+		animation = personality_rational
+	}
+	right_portrait = {
+		character = scope:hearsay_messenger
+		animation = personality_honorable
+	}
+	option = {
+		name = hearsay.0003.a
+		custom_tooltip = hearsay_learned_tt
+		scope:hearsay_subject = { hearsay_raise_cert_effect = yes }
+	}
+}
