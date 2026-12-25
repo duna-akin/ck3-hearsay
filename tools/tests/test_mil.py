@@ -74,6 +74,21 @@ class TestMilRanges(unittest.TestCase):
             for (lv, u), v in found.items():
                 self.assertAlmostEqual(v, fn(lv, u), places=4, msg=(name, lv, u))
 
+    def test_custom_loc_keys_defined(self):
+        cl = (ROOT / "common/customizable_localization/hearsay_mil_loc.txt").read_text(encoding="utf-8")
+        yml = (ROOT / "localization/english/hearsay_mil_l_english.yml").read_text(encoding="utf-8")
+        keys = set(re.findall(r"^ ([A-Za-z0-9_.]+):\d*\s*\"", yml, re.M))
+        used = set(re.findall(r"localization_key = (\w+)", cl))
+        self.assertTrue(used)
+        self.assertEqual(used - keys, set())
+        for name in ("HearsayMilStrength", "HearsayMilLevelName", "HearsayMilQuality"):
+            self.assertIn(name + " = {", cl)
+
+    def test_strength_keys(self):
+        yml = (ROOT / "localization/english/hearsay_mil_l_english.yml").read_text(encoding="utf-8")
+        self.assertIn('hearsay_mil_exact: "[ROOT.Char.GetMilitaryStrengthText]"', yml)
+        self.assertIn("[ROOT.Char.MakeScope.ScriptValue('hearsay_mil_low')|0]-[ROOT.Char.MakeScope.ScriptValue('hearsay_mil_high')|0]", yml)
+
     def test_spike_removed(self):
         for rel in (
             "common/script_values/hearsay_spike_values.txt",

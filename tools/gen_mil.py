@@ -51,6 +51,71 @@ def build_values() -> str:
     return "\n".join(parts) + "\n"
 
 
+SV = "[ROOT.Char.MakeScope.ScriptValue('{}')|0]"
+
+LEVEL_NAMES = {
+    0: "nothing known",
+    1: "a faint estimate",
+    2: "an estimate",
+    3: "good intelligence",
+    4: "exact",
+}
+
+
+def _custom(name: str, scope: str, branches: list[tuple[str, str]]) -> str:
+    """branches: (trigger or '' for fallback, localization key)."""
+    lines = [f"{name} = {{", f"\ttype = {scope}"]
+    for trigger, key in branches:
+        lines.append("\ttext = {")
+        if trigger:
+            lines.append(f"\t\ttrigger = {{ {trigger} }}")
+        else:
+            lines.append("\t\tfallback = yes")
+        lines.append(f"\t\tlocalization_key = {key}")
+        lines.append("\t}")
+    lines.append("}")
+    return "\n".join(lines)
+
+
+def build_loc() -> tuple[str, dict[str, str]]:
+    """Customizable localization and its keys (Task 5 extends HearsayMilQuality)."""
+    keys = {
+        "hearsay_mil_exact": "[ROOT.Char.GetMilitaryStrengthText]",
+        "hearsay_mil_unknown": "#weak ?#!",
+        "hearsay_mil_range": SV.format("hearsay_mil_low") + "-" + SV.format("hearsay_mil_high"),
+        "hearsay_mil_quality_unknown": "Nothing is known of their forces.",
+        "hearsay_mil_quality_exact": "",
+    }
+    blocks = [
+        _custom("HearsayMilStrength", "character", [
+            ("hearsay_mil_level >= 4", "hearsay_mil_exact"),
+            ("hearsay_mil_level <= 0", "hearsay_mil_unknown"),
+            ("", "hearsay_mil_range"),
+        ]),
+    ]
+    names = []
+    for level, words in LEVEL_NAMES.items():
+        key = f"hearsay_mil_level_{level}"
+        keys[key] = words
+        names.append((f"hearsay_mil_level = {level}" if level < 4 else "", key))
+    blocks.append(_custom("HearsayMilLevelName", "character", names))
+    blocks.append(_custom("HearsayMilQuality", "character", [
+        ("hearsay_mil_level >= 4", "hearsay_mil_quality_exact"),
+        ("", "hearsay_mil_quality_unknown"),
+    ]))
+    return HEADER + "\n".join(blocks) + "\n", keys
+
+
+def yml(keys: dict[str, str]) -> str:
+    return "l_english:\n" + "".join(f' {k}: "{v}"\n' for k, v in keys.items())
+
+
+def write_loc() -> pathlib.Path:
+    custom, keys = build_loc()
+    write("localization/english/hearsay_mil_l_english.yml", yml(keys))
+    return write("common/customizable_localization/hearsay_mil_loc.txt", custom)
+
+
 def write(rel: str, text: str) -> pathlib.Path:
     path = ROOT / rel
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -60,6 +125,7 @@ def write(rel: str, text: str) -> pathlib.Path:
 
 TARGETS = {
     "values": lambda: write("common/script_values/hearsay_mil_values.txt", build_values()),
+    "loc": write_loc,
 }
 
 

@@ -1,0 +1,11 @@
+﻿l_english:
+ hearsay_mil_exact: "[ROOT.Char.GetMilitaryStrengthText]"
+ hearsay_mil_unknown: "#weak ?#!"
+ hearsay_mil_range: "[ROOT.Char.MakeScope.ScriptValue('hearsay_mil_low')|0]-[ROOT.Char.MakeScope.ScriptValue('hearsay_mil_high')|0]"
+ hearsay_mil_quality_unknown: "Nothing is known of their forces."
+ hearsay_mil_quality_exact: ""
+ hearsay_mil_level_0: "nothing known"
+ hearsay_mil_level_1: "a faint estimate"
+ hearsay_mil_level_2: "an estimate"
+ hearsay_mil_level_3: "good intelligence"
+ hearsay_mil_level_4: "exact"
