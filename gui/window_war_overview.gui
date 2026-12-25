@@ -891,7 +891,7 @@
 
 										frame = "[GuiMilitaryStrength.GetFrame]"
 
-										tooltip = "HEARSAY SPIKE war defenders: [WarOverviewWindow.GetWar.MakeScope.ScriptValue('hearsay_spike_war')|0]"
+										tooltip = "hearsay_spike_war_tt"
 										using = tooltip_se
 									}
 								}
