@@ -25,7 +25,10 @@ EXACT = f"GreaterThanOrEqualTo_int32( {STATE}, '(int32)24' )"
 FRAME = "Min_int32( SkillItem.GetFrame, '(int32)9' )"
 GRADE = ("Min_int32( Divide_int32( Max_int32( Subtract_int32( SkillItem.GetValue, '(int32)1' ), '(int32)0' ), "
          "'(int32)4' ), '(int32)5' )")
-CODE = (f"IntToString( Add_int32( Multiply_int32( Add_int32( Multiply_int32( {STATE}, '(int32)10' ), {FRAME} ), "
+# Known states (24-29) are clamped to 24, whose leaves are empty: the exact branch shows the number,
+# and the vague branch must still resolve to a defined key because both arguments are evaluated.
+CLAMPED_STATE = f"Min_int32( {STATE}, '(int32)24' )"
+CODE = (f"IntToString( Add_int32( Multiply_int32( Add_int32( Multiply_int32( {CLAMPED_STATE}, '(int32)10' ), {FRAME} ), "
         f"'(int32)6' ), {GRADE} ) )")
 
 
@@ -36,7 +39,7 @@ def gui_grade(value: int) -> int:
 
 def display_code(state: int, frame: int, value: int) -> int:
     """Python mirror of CODE."""
-    return (state * 10 + min(frame, MAX_FRAME)) * 6 + gui_grade(value)
+    return (min(state, 24) * 10 + min(frame, MAX_FRAME)) * 6 + gui_grade(value)
 
 
 def _leaves(state: int, frame: int, grade: int) -> tuple[str, str]:
@@ -65,6 +68,9 @@ def build() -> dict[str, str]:
     for state, frame, grade in itertools.product(STATES, FRAMES, range(len(GRADES))):
         code = (state * 10 + frame) * 6 + grade
         keys[f"HEARSAY_V{code}"], keys[f"HEARSAY_W{code}"] = _leaves(state, frame, grade)
+    for frame, grade in itertools.product(FRAMES, range(len(GRADES))):
+        code = (24 * 10 + frame) * 6 + grade
+        keys[f"HEARSAY_V{code}"], keys[f"HEARSAY_W{code}"] = "", ""
     return keys
 
 
