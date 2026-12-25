@@ -44,6 +44,14 @@ class TestScript(unittest.TestCase):
         self.assertRegex(body, r"exists\s*=\s*scope:previous_player_character")
         self.assertRegex(body, r"NOT\s*=\s*\{\s*scope:previous_player_character\s*=\s*root\s*\}")
 
+    def test_player_change_does_nothing_without_real_previous_character(self):
+        body = blocks("common/on_action/hearsay_on_actions.txt")["hearsay_on_player_change"]
+        guard_start = body.index("scope:previous_player_character = root")
+        self.assertEqual(body.count("hearsay_start_effect"), 1)
+        self.assertGreater(body.index("hearsay_start_effect"), guard_start)
+        depth_at_start = body[:body.index("hearsay_start_effect")].count("{") - body[:body.index("hearsay_start_effect")].count("}")
+        self.assertGreaterEqual(depth_at_start, 2, "hearsay_start_effect must sit inside the guard's if block")
+
     def test_ticker_weekly_with_monthly_rumor_roll(self):
         body = blocks("events/hearsay_ticker_events.txt")["hearsay.9000"]
         self.assertRegex(body, r"id\s*=\s*hearsay\.9000\s+days\s*=\s*7\b")

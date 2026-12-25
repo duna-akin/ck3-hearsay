@@ -22,6 +22,7 @@ on_death = {
 
 hearsay_on_game_start = {
 	effect = {
+		debug_log = "HEARSAY: on_game_start_after_lobby"
 		every_player = { hearsay_start_effect = yes }
 	}
 }
@@ -31,7 +32,10 @@ hearsay_on_game_start = {
 # court and vassals become Known again in the refresh below.
 hearsay_on_player_change = {
 	effect = {
-		# Only on a real change of character (never on load or lobby exit).
+		debug_log = "HEARSAY: on_player_character_change"
+		debug_log_scopes = yes
+		# Only on a real change of character. It also fires at startup for the main-menu character,
+		# with no game running (suspected cause of a startup crash).
 		if = {
 			limit = {
 				exists = scope:previous_player_character
@@ -44,14 +48,17 @@ hearsay_on_player_change = {
 			scope:previous_player_character = {
 				every_close_family_member = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }
 			}
+			hearsay_start_effect = yes
 		}
-		hearsay_start_effect = yes
 	}
 }
 
 hearsay_on_quarterly = {
 	trigger = { is_ai = no }
-	effect = { hearsay_start_effect = yes }
+	effect = {
+		debug_log = "HEARSAY: quarterly pulse"
+		hearsay_start_effect = yes
+	}
 }
 
 # Root = the character leaving, scope:old_employer = the court they left.
@@ -61,7 +68,10 @@ hearsay_on_leave_court = {
 		exists = scope:old_employer
 		scope:old_employer = global_var:hearsay_player
 	}
-	effect = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
+	effect = {
+		debug_log = "HEARSAY: on_leave_court"
+		hearsay_set_cert_at_least_effect = { LEVEL = 4 }
+	}
 }
 
 # Root = the character about to die. If it is the player, store everyone they know exactly
@@ -71,5 +81,8 @@ hearsay_on_death = {
 		exists = global_var:hearsay_player
 		this = global_var:hearsay_player
 	}
-	effect = { hearsay_store_known_effect = yes }
+	effect = {
+		debug_log = "HEARSAY: on_death of the player"
+		hearsay_store_known_effect = yes
+	}
 }
