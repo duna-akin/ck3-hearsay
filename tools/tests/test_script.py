@@ -63,7 +63,8 @@ class TestScript(unittest.TestCase):
             self.assertNotIn("debug_log", path.read_text(encoding="utf-8"), path)
 
     def test_release_version(self):
-        self.assertIn('version="1.0.0"', (ROOT / "descriptor.mod").read_text())
+        self.assertIn('version="1.1.0"', (ROOT / "descriptor.mod").read_text())
+        self.assertIn('version="1.1.0"', (ROOT.parent / "hearsay.mod").read_text())
 
     # --- military intelligence (Task 3) ---
     def test_mil_written_only_in_setter(self):
@@ -127,6 +128,35 @@ class TestScript(unittest.TestCase):
         u_at = eff.index("name = hearsay_mil_u")
         set_at = eff.index("hearsay_set_mil_at_least_effect")
         self.assertLess(u_at, set_at)
+
+    # --- military reports (Task 7) ---
+    def test_mil_events_defined(self):
+        ev = blocks("events/hearsay_mil_events.txt")
+        for eid in ("hearsay.0011", "hearsay.0012", "hearsay.0013"):
+            self.assertIn(eid, ev)
+            self.assertIn("scope:hearsay_subject = { hearsay_raise_mil_effect = yes }", ev[eid])
+            self.assertIn("custom_tooltip = hearsay_mil_learned_tt", ev[eid])
+        self.assertIn("right_portrait", ev["hearsay.0013"])
+        self.assertIn("scope:hearsay_messenger", ev["hearsay.0013"])
+        raise_ = blocks("common/scripted_effects/hearsay_effects.txt")["hearsay_raise_mil_effect"]
+        self.assertIn("hearsay_set_mil_at_least_effect = { LEVEL = 3 }", raise_)
+        self.assertNotIn("LEVEL = 4", raise_)
+
+    def test_roll_shares_budget(self):
+        eff = blocks("common/scripted_effects/hearsay_effects.txt")
+        roll = eff["hearsay_rumor_roll_effect"]
+        for gate in ("hearsay_rumor_cd", "hearsay_rumor_month", "chance = 20"):
+            self.assertIn(gate, roll)
+        self.assertRegex(roll, r"50 = \{\s*trigger = \{ any_in_list = \{ list = hearsay_mil_pool hearsay_mil_candidate_trigger = yes \} \}\s*hearsay_mil_report_effect = yes")
+        self.assertIn("add_to_list = hearsay_mil_pool", roll)
+        self.assertIn("every_character_war", roll)
+        report = eff["hearsay_mil_report_effect"]
+        self.assertIn("days = 90", report)
+        for eid in ("hearsay.0011", "hearsay.0012", "hearsay.0013"):
+            self.assertIn(eid, report)
+        trig = blocks("common/scripted_triggers/hearsay_triggers.txt")["hearsay_mil_candidate_trigger"]
+        self.assertIn("hearsay_mil_level < 3", trig)
+        self.assertIn("is_landed = yes", trig)
 
     def test_tracking_add_has_no_linear_scan(self):
         effects = blocks("common/scripted_effects/hearsay_effects.txt")

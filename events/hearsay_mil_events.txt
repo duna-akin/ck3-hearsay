@@ -1,0 +1,56 @@
+﻿namespace = hearsay
+
+# Military reports, triggered from hearsay_mil_report_effect with scope:hearsay_subject (and
+# scope:hearsay_messenger for the letter). Each improves the player's intelligence on that realm.
+
+hearsay.0011 = {
+	type = character_event
+	title = hearsay.0011.t
+	desc = hearsay.0011.desc
+	theme = war
+	left_portrait = {
+		character = scope:hearsay_subject
+		animation = personality_bold
+	}
+	option = {
+		name = hearsay.0011.a
+		custom_tooltip = hearsay_mil_learned_tt
+		scope:hearsay_subject = { hearsay_raise_mil_effect = yes }
+	}
+}
+
+hearsay.0012 = {
+	type = character_event
+	title = hearsay.0012.t
+	desc = hearsay.0012.desc
+	theme = war
+	left_portrait = {
+		character = scope:hearsay_subject
+		animation = personality_bold
+	}
+	option = {
+		name = hearsay.0012.a
+		custom_tooltip = hearsay_mil_learned_tt
+		scope:hearsay_subject = { hearsay_raise_mil_effect = yes }
+	}
+}
+
+hearsay.0013 = {
+	type = character_event
+	title = hearsay.0013.t
+	desc = hearsay.0013.desc
+	theme = war
+	left_portrait = {
+		character = scope:hearsay_subject
+		animation = personality_bold
+	}
+	right_portrait = {
+		character = scope:hearsay_messenger
+		animation = personality_rational
+	}
+	option = {
+		name = hearsay.0013.a
+		custom_tooltip = hearsay_mil_learned_tt
+		scope:hearsay_subject = { hearsay_raise_mil_effect = yes }
+	}
+}

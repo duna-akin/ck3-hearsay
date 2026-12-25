@@ -31,3 +31,12 @@ hearsay_mil_auto_exact_trigger = {
 		global_var:hearsay_player = { is_vassal_or_below_of = prev }
 	}
 }
+
+# Root = a ruler. Someone a military report can be about: landed, not the player, not well known.
+hearsay_mil_candidate_trigger = {
+	is_alive = yes
+	is_landed = yes
+	exists = global_var:hearsay_player
+	NOT = { this = global_var:hearsay_player }
+	hearsay_mil_level < 3
+}
