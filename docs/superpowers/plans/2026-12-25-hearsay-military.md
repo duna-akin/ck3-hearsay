@@ -356,4 +356,27 @@ Edits (keep vanilla widgets; swap text or add `visible` only):
 
 ## Spike results
 
-(Filled in by Task 1.)
+Run 2026-12-25/26 on the player's save (Shí, 919 AD), two rounds.
+
+- **Strength value:** `current_military_strength` equals `GetMilitaryStrengthText` (Liao 771 = 771;
+  Shí 3165 = 3165 = military window "Total Soldiers"). `max_military_strength` is the full-strength
+  value (781, 3421). → `hearsay_mil_s = current_military_strength`.
+- **Vanilla style:** plain integers in this range ("771", "3165", "3569"); no K seen. `|0` prints
+  12.4 as `12`, `|1` as `12.4`.
+- **Levies:** `levy_size` is a modifier, not a value link (error.log "Failed to find a valid event
+  target link 'levy_size'"). No script levy count. Shí: levies 1430/1686, own MaA 830, special
+  (event) soldiers 500, provincial armies 400; S − all MaA = 3165 − 1330 = 1835.
+- **Per-type counts (form A works):** `every_maa_regiment = { limit = { OR = { is_maa_type = … } }
+  add = maa_current_troops_count }` with the playset's unit keys per base type gave hi 700, sk 500,
+  pk 100, sg 30 (sum 1330 = all MaA incl. special soldiers). Form B
+  (`number_maa_soldiers_of_base_type` ladder) gave 0 for hi → not used.
+- **Base types in the playset:** heavy_infantry 83 units, skirmishers 66, heavy_cavalry 60,
+  archers 60, pikemen 43, light_cavalry 37, archer_cavalry 33, siege_weapon 13, elephant_cavalry 4,
+  gunpowder 3, camel_cavalry 3, nomadic_horde 1, peasant_militia 1.
+- **Nested custom loc:** `[ROOT.Char.Custom('HearsaySpikeInner')]` inside a custom loc key resolved
+  (printed the name).
+- **War scope:** `WarOverviewWindow.GetWar.MakeScope.ScriptValue(...)` works in a loc key used as a
+  GUI tooltip. Attackers 2414 = vanilla "Total Soldiers" 2414; defenders 3294 vs vanilla 3569
+  (vanilla side total counts something `current_military_strength` misses, likely hired troops).
+- **GUI:** an overridden `gui/window_war_overview.gui` loads, no crash. A raw (non-key) string in
+  `tooltip =` is "Unlocalized text" → GUI text must be loc keys or bracket expressions.
