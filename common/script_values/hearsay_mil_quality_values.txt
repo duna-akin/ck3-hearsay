@@ -74,18 +74,18 @@ hearsay_mil_others_high_raw = {
 }
 hearsay_mil_others_low = {
 	value = hearsay_mil_others_low_raw
-	if = { limit = { hearsay_mil_others_low_raw >= 100000 } divide = 10000 floor = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_others_low_raw >= 10000 } divide = 1000 floor = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_others_low_raw >= 1000 } divide = 100 floor = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_others_low_raw >= 100 } divide = 10 floor = yes multiply = 10 }
+	if = { limit = { hearsay_mil_others >= 100000 } divide = 10000 floor = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_others >= 10000 } divide = 1000 floor = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_others >= 1000 } divide = 100 floor = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_others >= 100 } divide = 10 floor = yes multiply = 10 }
 	else = { floor = yes }
 }
 hearsay_mil_others_high = {
 	value = hearsay_mil_others_high_raw
-	if = { limit = { hearsay_mil_others_high_raw >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_others_high_raw >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_others_high_raw >= 1000 } divide = 100 ceiling = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_others_high_raw >= 100 } divide = 10 ceiling = yes multiply = 10 }
+	if = { limit = { hearsay_mil_others >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_others >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_others >= 1000 } divide = 100 ceiling = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_others >= 100 } divide = 10 ceiling = yes multiply = 10 }
 	else = { ceiling = yes }
 }
 hearsay_mil_n_heavy_infantry = {
@@ -191,18 +191,18 @@ hearsay_mil_n_heavy_infantry_high_raw = {
 }
 hearsay_mil_n_heavy_infantry_low = {
 	value = hearsay_mil_n_heavy_infantry_low_raw
-	if = { limit = { hearsay_mil_n_heavy_infantry_low_raw >= 100000 } divide = 10000 floor = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_heavy_infantry_low_raw >= 10000 } divide = 1000 floor = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_heavy_infantry_low_raw >= 1000 } divide = 100 floor = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_heavy_infantry_low_raw >= 100 } divide = 10 floor = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_heavy_infantry >= 100000 } divide = 10000 floor = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_heavy_infantry >= 10000 } divide = 1000 floor = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_heavy_infantry >= 1000 } divide = 100 floor = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_heavy_infantry >= 100 } divide = 10 floor = yes multiply = 10 }
 	else = { floor = yes }
 }
 hearsay_mil_n_heavy_infantry_high = {
 	value = hearsay_mil_n_heavy_infantry_high_raw
-	if = { limit = { hearsay_mil_n_heavy_infantry_high_raw >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_heavy_infantry_high_raw >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_heavy_infantry_high_raw >= 1000 } divide = 100 ceiling = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_heavy_infantry_high_raw >= 100 } divide = 10 ceiling = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_heavy_infantry >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_heavy_infantry >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_heavy_infantry >= 1000 } divide = 100 ceiling = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_heavy_infantry >= 100 } divide = 10 ceiling = yes multiply = 10 }
 	else = { ceiling = yes }
 }
 hearsay_mil_n_pikemen = {
@@ -268,18 +268,18 @@ hearsay_mil_n_pikemen_high_raw = {
 }
 hearsay_mil_n_pikemen_low = {
 	value = hearsay_mil_n_pikemen_low_raw
-	if = { limit = { hearsay_mil_n_pikemen_low_raw >= 100000 } divide = 10000 floor = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_pikemen_low_raw >= 10000 } divide = 1000 floor = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_pikemen_low_raw >= 1000 } divide = 100 floor = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_pikemen_low_raw >= 100 } divide = 10 floor = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_pikemen >= 100000 } divide = 10000 floor = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_pikemen >= 10000 } divide = 1000 floor = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_pikemen >= 1000 } divide = 100 floor = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_pikemen >= 100 } divide = 10 floor = yes multiply = 10 }
 	else = { floor = yes }
 }
 hearsay_mil_n_pikemen_high = {
 	value = hearsay_mil_n_pikemen_high_raw
-	if = { limit = { hearsay_mil_n_pikemen_high_raw >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_pikemen_high_raw >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_pikemen_high_raw >= 1000 } divide = 100 ceiling = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_pikemen_high_raw >= 100 } divide = 10 ceiling = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_pikemen >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_pikemen >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_pikemen >= 1000 } divide = 100 ceiling = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_pikemen >= 100 } divide = 10 ceiling = yes multiply = 10 }
 	else = { ceiling = yes }
 }
 hearsay_mil_n_archers = {
@@ -362,18 +362,18 @@ hearsay_mil_n_archers_high_raw = {
 }
 hearsay_mil_n_archers_low = {
 	value = hearsay_mil_n_archers_low_raw
-	if = { limit = { hearsay_mil_n_archers_low_raw >= 100000 } divide = 10000 floor = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_archers_low_raw >= 10000 } divide = 1000 floor = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_archers_low_raw >= 1000 } divide = 100 floor = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_archers_low_raw >= 100 } divide = 10 floor = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_archers >= 100000 } divide = 10000 floor = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_archers >= 10000 } divide = 1000 floor = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_archers >= 1000 } divide = 100 floor = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_archers >= 100 } divide = 10 floor = yes multiply = 10 }
 	else = { floor = yes }
 }
 hearsay_mil_n_archers_high = {
 	value = hearsay_mil_n_archers_high_raw
-	if = { limit = { hearsay_mil_n_archers_high_raw >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_archers_high_raw >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_archers_high_raw >= 1000 } divide = 100 ceiling = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_archers_high_raw >= 100 } divide = 10 ceiling = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_archers >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_archers >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_archers >= 1000 } divide = 100 ceiling = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_archers >= 100 } divide = 10 ceiling = yes multiply = 10 }
 	else = { ceiling = yes }
 }
 hearsay_mil_n_skirmishers = {
@@ -462,18 +462,18 @@ hearsay_mil_n_skirmishers_high_raw = {
 }
 hearsay_mil_n_skirmishers_low = {
 	value = hearsay_mil_n_skirmishers_low_raw
-	if = { limit = { hearsay_mil_n_skirmishers_low_raw >= 100000 } divide = 10000 floor = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_skirmishers_low_raw >= 10000 } divide = 1000 floor = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_skirmishers_low_raw >= 1000 } divide = 100 floor = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_skirmishers_low_raw >= 100 } divide = 10 floor = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_skirmishers >= 100000 } divide = 10000 floor = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_skirmishers >= 10000 } divide = 1000 floor = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_skirmishers >= 1000 } divide = 100 floor = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_skirmishers >= 100 } divide = 10 floor = yes multiply = 10 }
 	else = { floor = yes }
 }
 hearsay_mil_n_skirmishers_high = {
 	value = hearsay_mil_n_skirmishers_high_raw
-	if = { limit = { hearsay_mil_n_skirmishers_high_raw >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_skirmishers_high_raw >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_skirmishers_high_raw >= 1000 } divide = 100 ceiling = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_skirmishers_high_raw >= 100 } divide = 10 ceiling = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_skirmishers >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_skirmishers >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_skirmishers >= 1000 } divide = 100 ceiling = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_skirmishers >= 100 } divide = 10 ceiling = yes multiply = 10 }
 	else = { ceiling = yes }
 }
 hearsay_mil_n_heavy_cavalry = {
@@ -556,18 +556,18 @@ hearsay_mil_n_heavy_cavalry_high_raw = {
 }
 hearsay_mil_n_heavy_cavalry_low = {
 	value = hearsay_mil_n_heavy_cavalry_low_raw
-	if = { limit = { hearsay_mil_n_heavy_cavalry_low_raw >= 100000 } divide = 10000 floor = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_heavy_cavalry_low_raw >= 10000 } divide = 1000 floor = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_heavy_cavalry_low_raw >= 1000 } divide = 100 floor = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_heavy_cavalry_low_raw >= 100 } divide = 10 floor = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_heavy_cavalry >= 100000 } divide = 10000 floor = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_heavy_cavalry >= 10000 } divide = 1000 floor = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_heavy_cavalry >= 1000 } divide = 100 floor = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_heavy_cavalry >= 100 } divide = 10 floor = yes multiply = 10 }
 	else = { floor = yes }
 }
 hearsay_mil_n_heavy_cavalry_high = {
 	value = hearsay_mil_n_heavy_cavalry_high_raw
-	if = { limit = { hearsay_mil_n_heavy_cavalry_high_raw >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_heavy_cavalry_high_raw >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_heavy_cavalry_high_raw >= 1000 } divide = 100 ceiling = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_heavy_cavalry_high_raw >= 100 } divide = 10 ceiling = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_heavy_cavalry >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_heavy_cavalry >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_heavy_cavalry >= 1000 } divide = 100 ceiling = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_heavy_cavalry >= 100 } divide = 10 ceiling = yes multiply = 10 }
 	else = { ceiling = yes }
 }
 hearsay_mil_n_light_cavalry = {
@@ -627,18 +627,18 @@ hearsay_mil_n_light_cavalry_high_raw = {
 }
 hearsay_mil_n_light_cavalry_low = {
 	value = hearsay_mil_n_light_cavalry_low_raw
-	if = { limit = { hearsay_mil_n_light_cavalry_low_raw >= 100000 } divide = 10000 floor = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_light_cavalry_low_raw >= 10000 } divide = 1000 floor = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_light_cavalry_low_raw >= 1000 } divide = 100 floor = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_light_cavalry_low_raw >= 100 } divide = 10 floor = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_light_cavalry >= 100000 } divide = 10000 floor = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_light_cavalry >= 10000 } divide = 1000 floor = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_light_cavalry >= 1000 } divide = 100 floor = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_light_cavalry >= 100 } divide = 10 floor = yes multiply = 10 }
 	else = { floor = yes }
 }
 hearsay_mil_n_light_cavalry_high = {
 	value = hearsay_mil_n_light_cavalry_high_raw
-	if = { limit = { hearsay_mil_n_light_cavalry_high_raw >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_light_cavalry_high_raw >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_light_cavalry_high_raw >= 1000 } divide = 100 ceiling = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_light_cavalry_high_raw >= 100 } divide = 10 ceiling = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_light_cavalry >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_light_cavalry >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_light_cavalry >= 1000 } divide = 100 ceiling = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_light_cavalry >= 100 } divide = 10 ceiling = yes multiply = 10 }
 	else = { ceiling = yes }
 }
 hearsay_mil_n_archer_cavalry = {
@@ -694,18 +694,18 @@ hearsay_mil_n_archer_cavalry_high_raw = {
 }
 hearsay_mil_n_archer_cavalry_low = {
 	value = hearsay_mil_n_archer_cavalry_low_raw
-	if = { limit = { hearsay_mil_n_archer_cavalry_low_raw >= 100000 } divide = 10000 floor = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_archer_cavalry_low_raw >= 10000 } divide = 1000 floor = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_archer_cavalry_low_raw >= 1000 } divide = 100 floor = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_archer_cavalry_low_raw >= 100 } divide = 10 floor = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_archer_cavalry >= 100000 } divide = 10000 floor = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_archer_cavalry >= 10000 } divide = 1000 floor = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_archer_cavalry >= 1000 } divide = 100 floor = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_archer_cavalry >= 100 } divide = 10 floor = yes multiply = 10 }
 	else = { floor = yes }
 }
 hearsay_mil_n_archer_cavalry_high = {
 	value = hearsay_mil_n_archer_cavalry_high_raw
-	if = { limit = { hearsay_mil_n_archer_cavalry_high_raw >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_archer_cavalry_high_raw >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_archer_cavalry_high_raw >= 1000 } divide = 100 ceiling = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_archer_cavalry_high_raw >= 100 } divide = 10 ceiling = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_archer_cavalry >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_archer_cavalry >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_archer_cavalry >= 1000 } divide = 100 ceiling = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_archer_cavalry >= 100 } divide = 10 ceiling = yes multiply = 10 }
 	else = { ceiling = yes }
 }
 hearsay_mil_n_siege_weapon = {
@@ -741,18 +741,18 @@ hearsay_mil_n_siege_weapon_high_raw = {
 }
 hearsay_mil_n_siege_weapon_low = {
 	value = hearsay_mil_n_siege_weapon_low_raw
-	if = { limit = { hearsay_mil_n_siege_weapon_low_raw >= 100000 } divide = 10000 floor = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_siege_weapon_low_raw >= 10000 } divide = 1000 floor = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_siege_weapon_low_raw >= 1000 } divide = 100 floor = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_siege_weapon_low_raw >= 100 } divide = 10 floor = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_siege_weapon >= 100000 } divide = 10000 floor = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_siege_weapon >= 10000 } divide = 1000 floor = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_siege_weapon >= 1000 } divide = 100 floor = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_siege_weapon >= 100 } divide = 10 floor = yes multiply = 10 }
 	else = { floor = yes }
 }
 hearsay_mil_n_siege_weapon_high = {
 	value = hearsay_mil_n_siege_weapon_high_raw
-	if = { limit = { hearsay_mil_n_siege_weapon_high_raw >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_siege_weapon_high_raw >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_siege_weapon_high_raw >= 1000 } divide = 100 ceiling = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_siege_weapon_high_raw >= 100 } divide = 10 ceiling = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_siege_weapon >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_siege_weapon >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_siege_weapon >= 1000 } divide = 100 ceiling = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_siege_weapon >= 100 } divide = 10 ceiling = yes multiply = 10 }
 	else = { ceiling = yes }
 }
 hearsay_mil_n_gunpowder = {
@@ -778,18 +778,18 @@ hearsay_mil_n_gunpowder_high_raw = {
 }
 hearsay_mil_n_gunpowder_low = {
 	value = hearsay_mil_n_gunpowder_low_raw
-	if = { limit = { hearsay_mil_n_gunpowder_low_raw >= 100000 } divide = 10000 floor = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_gunpowder_low_raw >= 10000 } divide = 1000 floor = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_gunpowder_low_raw >= 1000 } divide = 100 floor = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_gunpowder_low_raw >= 100 } divide = 10 floor = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_gunpowder >= 100000 } divide = 10000 floor = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_gunpowder >= 10000 } divide = 1000 floor = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_gunpowder >= 1000 } divide = 100 floor = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_gunpowder >= 100 } divide = 10 floor = yes multiply = 10 }
 	else = { floor = yes }
 }
 hearsay_mil_n_gunpowder_high = {
 	value = hearsay_mil_n_gunpowder_high_raw
-	if = { limit = { hearsay_mil_n_gunpowder_high_raw >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_gunpowder_high_raw >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_gunpowder_high_raw >= 1000 } divide = 100 ceiling = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_gunpowder_high_raw >= 100 } divide = 10 ceiling = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_gunpowder >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_gunpowder >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_gunpowder >= 1000 } divide = 100 ceiling = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_gunpowder >= 100 } divide = 10 ceiling = yes multiply = 10 }
 	else = { ceiling = yes }
 }
 hearsay_mil_n_peasant_militia = {
@@ -813,18 +813,18 @@ hearsay_mil_n_peasant_militia_high_raw = {
 }
 hearsay_mil_n_peasant_militia_low = {
 	value = hearsay_mil_n_peasant_militia_low_raw
-	if = { limit = { hearsay_mil_n_peasant_militia_low_raw >= 100000 } divide = 10000 floor = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_peasant_militia_low_raw >= 10000 } divide = 1000 floor = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_peasant_militia_low_raw >= 1000 } divide = 100 floor = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_peasant_militia_low_raw >= 100 } divide = 10 floor = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_peasant_militia >= 100000 } divide = 10000 floor = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_peasant_militia >= 10000 } divide = 1000 floor = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_peasant_militia >= 1000 } divide = 100 floor = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_peasant_militia >= 100 } divide = 10 floor = yes multiply = 10 }
 	else = { floor = yes }
 }
 hearsay_mil_n_peasant_militia_high = {
 	value = hearsay_mil_n_peasant_militia_high_raw
-	if = { limit = { hearsay_mil_n_peasant_militia_high_raw >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_peasant_militia_high_raw >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_peasant_militia_high_raw >= 1000 } divide = 100 ceiling = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_peasant_militia_high_raw >= 100 } divide = 10 ceiling = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_peasant_militia >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_peasant_militia >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_peasant_militia >= 1000 } divide = 100 ceiling = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_peasant_militia >= 100 } divide = 10 ceiling = yes multiply = 10 }
 	else = { ceiling = yes }
 }
 hearsay_mil_n_camel_cavalry = {
@@ -850,18 +850,18 @@ hearsay_mil_n_camel_cavalry_high_raw = {
 }
 hearsay_mil_n_camel_cavalry_low = {
 	value = hearsay_mil_n_camel_cavalry_low_raw
-	if = { limit = { hearsay_mil_n_camel_cavalry_low_raw >= 100000 } divide = 10000 floor = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_camel_cavalry_low_raw >= 10000 } divide = 1000 floor = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_camel_cavalry_low_raw >= 1000 } divide = 100 floor = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_camel_cavalry_low_raw >= 100 } divide = 10 floor = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_camel_cavalry >= 100000 } divide = 10000 floor = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_camel_cavalry >= 10000 } divide = 1000 floor = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_camel_cavalry >= 1000 } divide = 100 floor = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_camel_cavalry >= 100 } divide = 10 floor = yes multiply = 10 }
 	else = { floor = yes }
 }
 hearsay_mil_n_camel_cavalry_high = {
 	value = hearsay_mil_n_camel_cavalry_high_raw
-	if = { limit = { hearsay_mil_n_camel_cavalry_high_raw >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_camel_cavalry_high_raw >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_camel_cavalry_high_raw >= 1000 } divide = 100 ceiling = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_camel_cavalry_high_raw >= 100 } divide = 10 ceiling = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_camel_cavalry >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_camel_cavalry >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_camel_cavalry >= 1000 } divide = 100 ceiling = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_camel_cavalry >= 100 } divide = 10 ceiling = yes multiply = 10 }
 	else = { ceiling = yes }
 }
 hearsay_mil_n_elephant_cavalry = {
@@ -888,18 +888,18 @@ hearsay_mil_n_elephant_cavalry_high_raw = {
 }
 hearsay_mil_n_elephant_cavalry_low = {
 	value = hearsay_mil_n_elephant_cavalry_low_raw
-	if = { limit = { hearsay_mil_n_elephant_cavalry_low_raw >= 100000 } divide = 10000 floor = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_elephant_cavalry_low_raw >= 10000 } divide = 1000 floor = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_elephant_cavalry_low_raw >= 1000 } divide = 100 floor = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_elephant_cavalry_low_raw >= 100 } divide = 10 floor = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_elephant_cavalry >= 100000 } divide = 10000 floor = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_elephant_cavalry >= 10000 } divide = 1000 floor = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_elephant_cavalry >= 1000 } divide = 100 floor = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_elephant_cavalry >= 100 } divide = 10 floor = yes multiply = 10 }
 	else = { floor = yes }
 }
 hearsay_mil_n_elephant_cavalry_high = {
 	value = hearsay_mil_n_elephant_cavalry_high_raw
-	if = { limit = { hearsay_mil_n_elephant_cavalry_high_raw >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_elephant_cavalry_high_raw >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_elephant_cavalry_high_raw >= 1000 } divide = 100 ceiling = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_elephant_cavalry_high_raw >= 100 } divide = 10 ceiling = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_elephant_cavalry >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_elephant_cavalry >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_elephant_cavalry >= 1000 } divide = 100 ceiling = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_elephant_cavalry >= 100 } divide = 10 ceiling = yes multiply = 10 }
 	else = { ceiling = yes }
 }
 hearsay_mil_n_nomadic_horde = {
@@ -923,18 +923,18 @@ hearsay_mil_n_nomadic_horde_high_raw = {
 }
 hearsay_mil_n_nomadic_horde_low = {
 	value = hearsay_mil_n_nomadic_horde_low_raw
-	if = { limit = { hearsay_mil_n_nomadic_horde_low_raw >= 100000 } divide = 10000 floor = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_nomadic_horde_low_raw >= 10000 } divide = 1000 floor = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_nomadic_horde_low_raw >= 1000 } divide = 100 floor = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_nomadic_horde_low_raw >= 100 } divide = 10 floor = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_nomadic_horde >= 100000 } divide = 10000 floor = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_nomadic_horde >= 10000 } divide = 1000 floor = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_nomadic_horde >= 1000 } divide = 100 floor = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_nomadic_horde >= 100 } divide = 10 floor = yes multiply = 10 }
 	else = { floor = yes }
 }
 hearsay_mil_n_nomadic_horde_high = {
 	value = hearsay_mil_n_nomadic_horde_high_raw
-	if = { limit = { hearsay_mil_n_nomadic_horde_high_raw >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
-	else_if = { limit = { hearsay_mil_n_nomadic_horde_high_raw >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
-	else_if = { limit = { hearsay_mil_n_nomadic_horde_high_raw >= 1000 } divide = 100 ceiling = yes multiply = 100 }
-	else_if = { limit = { hearsay_mil_n_nomadic_horde_high_raw >= 100 } divide = 10 ceiling = yes multiply = 10 }
+	if = { limit = { hearsay_mil_n_nomadic_horde >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_n_nomadic_horde >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_n_nomadic_horde >= 1000 } divide = 100 ceiling = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_n_nomadic_horde >= 100 } divide = 10 ceiling = yes multiply = 10 }
 	else = { ceiling = yes }
 }
 hearsay_mil_top_n = {

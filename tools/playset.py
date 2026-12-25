@@ -30,10 +30,11 @@ def game_and_mod_dirs() -> list[pathlib.Path]:
 
 
 def _loc_files(d: pathlib.Path):
-    base = d / "localization" / "english"
+    """English loc files of one mod: localization/english/** and localization/replace/english/**."""
+    base = d / "localization"
     if not base.exists():
         return [], []
-    files = sorted(base.rglob("*.yml"))
+    files = sorted(f for f in base.rglob("*.yml") if "english" in f.relative_to(base).parts)
     replace = [f for f in files if "replace" in f.relative_to(base).parts]
     normal = [f for f in files if f not in replace]
     return normal, replace

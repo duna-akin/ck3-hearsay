@@ -75,7 +75,7 @@ window = {
                         datacontext = "[DeclareWarInteractionWindow.GetMilitaryStrengthInfo]"
                         margin_top = 16
 
-                        declare_war_progressbar = { visible = "[And( GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ), GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ) )]" }
+                        declare_war_progressbar = { visible = "[And( GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ), Or( Not( DeclareWarInteractionWindow.DefenderTopLiegeMightJoinLater ), GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ) ) )]" }
 
                         hbox = {
                             margin_top = 6
@@ -198,7 +198,7 @@ window = {
 
                             icon = {
                                 name = "icon_strength_balance"
-	visible = "[And( GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ), GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ) )]"
+	visible = "[And( GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ), Or( Not( DeclareWarInteractionWindow.DefenderTopLiegeMightJoinLater ), GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ) ) )]"
                                 size = { 60 60 }
                                 texture = "gfx/interface/icons/icon_strength_balance.dds"
                                 framesize = { 60 60 }
@@ -238,7 +238,7 @@ hbox_soldiers_and_quality_small = {
                                     }
                                     hbox = {
                                         name = "miv_defender_answering"
-                                        visible = "[GetScriptedGui('miv_bannermen_mode_on').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+                                        visible = "[And( GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ), GetScriptedGui('miv_bannermen_mode_on').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
                                         margin_right = 40
                                         spacing = 4
                                         layoutpolicy_horizontal = expanding
@@ -268,7 +268,7 @@ hbox_soldiers_and_quality_small = {
                                     }
                                     hbox = {
                                         name = "miv_defender_withheld"
-                                        visible = "[GetScriptedGui('miv_bannermen_mode_on').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+                                        visible = "[And( GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ), GetScriptedGui('miv_bannermen_mode_on').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
                                         margin_right = 40
                                         spacing = 4
                                         layoutpolicy_horizontal = expanding
@@ -298,7 +298,7 @@ hbox_soldiers_and_quality_small = {
                                     }
                                     hbox = {
                                         name = "miv_defender_betraying"
-                                        visible = "[GetScriptedGui('miv_bannermen_mode_on').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+                                        visible = "[And( GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ), GetScriptedGui('miv_bannermen_mode_on').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
                                         margin_right = 40
                                         spacing = 4
                                         layoutpolicy_horizontal = expanding
@@ -344,7 +344,7 @@ hbox_soldiers_and_quality_small = {
                         text_multi = {
                             name = "comparison_text"
                             visible = "[Not( And( GetGlobalVariable( 'AGOT_is_loaded' ).IsSet, Or( EqualTo_string( SelectLocalization( GetGlobalVariable( 'AGOT_is_loaded' ).IsSet, 'RESCUE_WAR_NAME', '' ), DeclareWarInteractionWindow.GetSelectedCasusBelliItem.GetLabel ), EqualTo_string( SelectLocalization( GetGlobalVariable( 'AGOT_is_loaded' ).IsSet, 'REVENGE_WAR_NAME', '' ), DeclareWarInteractionWindow.GetSelectedCasusBelliItem.GetLabel ) ) ) )]"
-                            text = "[Select_CString( And( GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ), GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ) ), DeclareWarInteractionWindow.GetMilitaryStrength, Concatenate( 'Their strength: ', Concatenate( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilStrength'), Concatenate( ', ours: ', DeclareWarInteractionWindow.GetAttackerCharacter.GetCharacter.GetMilitaryStrengthText ) ) ) )]"
+                            text = "[Select_CString( And( GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ), Or( Not( DeclareWarInteractionWindow.DefenderTopLiegeMightJoinLater ), GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ) ) ), DeclareWarInteractionWindow.GetMilitaryStrength, Concatenate( 'Their strength (', Concatenate( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilLevelName'), Concatenate( '): ', Concatenate( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilStrength'), Concatenate( ', ours: ', DeclareWarInteractionWindow.GetAttackerCharacter.GetCharacter.GetMilitaryStrengthText ) ) ) ) ) )]"
                             autoresize = yes
                             max_width = 200
                             align = center
@@ -448,7 +448,7 @@ hbox_soldiers_and_quality_small = {
                                     }
 
                                     text_single = {
-	visible = "[Not( GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ) )]"
+	visible = "[And( DeclareWarInteractionWindow.DefenderTopLiegeMightJoinLater, Not( GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ) ) )]"
 	text = "[DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter.Custom('HearsayMilStrength')]"
 	tooltip = "[DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter.Custom('HearsayMilQuality')]"
 	default_format = "#high"
@@ -456,7 +456,7 @@ hbox_soldiers_and_quality_small = {
 	layoutpolicy_vertical = expanding
 }
 hbox_soldiers_and_quality_small = {
-	visible = "[GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' )]"
+	visible = "[Or( Not( DeclareWarInteractionWindow.DefenderTopLiegeMightJoinLater ), GreaterThanOrEqualTo_int32( FixedPointToInt( DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), '(int32)4' ) )]"
                                         datacontext = "[DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter]"
                                         datacontext = "[CharacterItem.GetComposition]"
                                         layoutpolicy_vertical = expanding

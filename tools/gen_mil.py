@@ -26,24 +26,25 @@ LADDER = ((100000, 10000), (10000, 1000), (1000, 100), (100, 10))
 
 
 def _factor_block(name: str, fn) -> str:
-    lines = [f"{name} = {{", "\tvalue = 1"]  # level 4 (exact): factor 1
-    first = True
+    """Nested by level first (few level evaluations), then by u."""
+    lines = [f"{name} = {{", "\tvalue = 1", "\tif = { limit = { hearsay_mil_level_eff >= 4 } value = 1 }"]
     for level in RATIOS:
+        lines.append(f"\telse_if = {{\n\t\tlimit = {{ hearsay_mil_level_eff = {level} }}")
         for u in range(U_STEPS):
-            kw = "if" if first else "else_if"
-            first = False
-            lines.append(
-                f"\t{kw} = {{ limit = {{ hearsay_mil_level_eff = {level} hearsay_mil_u_val = {u} }} value = {fn(level, u):.3f} }}"
-            )
+            kw = "if" if u == 0 else "else_if"
+            lines.append(f"\t\t{kw} = {{ limit = {{ hearsay_mil_u_val = {u} }} value = {fn(level, u):.3f} }}")
+        lines.append("\t}")
     lines.append("}")
     return "\n".join(lines)
 
 
-def _rounded_block(name: str, raw: str, op: str) -> str:
+def _rounded_block(name: str, raw: str, op: str, unit_src: str) -> str:
+    """Round raw outward to a unit chosen from unit_src (the true value), so that low <= truth <= high
+    holds and raw is evaluated only once."""
     lines = [f"{name} = {{", f"\tvalue = {raw}"]
     for i, (limit, unit) in enumerate(LADDER):
         kw = "if" if i == 0 else "else_if"
-        lines.append(f"\t{kw} = {{ limit = {{ {raw} >= {limit} }} divide = {unit} {op} = yes multiply = {unit} }}")
+        lines.append(f"\t{kw} = {{ limit = {{ {unit_src} >= {limit} }} divide = {unit} {op} = yes multiply = {unit} }}")
     lines.append(f"\telse = {{ {op} = yes }}")
     lines.append("}")
     return "\n".join(lines)
@@ -93,8 +94,8 @@ def _good_bounds(prefix: str) -> list[str]:
     return [
         f"{prefix}_low_raw = {{\n\tvalue = {prefix}\n\tmultiply = hearsay_mil_good_low_factor\n}}",
         f"{prefix}_high_raw = {{\n\tvalue = {prefix}\n\tmultiply = hearsay_mil_good_high_factor\n}}",
-        _rounded_block(f"{prefix}_low", f"{prefix}_low_raw", "floor"),
-        _rounded_block(f"{prefix}_high", f"{prefix}_high_raw", "ceiling"),
+        _rounded_block(f"{prefix}_low", f"{prefix}_low_raw", "floor", prefix),
+        _rounded_block(f"{prefix}_high", f"{prefix}_high_raw", "ceiling", prefix),
     ]
 
 
@@ -140,8 +141,8 @@ def build_values() -> str:
         _factor_block("hearsay_mil_high_factor", factor_high),
         "hearsay_mil_low_raw = {\n\tvalue = hearsay_mil_s\n\tmultiply = hearsay_mil_low_factor\n}",
         "hearsay_mil_high_raw = {\n\tvalue = hearsay_mil_s\n\tmultiply = hearsay_mil_high_factor\n}",
-        _rounded_block("hearsay_mil_low", "hearsay_mil_low_raw", "floor"),
-        _rounded_block("hearsay_mil_high", "hearsay_mil_high_raw", "ceiling"),
+        _rounded_block("hearsay_mil_low", "hearsay_mil_low_raw", "floor", "hearsay_mil_s"),
+        _rounded_block("hearsay_mil_high", "hearsay_mil_high_raw", "ceiling", "hearsay_mil_s"),
         "# War sides (root = war): sums of members' bounds; exact only if every member is exact.",
     ]
     for side, it in (("attackers", "every_war_attacker"), ("defenders", "every_war_defender")):
@@ -184,14 +185,17 @@ def _quality_blocks(keys: dict[str, str]) -> list[str]:
     types, names = base_types(), type_names()
     v = SV.format
     keys["hearsay_mil_empty"] = ""
-    keys["hearsay_mil_q1"] = "[ROOT.Char.Custom('HearsayMilMix')][ROOT.Char.Custom('HearsayMilSome')]."
+    keys["hearsay_mil_intel"] = "#S Intelligence:#! [ROOT.Char.Custom('HearsayMilLevelName')]\\n"
+    keys["hearsay_mil_quality_unknown"] = "$hearsay_mil_intel$" + keys["hearsay_mil_quality_unknown"]
+    keys["hearsay_mil_realm_note"] = "\\n[ROOT.Char.Custom('HearsayMilQuality')]"
+    keys["hearsay_mil_q1"] = "$hearsay_mil_intel$[ROOT.Char.Custom('HearsayMilMix')][ROOT.Char.Custom('HearsayMilSome')]."
     keys["hearsay_mil_q2"] = (
-        f"Trained soldiers: {v('hearsay_mil_share_band_low')}-{v('hearsay_mil_share_band_high')}% of the host.\\n"
+        f"$hearsay_mil_intel$Trained soldiers: {v('hearsay_mil_share_band_low')}-{v('hearsay_mil_share_band_high')}% of the host.\\n"
         "Fields: [ROOT.Char.Custom('HearsayMilTop')]"
         + "".join(f"[ROOT.Char.Custom('HearsayMilField_{t}')]" for t in types) + "."
     )
     lines = "".join(f"[ROOT.Char.Custom('HearsayMilLine_{t}')]" for t in types)
-    keys["hearsay_mil_q3"] = f"Levies and others: {v('hearsay_mil_others_low')}-{v('hearsay_mil_others_high')}" + lines
+    keys["hearsay_mil_q3"] = f"$hearsay_mil_intel$Levies and others: {v('hearsay_mil_others_low')}-{v('hearsay_mil_others_high')}" + lines
     keys["hearsay_mil_q4"] = f"Levies and others: {v('hearsay_mil_others')}" + lines
     keys["hearsay_mil_top_none"] = "no trained soldiers"
     for i, phrase in enumerate(MIX_PHRASES):
@@ -203,6 +207,10 @@ def _quality_blocks(keys: dict[str, str]) -> list[str]:
             ("hearsay_mil_level = 1", "hearsay_mil_q1"),
             ("hearsay_mil_level = 2", "hearsay_mil_q2"),
             ("", "hearsay_mil_q3"),
+        ]),
+        _custom("HearsayMilRealmNote", "character", [
+            ("hearsay_mil_level >= 4", "hearsay_mil_empty"),
+            ("", "hearsay_mil_realm_note"),
         ]),
         _custom("HearsayMilMix", "character", [
             (f"hearsay_mil_maa_share < {MIX_LOW}", "hearsay_mil_mix_0"),
@@ -299,6 +307,33 @@ CW_TOOLTIP = (
 )
 
 
+def _gate_add_loc(text: str, cond: str) -> str:
+    """Wrap the condition of every AddLocalizationIf( cond, 'KEY' ) in And( cond_hearsay, cond )."""
+    out, i = [], 0
+    while True:
+        j = text.find("AddLocalizationIf(", i)
+        if j < 0:
+            out.append(text[i:])
+            return "".join(out)
+        start = j + len("AddLocalizationIf(")
+        depth, quote, k, comma = 1, None, start, None
+        while depth:
+            c = text[k]
+            if quote:
+                quote = None if c == quote else quote
+            elif c in "'\"":
+                quote = c
+            elif c == "(":
+                depth += 1
+            elif c == ")":
+                depth -= 1
+            elif c == "," and depth == 1 and comma is None:
+                comma = k
+            k += 1
+        out.append(text[i:start] + f" And( {cond}, " + text[start:comma].strip() + " )" + text[comma:k])
+        i = k
+
+
 def swap_strength(text: str) -> str:
     return STRENGTH_CALL.sub(lambda m: f"[{m.group(1)}.Custom('HearsayMilStrength')", text)
 
@@ -316,7 +351,14 @@ def build_lines() -> dict[str, str]:
     tip = index["CHARACTER_WINDOW_MILITARY_STRENGTH_TOOLTIP"][0]
     if "[CharacterWindow.GetMilitaryStrengthTooltip]" not in tip:
         raise SystemExit("CHARACTER_WINDOW_MILITARY_STRENGTH_TOOLTIP changed shape: " + tip)
-    out["CHARACTER_WINDOW_MILITARY_STRENGTH_TOOLTIP"] = tip.replace("[CharacterWindow.GetMilitaryStrengthTooltip]", CW_TOOLTIP)
+    gated = _gate_add_loc(tip, f"GreaterThanOrEqualTo_int32( {LEVEL_EXPR}, '(int32)4' )")
+    out["CHARACTER_WINDOW_MILITARY_STRENGTH_TOOLTIP"] = gated.replace("[CharacterWindow.GetMilitaryStrengthTooltip]", CW_TOOLTIP)
+    realm = out["COA_REALM_TOOLTIP_CHARACTER_ALIVE"]
+    anchor = "[soldiers|E]\\n"
+    if anchor not in realm:
+        raise SystemExit("COA_REALM_TOOLTIP_CHARACTER_ALIVE changed shape: " + realm)
+    out["COA_REALM_TOOLTIP_CHARACTER_ALIVE"] = realm.replace(
+        anchor, "[soldiers|E][Character.Custom('HearsayMilRealmNote')]\\n", 1)
     return out
 
 

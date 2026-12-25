@@ -81,6 +81,16 @@ class TestGui(unittest.TestCase):
             self.assertIn("[CharacterWindow.GetCharacter.Custom('HearsayMilStrength')]", text)
             self.assertIn("And( NotEqualTo_int32(CharacterWindow.GetMaxSoldiers, '(int32)0')", text)
 
+    def test_miv_defender_rows_hidden_unless_exact(self):
+        text = (ROOT / "gui/interaction_declare_war.gui").read_text(encoding="utf-8")
+        for name in ("miv_defender_answering", "miv_defender_withheld", "miv_defender_betraying"):
+            at = text.index(f'name = "{name}"')
+            self.assertIn("hearsay_mil_level", text[at: at + 400], name)
+
+    def test_declare_war_guards_top_liege(self):
+        self.assertIn("DefenderTopLiegeMightJoinLater", gui_patches.DW_EXACT)
+        self.assertIn("HearsayMilLevelName", gui_patches.COMPARE)
+
     def test_lint_allows_only_recorded_gui(self):
         self.assertEqual([p for p in lint.lint() if "gui" in p], [])
 

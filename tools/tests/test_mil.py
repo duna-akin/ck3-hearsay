@@ -45,6 +45,28 @@ class TestMilRanges(unittest.TestCase):
         low, high = mil_range(12400, 3, 5)
         self.assertTrue(1.25 <= high / low <= 1.5, (low, high))
 
+    def test_factor_ladder_is_nested(self):
+        text = VALUES.read_text(encoding="utf-8")
+        for name in ("hearsay_mil_low_factor", "hearsay_mil_high_factor"):
+            body = lint.top_level_blocks(text)[name]
+            self.assertLessEqual(body.count("hearsay_mil_level_eff"), 4, name)
+            self.assertLess(body.index("hearsay_mil_level_eff >= 4"), body.index("hearsay_mil_level_eff = 1"), name)
+
+    def test_rounding_unit_from_strength(self):
+        self.assertEqual(mil_range(12400, 1, 5), (7000, 20000))
+        body = lint.top_level_blocks(VALUES.read_text(encoding="utf-8"))["hearsay_mil_low"]
+        self.assertIn("limit = { hearsay_mil_s >= 10000 }", body)
+        self.assertNotIn("hearsay_mil_low_raw >=", body)
+
+    def test_quality_shows_level_name(self):
+        import gen_mil
+        _, keys = gen_mil.build_loc()
+        for key in ("hearsay_mil_quality_unknown", "hearsay_mil_q1", "hearsay_mil_q2", "hearsay_mil_q3"):
+            self.assertTrue(keys[key].startswith("$hearsay_mil_intel$"), key)
+        self.assertIn("HearsayMilLevelName", keys["hearsay_mil_intel"])
+        custom, _ = gen_mil.build_loc()
+        self.assertIn("HearsayMilRealmNote = {", custom)
+
     def test_rounding(self):
         self.assertEqual(round_down_2sf(8249), 8200)
         self.assertEqual(round_up_2sf(8201), 8300)
@@ -64,12 +86,10 @@ class TestMilRanges(unittest.TestCase):
         text = VALUES.read_text(encoding="utf-8")
         for name, fn in (("hearsay_mil_low_factor", factor_low), ("hearsay_mil_high_factor", factor_high)):
             body = lint.top_level_blocks(text)[name]
-            found = {
-                (int(lv), int(u)): float(v)
-                for lv, u, v in re.findall(
-                    r"hearsay_mil_level_eff = (\d) hearsay_mil_u_val = (\d+) \} value = ([0-9.]+)", body
-                )
-            }
+            found = {}
+            for lv, chunk in re.findall(r"limit = \{ hearsay_mil_level_eff = (\d) \}(.*?)\n\t\}", body, re.S):
+                for u, v in re.findall(r"hearsay_mil_u_val = (\d+) \} value = ([0-9.]+)", chunk):
+                    found[(int(lv), int(u))] = float(v)
             self.assertEqual(len(found), len(RATIOS) * U_STEPS, name)
             for (lv, u), v in found.items():
                 self.assertAlmostEqual(v, fn(lv, u), places=4, msg=(name, lv, u))

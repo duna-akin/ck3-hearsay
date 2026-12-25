@@ -39,6 +39,7 @@ class TestLines(unittest.TestCase):
             self.assertNotIn("GetMilitaryStrengthText", text, key)
             original = self.index[key][0]
             undone = re.sub(r"\.Custom\('HearsayMilStrength'\)", ".GetMilitaryStrengthText", text)
+            undone = undone.replace("[Character.Custom('HearsayMilRealmNote')]", "")  # realm tooltip addition
             self.assertEqual(undone, original, key)
 
     def test_starts_from_winning_text(self):
@@ -56,7 +57,14 @@ class TestLines(unittest.TestCase):
             later = b / "localization/english/replace/y_l_english.yml"
             later.parent.mkdir(parents=True)
             later.write_text('\ufeffl_english:\n K2: "from b replace"\n', encoding="utf-8")
-            idx = playset.loc_index([a, b])
+            c = Path(tmp, "c")
+            top = c / "localization/replace/english/z_l_english.yml"
+            top.parent.mkdir(parents=True)
+            top.write_text('\ufeffl_english:\n K3: "from c top-level replace"\n', encoding="utf-8")
+            normal = a / "localization/english/k3_l_english.yml"
+            normal.write_text('\ufeffl_english:\n K3: "from a normal"\n', encoding="utf-8")
+            idx = playset.loc_index([a, b, c])
+            self.assertEqual(idx["K3"][0], "from c top-level replace")  # localization/replace/english layout
             self.assertEqual(idx["K1"][0], "from a replace")  # replace beats a later normal file
             self.assertEqual(idx["K2"][0], "from b replace")  # among replace, later mod wins
 
@@ -67,6 +75,14 @@ class TestLines(unittest.TestCase):
         self.assertIn("CharacterWindow.GetMilitaryStrengthTooltip", text)
         self.assertIn("CharacterWindow.GetCharacter.Custom('HearsayMilQuality')", text)
         self.assertIn("AddLocalizationIf(", text)
+        # More Interactive Vassals' replace version wins, and its vassal-strength part is gated.
+        self.assertIn("MIV_BANNERMEN_STRENGTH", text)
+        for part in re.findall(r"AddLocalizationIf\(.*?'[A-Z_]+' ?\)", text):
+            self.assertIn("hearsay_mil_level", part, part)
+
+    def test_realm_tooltip_has_quality(self):
+        text = self.gen["COA_REALM_TOOLTIP_CHARACTER_ALIVE"]
+        self.assertIn("[Character.Custom('HearsayMilRealmNote')]", text)
 
     def test_skipped_non_character(self):
         for key, (text, _) in self.index.items():

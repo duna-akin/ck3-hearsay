@@ -41,7 +41,11 @@ def round_up_2sf(n: float) -> int:
 
 
 def mil_range(s: int, level: int, u: int) -> tuple[int, int]:
-    return round_down_2sf(s * factor_low(level, u)), round_up_2sf(s * factor_high(level, u))
+    """Bounds rounded outward to a unit chosen from the true value s (2 significant figures of s)."""
+    unit = _unit(s)
+    low = math.floor(s * factor_low(level, u) / unit) * unit
+    high = math.ceil(round(s * factor_high(level, u) / unit, 9)) * unit
+    return int(low), int(high)
 
 
 def fmt_short(n: int) -> str:

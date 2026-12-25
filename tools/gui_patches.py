@@ -59,7 +59,8 @@ CW = "CharacterWindow.GetCharacter"
 DEF = "DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter"
 TOP = "DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter"
 ATT = "DeclareWarInteractionWindow.GetAttackerCharacter.GetCharacter"
-DW_EXACT = f"And( {lvl(DEF)}, {lvl(TOP)} )"
+MIGHT_JOIN = "DeclareWarInteractionWindow.DefenderTopLiegeMightJoinLater"
+DW_EXACT = f"And( {lvl(DEF)}, Or( Not( {MIGHT_JOIN} ), {lvl(TOP)} ) )"
 WO = "WarOverviewWindow.GetWar"
 LEFT_IS_ATT = "WarOverviewWindow.IsLeftSideAttacker"
 LEFT_EXACT = (f"Or( And( {LEFT_IS_ATT}, {side_exact(WO, 'attackers')} ), "
@@ -71,8 +72,9 @@ RIGHT_RANGE = f"Select_CString( {LEFT_IS_ATT}, {side_range(WO, 'defenders')}, {s
 WP = "WarParticipantItem.GetCharacter"
 WD = "WarDeclaredOverviewWindow.GetWar"
 COMPARE = (f"Select_CString( {DW_EXACT}, DeclareWarInteractionWindow.GetMilitaryStrength, "
-           f"Concatenate( 'Their strength: ', Concatenate( {DEF}.Custom('HearsayMilStrength'), "
-           f"Concatenate( ', ours: ', {ATT}.GetMilitaryStrengthText ) ) ) )")
+           f"Concatenate( 'Their strength (', Concatenate( {DEF}.Custom('HearsayMilLevelName'), "
+           f"Concatenate( '): ', Concatenate( {DEF}.Custom('HearsayMilStrength'), "
+           f"Concatenate( ', ours: ', {ATT}.GetMilitaryStrengthText ) ) ) ) ) )")
 
 CHARACTER_WINDOW = [
     (r'text = "\[CharacterWindow\.GetCachedMilitaryStrengthText\]"', 1,
@@ -93,8 +95,10 @@ PATCHES = {
     "gui/interaction_declare_war.gui": [
         guard_box(r"DeclareWarInteractionWindow\.GetDefenderCharacter", lvl(DEF),
                   estimate_text(f"Not( {lvl(DEF)} )", f"{DEF}.Custom('HearsayMilStrength')", f"{DEF}.Custom('HearsayMilQuality')")),
-        guard_box(r"DeclareWarInteractionWindow\.GetDefenderTopLiegeCharacter", lvl(TOP),
-                  estimate_text(f"Not( {lvl(TOP)} )", f"{TOP}.Custom('HearsayMilStrength')", f"{TOP}.Custom('HearsayMilQuality')")),
+        guard_box(r"DeclareWarInteractionWindow\.GetDefenderTopLiegeCharacter", f"Or( Not( {MIGHT_JOIN} ), {lvl(TOP)} )",
+                  estimate_text(f"And( {MIGHT_JOIN}, Not( {lvl(TOP)} ) )", f"{TOP}.Custom('HearsayMilStrength')", f"{TOP}.Custom('HearsayMilQuality')")),
+        (r'(name = "miv_defender_(?:answering|withheld|betraying)"\s*\n\s*visible = "\[)(.*?)(\]")', 3,
+         lambda m: f"{m.group(1)}And( {lvl(DEF)}, {m.group(2)} ){m.group(3)}"),
         add_visible(r'name = "icon_strength_balance"', DW_EXACT),
         (r'text = "\[DeclareWarInteractionWindow\.GetMilitaryStrength\]"', 1, f'text = "[{COMPARE}]"'.replace("\\", "\\\\")),
         (r"declare_war_progressbar = \{\}", 1, f'declare_war_progressbar = {{ visible = "[{DW_EXACT}]" }}'),

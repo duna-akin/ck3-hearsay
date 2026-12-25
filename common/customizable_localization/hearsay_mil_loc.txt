@@ -82,6 +82,17 @@ HearsayMilQuality = {
 		localization_key = hearsay_mil_q3
 	}
 }
+HearsayMilRealmNote = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_level >= 4 }
+		localization_key = hearsay_mil_empty
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_realm_note
+	}
+}
 HearsayMilMix = {
 	type = character
 	text = {
