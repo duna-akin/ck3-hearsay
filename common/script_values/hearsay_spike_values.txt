@@ -1,0 +1,85 @@
+﻿hearsay_spike_cur = { value = current_military_strength }
+hearsay_spike_max = { value = max_military_strength }
+hearsay_spike_levy = { value = levy_size }
+hearsay_spike_hc_a = {
+	value = 0
+	every_maa_regiment = {
+		limit = {
+			OR = {
+				is_maa_type = RICE_alodian_cavalry
+				is_maa_type = accolade_maa_lancers
+				is_maa_type = armored_horsemen
+				is_maa_type = black_armor_cavalry
+				is_maa_type = bulgarian_konnik
+				is_maa_type = byzantine_klibanophoroi
+				is_maa_type = byzantine_latinkon
+				is_maa_type = cataphract
+				is_maa_type = cataphract_archers
+				is_maa_type = condottieri
+				is_maa_type = conrois
+				is_maa_type = druzhina_cavalry
+				is_maa_type = egyptian_khassaki
+				is_maa_type = french_caballarii
+				is_maa_type = gendarme
+				is_maa_type = ghilman_cavalry
+				is_maa_type = grivpanvar
+				is_maa_type = h_arsiyya
+				is_maa_type = h_asvarudha
+				is_maa_type = h_boljari
+				is_maa_type = h_chungjeongi
+				is_maa_type = h_clibanarii
+				is_maa_type = h_cnihtas
+				is_maa_type = h_dogarin
+				is_maa_type = h_druzynnicy
+				is_maa_type = h_farisun
+				is_maa_type = h_knyghtes
+				is_maa_type = h_nokhor
+				is_maa_type = h_ritter
+				is_maa_type = h_sapani
+				is_maa_type = h_savaran
+				is_maa_type = h_skaxmber
+				is_maa_type = h_temur
+				is_maa_type = h_yavanah
+				is_maa_type = h_zaldunak
+				is_maa_type = hungarian_banderium
+				is_maa_type = hungarian_tizlandzsasok
+				is_maa_type = islamic_fursan
+				is_maa_type = islamic_hasham
+				is_maa_type = lanze_spezzate
+				is_maa_type = lithuanian_bajorija
+				is_maa_type = mamluk_cavalry
+				is_maa_type = marc_hegion
+				is_maa_type = milan_famiglia_ducale
+				is_maa_type = monaspa
+				is_maa_type = mongol_cataphract
+				is_maa_type = nomad_lancers
+				is_maa_type = norman_knights
+				is_maa_type = order_knights
+				is_maa_type = outremer_cavalry
+				is_maa_type = outremer_heavy_cavalry
+				is_maa_type = persian_cataphract
+				is_maa_type = pushtigban
+				is_maa_type = scholares
+				is_maa_type = sipahi_lancers
+				is_maa_type = tarkhan
+				is_maa_type = tenno_hcav
+				is_maa_type = tiefutu
+				is_maa_type = turkish_qapukulu
+				is_maa_type = welsh_teulu
+			}
+		}
+		add = maa_current_troops_count
+	}
+}
+hearsay_spike_hc_b = {
+	value = 0
+	if = { limit = { max_number_maa_soldiers_of_base_type = { type = heavy_cavalry value >= 100 } } value = 100 }
+	if = { limit = { max_number_maa_soldiers_of_base_type = { type = heavy_cavalry value >= 500 } } value = 500 }
+	if = { limit = { max_number_maa_soldiers_of_base_type = { type = heavy_cavalry value >= 1000 } } value = 1000 }
+	if = { limit = { max_number_maa_soldiers_of_base_type = { type = heavy_cavalry value >= 5000 } } value = 5000 }
+}
+hearsay_spike_num = { value = 12.4 }
+hearsay_spike_war = {
+	value = 0
+	every_war_defender = { add = current_military_strength }
+}
