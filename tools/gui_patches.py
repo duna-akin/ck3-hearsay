@@ -1,0 +1,132 @@
+"""Anchored patches that turn winning GUI files into Hearsay's copies.
+
+Each patch is (regex, expected_count, replacement). The replacement is a re.sub template
+(\\g<0>, \\1 ...). A regex that matches a different number of times than expected raises
+AnchorError naming the file and the anchor, and nothing is written.
+"""
+import pathlib
+import re
+
+
+class AnchorError(Exception):
+    pass
+
+
+def lvl(char: str) -> str:
+    """GUI expression: the player knows this character's military exactly."""
+    return (f"GreaterThanOrEqualTo_int32( FixedPointToInt( {char}.MakeScope.ScriptValue( 'hearsay_mil_level' ) ), "
+            "'(int32)4' )")
+
+
+def side_exact(war: str, side: str) -> str:
+    return (f"GreaterThanOrEqualTo_int32( FixedPointToInt( {war}.MakeScope.ScriptValue( 'hearsay_mil_{side}_exact' ) ), "
+            "'(int32)1' )")
+
+
+def side_range(war: str, side: str) -> str:
+    v = lambda part: f"IntToString( FixedPointToInt( {war}.MakeScope.ScriptValue( 'hearsay_mil_{side}_{part}' ) ) )"
+    return f"Concatenate( {v('low')}, Concatenate( '-', {v('high')} ) )"
+
+
+def estimate_text(visible: str, text: str, tooltip: str = "") -> str:
+    """A text widget shown instead of an exact soldier box when the player only has an estimate."""
+    tip = f'\n\ttooltip = "[{tooltip}]"' if tooltip else ""
+    return (
+        "text_single = {\n"
+        f'\tvisible = "[{visible}]"\n'
+        f'\ttext = "[{text}]"{tip}\n'
+        '\tdefault_format = "#high"\n'
+        "\talign = center|nobaseline\n"
+        "\tlayoutpolicy_vertical = expanding\n"
+        "}\n"
+    )
+
+
+def guard_box(datacontext_regex: str, visible: str, sibling: str) -> tuple[str, int, str]:
+    """Hide an hbox_soldiers_and_quality_small (found by its first datacontext) unless exact,
+    with a sibling estimate widget placed before it."""
+    regex = r"(hbox_soldiers_and_quality_small = \{)(\s*\n\s*datacontext = \"\[" + datacontext_regex + r"\]\")"
+    repl = sibling.replace("\\", "\\\\") + r'\1' + f'\n\tvisible = "[{visible}]"'.replace("\\", "\\\\") + r"\2"
+    return regex, 1, repl
+
+
+def add_visible(anchor_regex: str, visible: str, count: int = 1) -> tuple[str, int, str]:
+    return anchor_regex, count, r"\g<0>" + f'\n\tvisible = "[{visible}]"'.replace("\\", "\\\\")
+
+
+# --- expressions ---
+CW = "CharacterWindow.GetCharacter"
+DEF = "DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter"
+TOP = "DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter"
+ATT = "DeclareWarInteractionWindow.GetAttackerCharacter.GetCharacter"
+DW_EXACT = f"And( {lvl(DEF)}, {lvl(TOP)} )"
+WO = "WarOverviewWindow.GetWar"
+LEFT_IS_ATT = "WarOverviewWindow.IsLeftSideAttacker"
+LEFT_EXACT = (f"Or( And( {LEFT_IS_ATT}, {side_exact(WO, 'attackers')} ), "
+              f"And( Not( {LEFT_IS_ATT} ), {side_exact(WO, 'defenders')} ) )")
+RIGHT_EXACT = (f"Or( And( {LEFT_IS_ATT}, {side_exact(WO, 'defenders')} ), "
+               f"And( Not( {LEFT_IS_ATT} ), {side_exact(WO, 'attackers')} ) )")
+LEFT_RANGE = f"Select_CString( {LEFT_IS_ATT}, {side_range(WO, 'attackers')}, {side_range(WO, 'defenders')} )"
+RIGHT_RANGE = f"Select_CString( {LEFT_IS_ATT}, {side_range(WO, 'defenders')}, {side_range(WO, 'attackers')} )"
+WP = "WarParticipantItem.GetCharacter"
+WD = "WarDeclaredOverviewWindow.GetWar"
+COMPARE = (f"Select_CString( {DW_EXACT}, DeclareWarInteractionWindow.GetMilitaryStrength, "
+           f"Concatenate( 'Their strength: ', Concatenate( {DEF}.Custom('HearsayMilStrength'), "
+           f"Concatenate( ', ours: ', {ATT}.GetMilitaryStrengthText ) ) ) )")
+
+CHARACTER_WINDOW = [
+    (r'text = "\[CharacterWindow\.GetCachedMilitaryStrengthText\]"', 1,
+     f'text = "[{CW}.Custom(\'HearsayMilStrength\')]"'),
+    (r'visible = "\[NotEqualTo_int32\(CharacterWindow\.GetMaxSoldiers, \'\(int32\)0\'\)\]"', 1,
+     f'visible = "[And( NotEqualTo_int32(CharacterWindow.GetMaxSoldiers, \'(int32)0\'), {lvl(CW)} )]"'),
+]
+
+PATCHES = {
+    # our path: (base mod hint for humans, patches)
+    "gui/window_character.gui": CHARACTER_WINDOW,
+    "gui/more_family_relations_window_character.gui": CHARACTER_WINDOW,
+    "gui/shared/lists.gui": [
+        (r'text = "\[Character\.GetCurrentMilitaryStrength\]"(\s*\n\s*)tooltip = "\[CharacterListItem\.GetMilitaryStrengthTooltip\]"', 1,
+         "text = \"[Character.Custom('HearsayMilStrength')]\"\\1tooltip = \"[Select_CString( "
+         + lvl("Character") + ", CharacterListItem.GetMilitaryStrengthTooltip, Character.Custom('HearsayMilQuality') )]\""),
+    ],
+    "gui/interaction_declare_war.gui": [
+        guard_box(r"DeclareWarInteractionWindow\.GetDefenderCharacter", lvl(DEF),
+                  estimate_text(f"Not( {lvl(DEF)} )", f"{DEF}.Custom('HearsayMilStrength')", f"{DEF}.Custom('HearsayMilQuality')")),
+        guard_box(r"DeclareWarInteractionWindow\.GetDefenderTopLiegeCharacter", lvl(TOP),
+                  estimate_text(f"Not( {lvl(TOP)} )", f"{TOP}.Custom('HearsayMilStrength')", f"{TOP}.Custom('HearsayMilQuality')")),
+        add_visible(r'name = "icon_strength_balance"', DW_EXACT),
+        (r'text = "\[DeclareWarInteractionWindow\.GetMilitaryStrength\]"', 1, f'text = "[{COMPARE}]"'.replace("\\", "\\\\")),
+        (r"declare_war_progressbar = \{\}", 1, f'declare_war_progressbar = {{ visible = "[{DW_EXACT}]" }}'),
+    ],
+    "gui/window_war_overview.gui": [
+        guard_box(r"WarOverviewWindow\.GetLeftSideComposition", LEFT_EXACT,
+                  estimate_text(f"Not( {LEFT_EXACT} )", LEFT_RANGE)),
+        guard_box(r"WarOverviewWindow\.GetRightSideComposition", RIGHT_EXACT,
+                  estimate_text(f"Not( {RIGHT_EXACT} )", RIGHT_RANGE)),
+        (guard_box(r"WarParticipantItem\.GetComposition", lvl(WP),
+                   estimate_text(f"Not( {lvl(WP)} )", f"{WP}.Custom('HearsayMilStrength')", f"{WP}.Custom('HearsayMilQuality')"))[0], 2,
+         guard_box(r"WarParticipantItem\.GetComposition", lvl(WP),
+                   estimate_text(f"Not( {lvl(WP)} )", f"{WP}.Custom('HearsayMilStrength')", f"{WP}.Custom('HearsayMilQuality')"))[2]),
+        add_visible(r'name = "icon_strength_balance"', f"And( {LEFT_EXACT}, {RIGHT_EXACT} )"),
+    ],
+    "gui/window_war_declared_overview.gui": [
+        (r'(strength_balance = \{)(\s*\n\s*name = "strength_balance")', 1,
+         r"\1" + f'\n\tvisible = "[And( {side_exact(WD, "attackers")}, {side_exact(WD, "defenders")} )]"' + r"\2"),
+    ],
+}
+
+# Raw strength bindings that stay unguarded on purpose (the player's own side).
+ALLOWED_RAW: dict[str, tuple[str, ...]] = {}
+
+
+def apply(base: pathlib.Path, patches, out: pathlib.Path, header: str = "") -> str:
+    text = base.read_text(encoding="utf-8-sig")
+    for regex, count, repl in patches:
+        found = len(re.findall(regex, text))
+        if found != count:
+            raise AnchorError(f"{base}: anchor {regex!r} matched {found} times, expected {count}")
+        text = re.sub(regex, repl, text)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\ufeff" + header + text, encoding="utf-8")
+    return text

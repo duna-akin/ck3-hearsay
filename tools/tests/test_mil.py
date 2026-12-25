@@ -150,9 +150,10 @@ class TestMilRanges(unittest.TestCase):
             "common/script_values/hearsay_spike_values.txt",
             "common/customizable_localization/hearsay_spike_loc.txt",
             "localization/replace/english/hearsay_spike_l_english.yml",
-            "gui/window_war_overview.gui",
         ):
             self.assertFalse((ROOT / rel).exists(), rel)
+        for path in (ROOT / "gui").rglob("*.gui") if (ROOT / "gui").exists() else []:
+            self.assertNotIn("hearsay_spike", path.read_text(encoding="utf-8"), path)
 
 
 if __name__ == "__main__":

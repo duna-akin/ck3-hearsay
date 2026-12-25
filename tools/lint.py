@@ -1,5 +1,6 @@
 """Static checks for the Hearsay mod. Prints OK or the problems found (exit 1)."""
 
+import json
 import pathlib
 import re
 import sys
@@ -48,8 +49,11 @@ def loc_files():
 
 def lint() -> list[str]:
     problems = []
-    if (ROOT / "gui").exists():
-        problems.append("gui/ must not exist (design anti-goal)")
+    recorded = set(json.loads((ROOT / "tools/gui_bases.json").read_text())) if (ROOT / "tools/gui_bases.json").exists() else set()
+    for path in sorted((ROOT / "gui").rglob("*")) if (ROOT / "gui").exists() else []:
+        rel = path.relative_to(ROOT).as_posix()
+        if path.is_file() and rel not in recorded:
+            problems.append(f"{rel}: gui/ may only hold generated copies listed in tools/gui_bases.json")
 
     effects, defined_events, used_events = {}, set(), set()
     our_on_actions, referenced_on_actions = set(), set()

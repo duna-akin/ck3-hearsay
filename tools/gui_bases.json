@@ -1,0 +1,26 @@
+{
+  "gui/interaction_declare_war.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2712590542/gui/interaction_declare_war.gui",
+    "sha256": "c803885afbac59021fa6f15bd044e299b782ed5ab032baf2b5e3f864f5ef8462"
+  },
+  "gui/more_family_relations_window_character.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/more_family_relations_window_character.gui",
+    "sha256": "9c220c79c64df22c0cf2bc6ad4ab942ede91541f7391a65290c0c1c495f4072b"
+  },
+  "gui/shared/lists.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/lists.gui",
+    "sha256": "bd63e3f8de9fb2a6fad6fb88db3d004eb485ae6096b497efecc59356bbdcfe69"
+  },
+  "gui/window_character.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/window_character.gui",
+    "sha256": "d93a12c87050ed1414f32aec2fe87574b883b0804137d677bba9cb87b38d8fb3"
+  },
+  "gui/window_war_declared_overview.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_war_declared_overview.gui",
+    "sha256": "9972faffaa986a0e092d476671994466da7f0509fc097e13c47fdddd76e0f0ce"
+  },
+  "gui/window_war_overview.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_war_overview.gui",
+    "sha256": "b4871c1f6515769d5e7d465ca253551ca255492cf0772ff4be13a50bb8b48bdc"
+  }
+}
