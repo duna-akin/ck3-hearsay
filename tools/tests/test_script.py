@@ -28,8 +28,8 @@ class TestScript(unittest.TestCase):
         for state in range(24, 30):
             for frame in range(10):
                 code = gen_loc.display_code(state, frame, 14)
-                self.assertEqual(keys.get(f"HEARSAY_V{code}"), "", (state, frame))
-                self.assertEqual(keys.get(f"HEARSAY_W{code}"), "", (state, frame))
+                self.assertEqual(keys.get(f"HSY_V{code}"), "", (state, frame))
+                self.assertEqual(keys.get(f"HSY_W{code}"), "", (state, frame))
         self.assertIn("Min_int32( FixedPointToInt", keys["SKILL_ITEM_VALUE"])
 
     def test_death_stores_auto_known_before_succession(self):
@@ -57,6 +57,13 @@ class TestScript(unittest.TestCase):
         self.assertRegex(body, r"id\s*=\s*hearsay\.9000\s+days\s*=\s*7\b")
         roll = blocks("common/scripted_effects/hearsay_effects.txt")["hearsay_rumor_roll_effect"]
         self.assertIn("hearsay_rumor_month", roll)
+
+    def test_no_debug_logging_shipped(self):
+        for path in lint.script_files():
+            self.assertNotIn("debug_log", path.read_text(encoding="utf-8"), path)
+
+    def test_release_version(self):
+        self.assertIn('version="1.0.0"', (ROOT / "descriptor.mod").read_text())
 
     def test_tracking_add_has_no_linear_scan(self):
         effects = blocks("common/scripted_effects/hearsay_effects.txt")

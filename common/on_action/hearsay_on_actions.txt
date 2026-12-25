@@ -22,7 +22,6 @@ on_death = {
 
 hearsay_on_game_start = {
 	effect = {
-		debug_log = "HEARSAY: on_game_start_after_lobby"
 		every_player = { hearsay_start_effect = yes }
 	}
 }
@@ -32,8 +31,6 @@ hearsay_on_game_start = {
 # court and vassals become Known again in the refresh below.
 hearsay_on_player_change = {
 	effect = {
-		debug_log = "HEARSAY: on_player_character_change"
-		debug_log_scopes = yes
 		# Only on a real change of character. It also fires at startup for the main-menu character,
 		# with no game running (suspected cause of a startup crash).
 		if = {
@@ -56,7 +53,6 @@ hearsay_on_player_change = {
 hearsay_on_quarterly = {
 	trigger = { is_ai = no }
 	effect = {
-		debug_log = "HEARSAY: quarterly pulse"
 		hearsay_start_effect = yes
 	}
 }
@@ -69,7 +65,6 @@ hearsay_on_leave_court = {
 		scope:old_employer = global_var:hearsay_player
 	}
 	effect = {
-		debug_log = "HEARSAY: on_leave_court"
 		hearsay_set_cert_at_least_effect = { LEVEL = 4 }
 	}
 }
@@ -82,7 +77,6 @@ hearsay_on_death = {
 		this = global_var:hearsay_player
 	}
 	effect = {
-		debug_log = "HEARSAY: on_death of the player"
 		hearsay_store_known_effect = yes
 	}
 }
