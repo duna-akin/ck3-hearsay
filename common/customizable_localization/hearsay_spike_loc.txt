@@ -1,8 +1,0 @@
-﻿HearsaySpike = {
-	type = character
-	text = { localization_key = hearsay_spike_main }
-}
-HearsaySpikeInner = {
-	type = character
-	text = { localization_key = hearsay_spike_inner }
-}
