@@ -86,7 +86,8 @@ Grades follow vanilla `NCharacter.SKILL_LEVELS_VALUES` (4/8/12/16):
 | D | 5–8 | poor | grey |
 | C | 9–12 | average | default |
 | B | 13–16 | good | green |
-| A | 17+ | excellent | gold |
+| A | 17–20 | excellent | gold |
+| S | 21+ | beyond excellent (player's choice) | purple/bright |
 
 Certainty levels and what they show:
 
@@ -108,8 +109,8 @@ Rules:
   one. It never jumps.
 - **Follows the character:** the range is computed from the current skill value, so it
   stays true when skills change (aging, education, traits).
-- **Clamped at the ends:** a range never goes below F or above A (a faint rumor about a
-  great general shows `B–A`).
+- **Clamped at the ends:** a range never goes below F or above S (a faint rumor about a
+  legendary general shows `A–S`).
 - Ranges are at most 3 characters (`D–B`), which fits the 32 px list cell
   (`widget_skill_item_no_icon`). Builder confirms in the first in-game test.
 - **Tooltip** (rumored levels) names the range in words and the certainty, e.g.
