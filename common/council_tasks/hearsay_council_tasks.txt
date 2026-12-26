@@ -1,0 +1,102 @@
+﻿# Gather Intelligence: the spymaster works on the holder of the chosen county, one step per bar.
+# Modelled on vanilla task_fabricate_claim. Steps and formulas: hearsay_intel_effects/values.
+task_hearsay_gather_intel = {
+	position = councillor_spymaster
+	task_type = task_type_county
+	county_target = all
+	task_progress = task_progress_percentage
+	restart_on_finish = yes
+	skill = intrigue
+
+	asset = {
+		icon = "gfx/interface/icons/council_task_types/task_find_secrets.dds"
+		background = "gfx/interface/buttons/button_round_bg.dds"
+		frame = "gfx/interface/buttons/button_round_frame.dds"
+		glow = "gfx/particles/halo.dds"
+	}
+
+	effect_desc = {
+		desc = task_hearsay_gather_intel_effect_desc
+		triggered_desc = {
+			trigger = { exists = scope:county }
+			desc = hearsay_intel_target_desc
+		}
+		triggered_desc = {
+			trigger = {
+				exists = scope:county
+				scope:county.holder = { hearsay_intel_next_step = 1 }
+			}
+			desc = hearsay_intel_next_1
+		}
+		triggered_desc = {
+			trigger = {
+				exists = scope:county
+				scope:county.holder = { hearsay_intel_next_step = 2 }
+			}
+			desc = hearsay_intel_next_2
+		}
+		triggered_desc = {
+			trigger = {
+				exists = scope:county
+				scope:county.holder = { hearsay_intel_next_step = 3 }
+			}
+			desc = hearsay_intel_next_3
+		}
+		triggered_desc = {
+			trigger = {
+				exists = scope:county
+				scope:county.holder = { hearsay_intel_next_step = 4 }
+			}
+			desc = hearsay_intel_next_4
+		}
+		triggered_desc = {
+			trigger = {
+				exists = scope:county
+				scope:county.holder = { hearsay_intel_next_step = 5 }
+			}
+			desc = hearsay_intel_next_5
+		}
+	}
+
+	is_shown = {
+		scope:councillor_liege = { is_ai = no }
+	}
+
+	potential_county = {
+		scope:county = { is_landless_type_title = no }
+		scope:county.holder = { hearsay_intel_target_trigger = yes }
+	}
+
+	valid_county = {
+		custom_tooltip = {
+			text = hearsay_intel_nothing_left
+			scope:county.holder = { hearsay_intel_next_step > 0 }
+		}
+	}
+
+	progress = {
+		value = 0
+		add = {
+			value = hearsay_intel_monthly_progress
+			desc = hearsay_intel_progress_desc
+		}
+	}
+
+	on_finish_task_county = {
+		scope:county.holder = { hearsay_intel_apply_step_effect = yes }
+		if = {
+			limit = { scope:county.holder = { hearsay_intel_next_step = 0 } }
+			scope:councillor = { set_council_task = { task_type = task_disrupt_schemes } }
+		}
+	}
+
+	monthly_on_action = hearsay_intel_monthly
+
+	ai_target_score = {
+		value = 0
+	}
+
+	ai_will_do = {
+		value = 0
+	}
+}

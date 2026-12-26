@@ -29,6 +29,10 @@ def effects():
     return out
 
 
+def tasks():
+    return _blocks("common/council_tasks/hearsay_council_tasks.txt")
+
+
 def values():
     return lint.top_level_blocks(VALUES.read_text(encoding="utf-8"))
 
@@ -87,3 +91,36 @@ class TestIntel(unittest.TestCase):
 
     def test_spike_removed(self):
         self.assertEqual([p for p in ROOT.rglob("hearsay_spike*") if ".superpowers" not in p.parts], [])
+
+    # --- Task 3: the council task ---
+    def test_task_shape(self):
+        t = tasks()["task_hearsay_gather_intel"]
+        for needle in ("position = councillor_spymaster", "task_type = task_type_county",
+                       "county_target = all", "task_progress = task_progress_percentage",
+                       "restart_on_finish = yes", "skill = intrigue", "monthly_on_action = hearsay_intel_monthly"):
+            self.assertIn(needle, t)
+        self.assertRegex(t, r"ai_will_do = \{\s*value = 0\s*\}")
+
+    def test_potential_county_rule(self):
+        t = tasks()["task_hearsay_gather_intel"]
+        self.assertIn("scope:county.holder = { hearsay_intel_target_trigger = yes }", t)
+
+    def test_valid_county_needs_work(self):
+        t = tasks()["task_hearsay_gather_intel"]
+        self.assertIn("hearsay_intel_next_step > 0", t)
+
+    def test_progress_uses_value_and_lying_low(self):
+        t = tasks()["task_hearsay_gather_intel"]
+        self.assertIn("hearsay_intel_monthly_progress", t)
+        self.assertIn("has_variable = hearsay_intel_lying_low", values()["hearsay_intel_monthly_progress"])
+
+    def test_task_ends_when_done(self):
+        t = tasks()["task_hearsay_gather_intel"]
+        self.assertIn("hearsay_intel_apply_step_effect = yes", t)
+        self.assertIn("set_council_task = { task_type = task_disrupt_schemes }", t)
+
+    def test_task_loc(self):
+        yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
+        for key in ("task_hearsay_gather_intel", "task_hearsay_gather_intel_desc", "task_hearsay_gather_intel_effect_desc",
+                    "hearsay_intel_nothing_left"):
+            self.assertIn(f" {key}:", yml)
