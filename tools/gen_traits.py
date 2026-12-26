@@ -180,7 +180,15 @@ def patch_finder_row(text: str) -> str:
     return patch_list_row(name, text) + f"\n# Copy of {name} for characters in a script list\n" + own
 
 
+def patch_sort_dropdown(text: str) -> str:
+    """Lets a list leave out sort options (the character finder does)."""
+    name = "dropdown_sort_characterlist"
+    text = _sub(name, text, r"(\n\t*item = \{\s*widget = \{)", 1, r'\1\n\t\t\t\tblock "hearsay_sort_option" {}')
+    return _sub(name, text, r"dynamicgridbox = \{", 1, r"\g<0>\n\t\t\t\t\t\tignoreinvisible = yes")
+
+
 TYPES = {
+    "dropdown_sort_characterlist": patch_sort_dropdown,
     "widget_character_list_item": lambda t: patch_list_row("widget_character_list_item", t),
     "widget_character_list_item_finder": patch_finder_row,
     "icon_trait": patch_icon_trait,

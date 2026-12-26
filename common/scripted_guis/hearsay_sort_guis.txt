@@ -106,8 +106,30 @@ hearsay_sort_diplomacy = {
 		clear_variable_list = hearsay_sorted_asc
 		ordered_in_list = {
 			variable = hearsay_found
+			limit = { hearsay_cert >= 4 }
+			order_by = hearsay_belief_diplomacy
+			max = 100000
+			check_range_bounds = no
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_sorted_desc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_global_list = {
+			variable = hearsay_tracked
 			limit = {
+				save_temporary_scope_as = hearsay_tracked_character
+				root = {
+					is_target_in_variable_list = {
+						name = hearsay_found
+						target = scope:hearsay_tracked_character
+					}
+				}
 				hearsay_cert >= 1
+				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_search_cert
 			}
 			order_by = hearsay_belief_diplomacy
@@ -123,8 +145,30 @@ hearsay_sort_diplomacy = {
 		}
 		ordered_in_list = {
 			variable = hearsay_found
+			limit = { hearsay_cert >= 4 }
+			order_by = hearsay_belief_diplomacy_asc
+			max = 100000
+			check_range_bounds = no
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_sorted_asc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_global_list = {
+			variable = hearsay_tracked
 			limit = {
+				save_temporary_scope_as = hearsay_tracked_character
+				root = {
+					is_target_in_variable_list = {
+						name = hearsay_found
+						target = scope:hearsay_tracked_character
+					}
+				}
 				hearsay_cert >= 1
+				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_search_cert
 			}
 			order_by = hearsay_belief_diplomacy_asc
@@ -149,8 +193,30 @@ hearsay_sort_martial = {
 		clear_variable_list = hearsay_sorted_asc
 		ordered_in_list = {
 			variable = hearsay_found
+			limit = { hearsay_cert >= 4 }
+			order_by = hearsay_belief_martial
+			max = 100000
+			check_range_bounds = no
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_sorted_desc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_global_list = {
+			variable = hearsay_tracked
 			limit = {
+				save_temporary_scope_as = hearsay_tracked_character
+				root = {
+					is_target_in_variable_list = {
+						name = hearsay_found
+						target = scope:hearsay_tracked_character
+					}
+				}
 				hearsay_cert >= 1
+				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_search_cert
 			}
 			order_by = hearsay_belief_martial
@@ -166,8 +232,30 @@ hearsay_sort_martial = {
 		}
 		ordered_in_list = {
 			variable = hearsay_found
+			limit = { hearsay_cert >= 4 }
+			order_by = hearsay_belief_martial_asc
+			max = 100000
+			check_range_bounds = no
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_sorted_asc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_global_list = {
+			variable = hearsay_tracked
 			limit = {
+				save_temporary_scope_as = hearsay_tracked_character
+				root = {
+					is_target_in_variable_list = {
+						name = hearsay_found
+						target = scope:hearsay_tracked_character
+					}
+				}
 				hearsay_cert >= 1
+				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_search_cert
 			}
 			order_by = hearsay_belief_martial_asc
@@ -192,8 +280,30 @@ hearsay_sort_stewardship = {
 		clear_variable_list = hearsay_sorted_asc
 		ordered_in_list = {
 			variable = hearsay_found
+			limit = { hearsay_cert >= 4 }
+			order_by = hearsay_belief_stewardship
+			max = 100000
+			check_range_bounds = no
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_sorted_desc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_global_list = {
+			variable = hearsay_tracked
 			limit = {
+				save_temporary_scope_as = hearsay_tracked_character
+				root = {
+					is_target_in_variable_list = {
+						name = hearsay_found
+						target = scope:hearsay_tracked_character
+					}
+				}
 				hearsay_cert >= 1
+				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_search_cert
 			}
 			order_by = hearsay_belief_stewardship
@@ -209,8 +319,30 @@ hearsay_sort_stewardship = {
 		}
 		ordered_in_list = {
 			variable = hearsay_found
+			limit = { hearsay_cert >= 4 }
+			order_by = hearsay_belief_stewardship_asc
+			max = 100000
+			check_range_bounds = no
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_sorted_asc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_global_list = {
+			variable = hearsay_tracked
 			limit = {
+				save_temporary_scope_as = hearsay_tracked_character
+				root = {
+					is_target_in_variable_list = {
+						name = hearsay_found
+						target = scope:hearsay_tracked_character
+					}
+				}
 				hearsay_cert >= 1
+				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_search_cert
 			}
 			order_by = hearsay_belief_stewardship_asc
@@ -235,8 +367,30 @@ hearsay_sort_intrigue = {
 		clear_variable_list = hearsay_sorted_asc
 		ordered_in_list = {
 			variable = hearsay_found
+			limit = { hearsay_cert >= 4 }
+			order_by = hearsay_belief_intrigue
+			max = 100000
+			check_range_bounds = no
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_sorted_desc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_global_list = {
+			variable = hearsay_tracked
 			limit = {
+				save_temporary_scope_as = hearsay_tracked_character
+				root = {
+					is_target_in_variable_list = {
+						name = hearsay_found
+						target = scope:hearsay_tracked_character
+					}
+				}
 				hearsay_cert >= 1
+				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_search_cert
 			}
 			order_by = hearsay_belief_intrigue
@@ -252,8 +406,30 @@ hearsay_sort_intrigue = {
 		}
 		ordered_in_list = {
 			variable = hearsay_found
+			limit = { hearsay_cert >= 4 }
+			order_by = hearsay_belief_intrigue_asc
+			max = 100000
+			check_range_bounds = no
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_sorted_asc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_global_list = {
+			variable = hearsay_tracked
 			limit = {
+				save_temporary_scope_as = hearsay_tracked_character
+				root = {
+					is_target_in_variable_list = {
+						name = hearsay_found
+						target = scope:hearsay_tracked_character
+					}
+				}
 				hearsay_cert >= 1
+				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_search_cert
 			}
 			order_by = hearsay_belief_intrigue_asc
@@ -278,8 +454,30 @@ hearsay_sort_learning = {
 		clear_variable_list = hearsay_sorted_asc
 		ordered_in_list = {
 			variable = hearsay_found
+			limit = { hearsay_cert >= 4 }
+			order_by = hearsay_belief_learning
+			max = 100000
+			check_range_bounds = no
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_sorted_desc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_global_list = {
+			variable = hearsay_tracked
 			limit = {
+				save_temporary_scope_as = hearsay_tracked_character
+				root = {
+					is_target_in_variable_list = {
+						name = hearsay_found
+						target = scope:hearsay_tracked_character
+					}
+				}
 				hearsay_cert >= 1
+				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_search_cert
 			}
 			order_by = hearsay_belief_learning
@@ -295,11 +493,120 @@ hearsay_sort_learning = {
 		}
 		ordered_in_list = {
 			variable = hearsay_found
+			limit = { hearsay_cert >= 4 }
+			order_by = hearsay_belief_learning_asc
+			max = 100000
+			check_range_bounds = no
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_sorted_asc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_global_list = {
+			variable = hearsay_tracked
 			limit = {
+				save_temporary_scope_as = hearsay_tracked_character
+				root = {
+					is_target_in_variable_list = {
+						name = hearsay_found
+						target = scope:hearsay_tracked_character
+					}
+				}
 				hearsay_cert >= 1
+				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_search_cert
 			}
 			order_by = hearsay_belief_learning_asc
+			max = 100000
+			check_range_bounds = no
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_sorted_asc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+	}
+}
+
+hearsay_sort_prowess = {
+	scope = character
+
+	effect = {
+		clear_variable_list = hearsay_sorted_desc
+		clear_variable_list = hearsay_sorted_asc
+		ordered_in_list = {
+			variable = hearsay_found
+			limit = { hearsay_cert >= 4 }
+			order_by = hearsay_belief_prowess
+			max = 100000
+			check_range_bounds = no
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_sorted_desc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_global_list = {
+			variable = hearsay_tracked
+			limit = {
+				save_temporary_scope_as = hearsay_tracked_character
+				root = {
+					is_target_in_variable_list = {
+						name = hearsay_found
+						target = scope:hearsay_tracked_character
+					}
+				}
+				hearsay_cert >= 1
+				hearsay_cert < 4
+				hearsay_cert >= root.var:hearsay_search_cert
+			}
+			order_by = hearsay_belief_prowess
+			max = 100000
+			check_range_bounds = no
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_sorted_desc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_found
+			limit = { hearsay_cert >= 4 }
+			order_by = hearsay_belief_prowess_asc
+			max = 100000
+			check_range_bounds = no
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_sorted_asc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_global_list = {
+			variable = hearsay_tracked
+			limit = {
+				save_temporary_scope_as = hearsay_tracked_character
+				root = {
+					is_target_in_variable_list = {
+						name = hearsay_found
+						target = scope:hearsay_tracked_character
+					}
+				}
+				hearsay_cert >= 1
+				hearsay_cert < 4
+				hearsay_cert >= root.var:hearsay_search_cert
+			}
+			order_by = hearsay_belief_prowess_asc
 			max = 100000
 			check_range_bounds = no
 			save_temporary_scope_as = hearsay_sorted_character

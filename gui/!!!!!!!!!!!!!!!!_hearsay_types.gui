@@ -2,6 +2,83 @@
 # Whole GUI types with small edits; the first definition of a type wins.
 types HearsayTypes
 {
+# dropdown_sort_characterlist from /home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/lists.gui
+type dropdown_sort_characterlist = dropDown {
+		name = "sort_options"
+		block "size_button_drop" {   ########### only used for character finder
+			size = { 190 33 }
+		}
+
+		active_item = {
+			widget = {
+				alwaystransparent = no
+				size = { 100% 100% }
+
+				button_drop = {
+					block "text_button_drop" {
+						text = "[CharacterListSortItem.GetName]"
+					}
+				}
+			}
+		}
+
+		item = {
+			widget = {
+				block "hearsay_sort_option" {}
+				alwaystransparent = no
+				block "size_dropdown" {
+					size = { 190 33 }
+				}
+
+				button_normal = {
+					size = { 100% 30 }
+					button_trigger = none
+					gfxtype = framedbuttongfx
+					effectname = "NoHighlight"
+					shaderfile = "gfx/FX/pdxgui_pushbutton.shader"
+					upframe = 1
+					overframe = 2
+					downframe = 3
+					disableframe = 1
+					texture = "gfx/interface/buttons/button_interaction_menu.dds"
+					framesize = { 317 30 }
+				}
+
+				button_dropdown = {
+					block "size_dropdown" {
+						size = { 190 33 }
+					}
+					block "text_button_drop" {
+						text = "[CharacterListSortItem.GetName]"
+					}
+
+					default_format = "#clickable"
+				}
+			}
+		}
+
+		list = {
+			scrollarea = {
+				position = { 5 33 }
+				maximumsize = { 190 250 }
+				autoresizescrollarea = yes
+				scrollbarpolicy_horizontal = always_off
+
+				using = Background_DropDown
+
+				scrollwidget = {
+					dynamicgridbox = {
+						ignoreinvisible = yes
+						alwaystransparent = no
+					}
+				}
+
+				scrollbar_vertical = {
+					using = Scrollbar_Vertical
+				}
+			}
+		}
+	}
 # widget_character_list_item from /home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/lists.gui
 type widget_character_list_item = widget {
 		datacontext = "[CharacterListItem.GetCharacter]"
@@ -18,7 +95,7 @@ type widget_character_list_item = widget {
 
 		text_single = {
 			block "hearsay_sort_stranger" {
-				visible = "[And( Or5( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4') ), Not( StringIsEmpty( Character.Custom('HearsaySkillVeil') ) ) )]"
+				visible = "[And( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), Not( StringIsEmpty( Character.Custom('HearsaySkillVeil') ) ) )]"
 			}
 			parentanchor = center
 			text = "hearsay_sort_stranger"
@@ -26,7 +103,7 @@ type widget_character_list_item = widget {
 		}
 		hbox = {
 			block "hearsay_sort_known" {
-				visible = "[Not( And( Or5( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4') ), Not( StringIsEmpty( Character.Custom('HearsaySkillVeil') ) ) ) )]"
+				visible = "[Not( And( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), Not( StringIsEmpty( Character.Custom('HearsaySkillVeil') ) ) ) )]"
 			}
 			margin = { 0 5 }
 			spacing = 10
@@ -344,7 +421,7 @@ type widget_character_list_item_finder = widget {
 
 		text_single = {
 			block "hearsay_sort_stranger" {
-				visible = "[And( Or5( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4') ), Not( StringIsEmpty( Character.Custom('HearsaySkillVeil') ) ) )]"
+				visible = "[And( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), Not( StringIsEmpty( Character.Custom('HearsaySkillVeil') ) ) )]"
 			}
 			parentanchor = center
 			text = "hearsay_sort_stranger"
@@ -352,7 +429,7 @@ type widget_character_list_item_finder = widget {
 		}
 		hbox = {
 			block "hearsay_sort_known" {
-				visible = "[Not( And( Or5( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4') ), Not( StringIsEmpty( Character.Custom('HearsaySkillVeil') ) ) ) )]"
+				visible = "[Not( And( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), Not( StringIsEmpty( Character.Custom('HearsaySkillVeil') ) ) ) )]"
 			}
 			vbox = {
 				layoutpolicy_vertical = expanding

@@ -108,7 +108,7 @@ widget = {
 widget = {
 	size = { 0 0 }
 	visible_at_creation = no
-	visible = "[And4( Not( CharacterSelectionList.IsBuildingList ), GetVariableSystem.Exists( 'hearsay_ready' ), Not( GetVariableSystem.Exists( 'hearsay_found' ) ), Or( Or5( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4') ), GetVariableSystem.Exists( 'hearsay_trait' ) ) )]"
+	visible = "[And4( Not( CharacterSelectionList.IsBuildingList ), GetVariableSystem.Exists( 'hearsay_ready' ), Not( GetVariableSystem.Exists( 'hearsay_found' ) ), Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_trait' ) ) )]"
 	vbox = {
 		datamodel = "[CharacterSelectionList.GetList]"
 		item = {
@@ -135,7 +135,7 @@ widget = {
 widget = {
 	size = { 0 0 }
 	visible_at_creation = no
-	visible = "[And4( Not( CharacterSelectionList.IsBuildingList ), GetVariableSystem.Exists( 'hearsay_ready' ), Not( GetVariableSystem.Exists( 'hearsay_found' ) ), Or( Or5( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4') ), GetVariableSystem.Exists( 'hearsay_trait' ) ) )]"
+	visible = "[And4( Not( CharacterSelectionList.IsBuildingList ), GetVariableSystem.Exists( 'hearsay_ready' ), Not( GetVariableSystem.Exists( 'hearsay_found' ) ), Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_trait' ) ) )]"
 	state = {
 		name = _show
 		next = hearsay_wait
@@ -151,7 +151,7 @@ widget = {
 widget = {
 	size = { 0 0 }
 	visible_at_creation = no
-	visible = "[And( GetVariableSystem.Exists( 'hearsay_found' ), Not( Or5( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4') ) ) )]"
+	visible = "[And( GetVariableSystem.Exists( 'hearsay_found' ), Not( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ) ) )]"
 	state = {
 		name = _show
 		on_start = "[GetScriptedGui('hearsay_sort_none').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
@@ -202,6 +202,15 @@ widget = {
 		on_start = "[GetScriptedGui('hearsay_sort_learning').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
 	}
 }
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[And( GetVariableSystem.Exists( 'hearsay_found' ), CharacterSelectionList.IsSortingBySkill('(int32)5') )]"
+	state = {
+		name = _show
+		on_start = "[GetScriptedGui('hearsay_sort_prowess').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+	}
+}
 
 	vbox = {
 		using = Window_Margins
@@ -227,7 +236,7 @@ widget = {
 			blockoverride "scrollbox_empty_visibility"
 			{
 				layoutpolicy_vertical = expanding
-				visible = "[Or( Not( CharacterSelectionList.HasItems ), And3( Or( Or5( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4') ), GetVariableSystem.Exists( 'hearsay_trait' ) ), GetVariableSystem.Exists( 'hearsay_found' ), IsDataModelEmpty( GetPlayer.MakeScope.GetList('hearsay_sorted_desc') ) ) )]"
+				visible = "[Or( Not( CharacterSelectionList.HasItems ), And3( Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_trait' ) ), GetVariableSystem.Exists( 'hearsay_found' ), IsDataModelEmpty( GetPlayer.MakeScope.GetList('hearsay_sorted_desc') ) ) )]"
 				text = "CHARACTER_FINDER_NO_MATCH"
 			}
 
@@ -248,23 +257,30 @@ widget = {
 			}
 		}
 		text_single = {
-			visible = "[Not( Or( Or5( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4') ), GetVariableSystem.Exists( 'hearsay_trait' ) ) )]"
+			visible = "[Not( Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_trait' ) ) )]"
 			text = "CHARACTER_FINDER_COUNT"
 			align = center|nobaseline
 			default_format = "#low"
 		}
 		text_single = {
-			visible = "[Or( Or5( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4') ), GetVariableSystem.Exists( 'hearsay_trait' ) )]"
+			visible = "[Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_trait' ) )]"
 			text = "hearsay_finder_count"
 			align = center|nobaseline
 			default_format = "#low"
 		}
 	}
 }
+blockoverride "sort_dropdown" {
+	dropdown_sort_characterlist = {
+		blockoverride "hearsay_sort_option" {
+			visible = "[Not( Or( EqualTo_string( CharacterListSortItem.GetName, Localize('SORT_MILITARY_STRENGTH') ), EqualTo_string( CharacterListSortItem.GetName, Localize('CHARACTER_SORT_ALL_SKILLS') ) ) )]"
+		}
+	}
+}
 blockoverride "special_character" {
 	text_single = {
-		visible = "[Or( Or5( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4') ), GetVariableSystem.Exists( 'hearsay_trait' ) )]"
-		text = "hearsay_sort_note"
+		visible = "[Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_trait' ) )]"
+		text = "[SelectLocalization( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), 'hearsay_sort_note', 'hearsay_search_note' )]"
 		default_format = "#low"
 	}
 }
@@ -275,7 +291,7 @@ fixedgridbox = {
 	addrow = 92
 	datamodel_reuse_widgets = yes
 	datamodel = "[GetPlayer.MakeScope.GetList('hearsay_sorted_desc')]"
-	visible = "[And3( Or( Or5( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4') ), GetVariableSystem.Exists( 'hearsay_trait' ) ), GetVariableSystem.Exists( 'hearsay_found' ), Not( And( Or5( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4') ), CharacterSelectionList.GetSortOrder ) ) )]"
+	visible = "[And3( Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_trait' ) ), GetVariableSystem.Exists( 'hearsay_found' ), Not( And( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), CharacterSelectionList.GetSortOrder ) ) )]"
 	item = {
 		hearsay_known_list_item = {
 			size = { 630 94 }
@@ -288,7 +304,7 @@ fixedgridbox = {
 	addrow = 92
 	datamodel_reuse_widgets = yes
 	datamodel = "[GetPlayer.MakeScope.GetList('hearsay_sorted_asc')]"
-	visible = "[And3( Or( Or5( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4') ), GetVariableSystem.Exists( 'hearsay_trait' ) ), GetVariableSystem.Exists( 'hearsay_found' ), And( Or5( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4') ), CharacterSelectionList.GetSortOrder ) )]"
+	visible = "[And3( Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_trait' ) ), GetVariableSystem.Exists( 'hearsay_found' ), And( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), CharacterSelectionList.GetSortOrder ) )]"
 	item = {
 		hearsay_known_list_item = {
 			size = { 630 94 }
@@ -303,7 +319,7 @@ fixedgridbox = {
 					name = "characters_grid"
 					datamodel_reuse_widgets = yes
 					datamodel = "[CharacterSelectionList.GetList]"
-					visible = "[And( Not(CharacterSelectionList.IsBuildingList), Not( Or( Or5( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4') ), GetVariableSystem.Exists( 'hearsay_trait' ) ) ) )]"
+					visible = "[And( Not(CharacterSelectionList.IsBuildingList), Not( Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_trait' ) ) ) )]"
 
 					item = {
 						widget_character_list_item_finder = {

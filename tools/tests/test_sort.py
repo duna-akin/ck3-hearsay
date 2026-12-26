@@ -85,13 +85,28 @@ class TestSort(unittest.TestCase):
                              gen_loc.display_code(env["hearsay_state"], frame, v))
 
     def test_only_people_known_well_enough_are_listed(self):
+        body = lint.top_level_blocks(gen_sort.build_guis())["hearsay_sort_none"]
+        self.assertRegex(body, r"limit = \{\s*hearsay_cert >= 1\s*hearsay_cert >= root\.var:hearsay_search_cert\s*\}")
+
+    def test_order_by_skill_never_follows_the_truth(self):
         guis = lint.top_level_blocks(gen_sort.build_guis())
-        for name in ["none", *gen_sort.SKILLS]:
-            body = guis[f"hearsay_sort_{name}"]
-            lists = body.count("variable = hearsay_found")
-            self.assertEqual(lists, 1 if name == "none" else 2)
-            self.assertEqual(len(re.findall(
-                r"limit = \{\s*hearsay_cert >= 1\s*hearsay_cert >= root\.var:hearsay_search_cert\s*\}", body)), lists)
+        for skill in gen_sort.SKILLS:
+            parts = re.split(r"(?=ordered_in_\w+ = \{)", guis[f"hearsay_sort_{skill}"])[1:]
+            self.assertEqual(len(parts), 4)
+            for known, heard in (parts[:2], parts[2:]):
+                # The engine's (true) order is only the source for people known exactly.
+                self.assertRegex(known, r"variable = hearsay_found\s*limit = \{ hearsay_cert >= 4 \}")
+                self.assertIn("variable = hearsay_tracked", heard)
+                self.assertRegex(heard, r"hearsay_cert >= 1\s*hearsay_cert < 4\s*hearsay_cert >= root\.var:hearsay_search_cert")
+
+    def test_finder_offers_no_sort_by_hidden_values(self):
+        text = (ROOT / "gui/window_character_finder.gui").read_text(encoding="utf-8")
+        index = gen_traits.playset.loc_index(gen_traits.playset.game_and_mod_dirs())
+        for key in gui_patches.CLOSED_SORTS:
+            self.assertIn(key, index)
+            self.assertIn(f"Localize('{key}')", text)
+        types = (ROOT / gen_traits.TYPES_FILE).read_text(encoding="utf-8")
+        self.assertEqual(gen_traits.extract_type(types, "dropdown_sort_characterlist").count('block "hearsay_sort_option"'), 1)
 
     def test_search_asks_for_the_certainty_that_reveals_the_trait(self):
         veil = lint.top_level_blocks((ROOT / "common/customizable_localization/hearsay_trait_loc.txt")

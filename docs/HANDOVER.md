@@ -14,7 +14,7 @@ behind each feature.
 | 1.2.0 | Gather Intelligence spymaster task, Foreign Agent position, side effects | on `main`, pushed |
 | 1.2.1 | Battles teach about every enemy ruler, side totals in K | on `main`, pushed |
 | 1.3.0 | Hidden traits and personalities, revealed in layers | on `main`, pushed |
-| 1.3.1 | Character search and skill sorting cannot reveal what is hidden | on `feat/finder-filter`; first try failed in game (filters ignored, rows too wide), redone, not yet seen |
+| 1.3.1 | Character search and skill sorting cannot reveal what is hidden | on `feat/finder-filter`; trait search, filters and row width seen working; new skill order not yet seen |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`. Work is on `main`; feature branches were merged and deleted.
@@ -148,7 +148,10 @@ knowledge:
   - The character finder shows its own list while a hidden trait is searched for or a skill sorts it (`OURS` in
     `tools/gui_patches.py`). The engine still applies every filter; invisible widgets then hand each result that is
     not a stranger to scripted GUIs (`tools/gen_sort.py`), which keep those known well enough for every trait
-    searched for (`hearsay_search_cert`) and order them by the middle of the range shown.
+    searched for (`hearsay_search_cert`). Sorted by a skill, those known exactly come first, then the rest by the
+    middle of the range shown. The rest are read from `hearsay_tracked`: the engine's results arrive by true skill,
+    which would show between people with the same range.
+  - Sorting by military strength or the sum of all skills is left out of the finder (`CLOSED_SORTS`).
   - The steps run on GUI variables: `hearsay_ready` (list settled), `hearsay_trait` (a hidden trait is searched for),
     `hearsay_found` (results collected). Any change of the engine's list clears the first and last and starts over.
   - Other windows using the search widget cannot search for hidden traits (`HearsayTraitSearch`). The sexuality

@@ -3,6 +3,10 @@
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/!!!!!!!!_ihc_emfr_relation_types.gui",
     "sha256": "1fbd1f400e930d261656b1c9ee6e8c085d333ca1ab4a9d732b6e1026c303f9f6"
   },
+  "dropdown_sort_characterlist": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/lists.gui",
+    "sha256": "089c9257194e6562798d85a0de347962ef4c63da6a035da61b4847c9a90ab152"
+  },
   "filter_item": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_character_filter.gui",
     "sha256": "471ac94cc6ffb7a5510efee5b40a0c6ccb4226e0c0a08678806ec2f0589839a8"

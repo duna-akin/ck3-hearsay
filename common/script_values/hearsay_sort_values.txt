@@ -409,3 +409,85 @@ hearsay_belief_learning_asc = {
 	value = hearsay_belief_learning
 	multiply = -1
 }
+
+# Root = a character.
+hearsay_skill_prowess = {
+	value = prowess
+}
+# True grade, 0 (F) to 5 (S). Never shown.
+hearsay_grade_prowess = {
+	value = prowess
+	subtract = 1
+	min = 0
+	divide = 4
+	floor = yes
+	max = 5
+}
+# The display code of gen_loc.py: (state * 10 + frame) * 6 + grade.
+hearsay_code_prowess = {
+	value = hearsay_state
+	max = 24
+	multiply = 10
+	add = 6
+	multiply = 6
+	add = hearsay_grade_prowess
+}
+# Place of the true grade inside a range of three (o3) or two (o2) grades; see hearsay_ranges.py.
+hearsay_o3_prowess = {
+	value = 0
+	if = {
+		limit = { has_variable = hearsay_o3 }
+		add = var:hearsay_o3
+	}
+	add = 6
+	modulo = 3
+}
+hearsay_o2_prowess = {
+	value = 0
+	if = {
+		limit = { has_variable = hearsay_b }
+		add = var:hearsay_b
+	}
+	add = 6
+	modulo = 2
+	add = hearsay_o3_prowess
+	divide = 2
+	floor = yes
+}
+# What the player believes the skill to be: exact when Known, else the middle of the range shown.
+hearsay_belief_prowess = {
+	value = 0
+	if = {
+		limit = { hearsay_cert >= 4 }
+		add = prowess
+	}
+	else_if = {
+		limit = { hearsay_cert >= 3 }
+		add = hearsay_grade_prowess
+		multiply = 4
+		add = 2.5
+	}
+	else_if = {
+		limit = { hearsay_cert >= 2 }
+		add = hearsay_grade_prowess
+		subtract = hearsay_o2_prowess
+		min = 0
+		max = 4
+		add = 0.5
+		multiply = 4
+		add = 2.5
+	}
+	else = {
+		add = hearsay_grade_prowess
+		subtract = hearsay_o3_prowess
+		min = 0
+		max = 3
+		add = 1
+		multiply = 4
+		add = 2.5
+	}
+}
+hearsay_belief_prowess_asc = {
+	value = hearsay_belief_prowess
+	multiply = -1
+}

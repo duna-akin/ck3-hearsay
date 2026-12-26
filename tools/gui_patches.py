@@ -129,7 +129,7 @@ TRAIT_NAMES = [
 ]
 
 # The list is being sorted by one of the five skills.
-SKILL_SORT = "Or5( " + ", ".join(
+SKILL_SORT = f"Or{len(SKILLS)}( " + ", ".join(
     f"CharacterSelectionList.IsSortingBySkill('(int32){i}')" for i in range(len(SKILLS))) + " )"
 
 PLAYER = "GuiScope.SetRoot( GetPlayer.MakeScope )"
@@ -233,6 +233,13 @@ COUNT = ('blockoverride "character_count" {\n\thbox = {\n\t\tlayoutpolicy_horizo
          "\t\t\t\tposition = { -3 -5 }\n\t\t\t}\n\t\t}\n"
          + count_text(f"Not( {OURS} )", "CHARACTER_FINDER_COUNT") + count_text(OURS, "hearsay_finder_count") + "\t}\n}\n")
 
+# Sorts that would rank everyone by what is hidden, with no belief of our own to offer instead.
+CLOSED_SORTS = ("SORT_MILITARY_STRENGTH", "CHARACTER_SORT_ALL_SKILLS")
+SORT_OPTIONS = ('blockoverride "sort_dropdown" {\n\tdropdown_sort_characterlist = {\n\t\tblockoverride "hearsay_sort_option" {\n'
+                '\t\t\tvisible = "[Not( Or( '
+                + ", ".join(f"EqualTo_string( CharacterListSortItem.GetName, Localize('{key}') )" for key in CLOSED_SORTS)
+                + ' ) )]"\n\t\t}\n\t}\n}\n')
+
 # In the finder hidden traits may be searched for: a click starts the search over at once.
 TRAIT_SEARCH = ('blockoverride "hearsay_trait_search" {}\nblockoverride "hearsay_trait_search_type" {\n'
                 '\ttext = "[PatternItem.GetType]"\n}\nblockoverride "hearsay_trait_search_click" {\n'
@@ -249,8 +256,9 @@ FINDER = [
      f'visible = "[Or( Not( CharacterSelectionList.HasItems ), And3( {OURS}, {flag("hearsay_found")}, '
      f'IsDataModelEmpty( {OUR_LIST} ) ) )]"'),
     (r'blockoverride "container_implementation" \{', 1, lambda m:
-     COUNT + 'blockoverride "special_character" {\n\ttext_single = {\n'
-     f'\t\tvisible = "[{OURS}]"\n\t\ttext = "hearsay_sort_note"\n\t\tdefault_format = "#low"\n\t}}\n}}\n'
+     COUNT + SORT_OPTIONS + 'blockoverride "special_character" {\n\ttext_single = {\n'
+     f'\t\tvisible = "[{OURS}]"\n'
+     f'\t\ttext = "[SelectLocalization( {SKILL_SORT}, \'hearsay_sort_note\', \'hearsay_search_note\' )]"\n\t\tdefault_format = "#low"\n\t}}\n}}\n'
      + m.group(0) + "\n"
      + sorted_grid(LISTS["desc"], f"Not( {ASCENDING} )")
      + sorted_grid(LISTS["asc"], ASCENDING)),
