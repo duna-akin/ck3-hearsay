@@ -12,6 +12,7 @@ import re
 import sys
 
 import playset
+from gui_patches import SKILL_SORT
 from hearsay_traits import RUMORS
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -126,7 +127,38 @@ def patch_filter_item(text: str) -> str:
 \t\tvisible = "[Not( EqualTo_string( CharacterListFilter.GetName, Localize('sexuality_filter') ) )]" """.rstrip())
 
 
+STRANGER = f"And( {SKILL_SORT}, Not( StringIsEmpty( Character.Custom('HearsaySkillVeil') ) ) )"
+
+
+def patch_list_row(name: str, text: str) -> str:
+    """While a list is sorted by skill, a stranger's place in it would tell their skill: hide who it is."""
+    return _sub(name, text, r'(block "widget" \{\}\s*\n)(\s*hbox = \{)', 1, lambda m: (
+        m.group(1) + '\t\ttext_single = {\n\t\t\tblock "hearsay_sort_stranger" {\n'
+        f'\t\t\t\tvisible = "[{STRANGER}]"\n\t\t\t}}\n\t\t\tparentanchor = center\n'
+        '\t\t\ttext = "hearsay_sort_stranger"\n\t\t\tdefault_format = "#weak"\n\t\t}\n' + m.group(2)
+        + f'\n\t\t\tblock "hearsay_sort_known" {{\n\t\t\t\tvisible = "[Not( {STRANGER} )]"\n\t\t\t}}'))
+
+
+def patch_finder_row(text: str) -> str:
+    """The veiled row, and a copy of it for our own sorted lists, whose items are plain characters."""
+    name = "widget_character_list_item_finder"
+    own = text
+    for regex, count, repl in (
+        (rf"type {name} =", 1, "type hearsay_known_list_item ="),
+        (r"\[CharacterListItem\.GetCharacter\]", 2, "[Scope.GetCharacter]"),
+        (r"\[CharacterListItem\.GetTraits\]", 1, "[Character.GetTraitsForCharacter]"),
+        (r"hbox_skills_grid = \{\}", 1, "hbox_skills_grid_character_model = {}"),
+        (r"widget_list_claims = \{\}", 1, ""),
+    ):
+        own = _sub(name, own, regex, count, repl)
+    if "CharacterListItem" in own:
+        raise PatchError(f"{name}: still needs a CharacterListItem")
+    return patch_list_row(name, text) + f"\n# Copy of {name} for characters in a script list\n" + own
+
+
 TYPES = {
+    "widget_character_list_item": lambda t: patch_list_row("widget_character_list_item", t),
+    "widget_character_list_item_finder": patch_finder_row,
     "icon_trait": patch_icon_trait,
     "hbox_character_relation_and_ai": lambda t: _patch_personality("hbox_character_relation_and_ai", t),
     "window_character_filter": patch_character_filter,

@@ -14,12 +14,12 @@ behind each feature.
 | 1.2.0 | Gather Intelligence spymaster task, Foreign Agent position, side effects | on `main`, pushed |
 | 1.2.1 | Battles teach about every enemy ruler, side totals in K | on `main`, pushed |
 | 1.3.0 | Hidden traits and personalities, revealed in layers | on `main`, pushed |
-| 1.3.1 | Character search cannot reveal hidden traits | on `feat/finder-filter`, not yet seen in game |
+| 1.3.1 | Character search and skill sorting cannot reveal what is hidden | on `feat/finder-filter`, not yet seen in game |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`. Work is on `main`; feature branches were merged and deleted.
 - The player tested 1.2.0 in game and approved it ("Ok now it is good"). The last session's `error.log` had no
-  Hearsay errors. All 128 tests pass and lint is OK.
+  Hearsay errors. All 135 tests pass and lint is OK.
 - The launcher descriptor `../hearsay.mod` (outside the repo) is already at `version="1.3.1"`.
 
 ## Environment
@@ -146,14 +146,21 @@ knowledge:
   tells one of them.
 - Character search: traits of any layer cannot be searched for (`HearsayTraitSearch`), and the sexuality filter is
   hidden. The search widget is shared, so this also applies to lists of the player's own people.
-- Accepted leaks: presets saved earlier with a trait, sorting by skill, the vassal stance filter, interaction acceptance reasons, event text.
+- Sorting by skill (`tools/gen_sort.py`): the engine sorts by true skill and scripts cannot change that.
+  - The finder shows its own lists instead (`hearsay_sorted_desc`/`_asc` on the player), built by the
+    `hearsay_sort_<skill>` scripted GUIs when a skill sort starts: people with certainty 1+, ordered by the middle
+    of the range shown. The finder's filters do not apply to them.
+  - Other lists using the shared rows keep the engine's order and veil strangers while sorted by a skill. The
+    chosen character above the list is exempt (`CHOSEN_ROW`).
+  - `CHARACTER_<SKILL>` texts show the grade too (vanilla printed the true skill in the title window).
+- Accepted leaks: presets saved earlier with a trait, skill sorting in windows with their own row layout, the vassal stance filter, interaction acceptance reasons, event text.
 - Seen in game on 2026-12-26 with no Hearsay errors in `error.log`: character window, "?" tooltip, finder list. The
   finder was a bit slow; the veil now checks the layer before the certainty (speed not yet re-checked).
 
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 128 tests
+cd tools && python3 -m unittest discover -s tests   # 135 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)

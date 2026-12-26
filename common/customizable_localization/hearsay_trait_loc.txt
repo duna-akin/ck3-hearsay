@@ -141,3 +141,18 @@ HearsayTraitSearch = {
 		localization_key = hearsay_veil_none
 	}
 }
+
+# Root = a character. Not empty when nothing is known of their skills.
+HearsaySkillVeil = {
+	type = character
+	text = {
+		trigger = {
+			hearsay_cert < 1
+		}
+		localization_key = hearsay_veil_flag
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_veil_none
+	}
+}

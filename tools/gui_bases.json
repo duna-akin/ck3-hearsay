@@ -1,7 +1,19 @@
 {
+  "gui/interaction_concubine.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/interaction_concubine.gui",
+    "sha256": "2170e9bdfe96f841abf43248eb46d44ddccd85b174a53742c256460b98a323c2"
+  },
   "gui/interaction_declare_war.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2712590542/gui/interaction_declare_war.gui",
     "sha256": "c803885afbac59021fa6f15bd044e299b782ed5ab032baf2b5e3f864f5ef8462"
+  },
+  "gui/interaction_marriage.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/interaction_marriage.gui",
+    "sha256": "88708b2e9e5890cc3e9e3d64d3914e43a581bc25c38736376cfa41d421675e37"
+  },
+  "gui/interaction_templates.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/interaction_templates.gui",
+    "sha256": "19b4112bb1084e97dfa034198f4702550b956e788705a2780f368bdcba499bc4"
   },
   "gui/more_family_relations_window_character.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/more_family_relations_window_character.gui",
@@ -14,6 +26,10 @@
   "gui/window_character.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/window_character.gui",
     "sha256": "d93a12c87050ed1414f32aec2fe87574b883b0804137d677bba9cb87b38d8fb3"
+  },
+  "gui/window_character_finder.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_character_finder.gui",
+    "sha256": "8f3958ad2d697bca22786bc50e753488e25c937b93daf91f325e01972e9fd604"
   },
   "gui/window_war_declared_overview.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_war_declared_overview.gui",

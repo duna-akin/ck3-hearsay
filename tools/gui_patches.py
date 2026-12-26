@@ -7,6 +7,8 @@ AnchorError naming the file and the anchor, and nothing is written.
 import pathlib
 import re
 
+from gen_sort import LISTS, SKILLS
+
 
 class AnchorError(Exception):
     pass
@@ -126,7 +128,50 @@ TRAIT_NAMES = [
      "Localize('hearsay_trait_unknown_name') )]\""),
 ]
 
+# The list is being sorted by one of the five skills.
+SKILL_SORT = "Or5( " + ", ".join(
+    f"CharacterSelectionList.IsSortingBySkill('(int32){i}')" for i in range(len(SKILLS))) + " )"
+
+# Lists are rebuilt whenever a skill sort starts.
+SORT_TRIGGERS = "".join(
+    "\twidget = {\n\t\tsize = { 0 0 }\n"
+    f"\t\tvisible = \"[CharacterSelectionList.IsSortingBySkill('(int32){i}')]\"\n"
+    "\t\tstate = {\n\t\t\tname = _show\n"
+    f"\t\t\ton_start = \"[GetScriptedGui('hearsay_sort_{skill}').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]\"\n"
+    "\t\t}\n\t}\n" for i, skill in enumerate(SKILLS))
+
+
+def sorted_grid(name: str, order: str) -> str:
+    return (f'fixedgridbox = {{\n\tname = "{name}"\n\taddcolumn = 630\n\taddrow = 92\n\tdatamodel_reuse_widgets = yes\n'
+            f"\tdatamodel = \"[GetPlayer.MakeScope.GetList('{name}')]\"\n"
+            f'\tvisible = "[And( {SKILL_SORT}, {order} )]"\n'
+            "\titem = {\n\t\thearsay_known_list_item = {\n\t\t\tsize = { 630 94 }\n\t\t}\n\t}\n}\n")
+
+
+FINDER = [
+    (r'\n\tvbox = \{\s*\n\s*using = Window_Margins', 1, lambda m: "\n" + SORT_TRIGGERS + m.group(0)),
+    (r'visible = "\[Not\(CharacterSelectionList\.IsBuildingList\)\]"', 1,
+     f'visible = "[And( Not(CharacterSelectionList.IsBuildingList), Not( {SKILL_SORT} ) )]"'),
+    (r'blockoverride "container_implementation" \{', 1, lambda m:
+     'blockoverride "special_character" {\n\ttext_single = {\n'
+     f'\t\tvisible = "[{SKILL_SORT}]"\n\t\ttext = "hearsay_sort_note"\n\t\tdefault_format = "#low"\n\t}}\n}}\n'
+     + m.group(0) + "\n"
+     + sorted_grid(LISTS["desc"], "Not( CharacterSelectionList.GetSortOrder )")
+     + sorted_grid(LISTS["asc"], "CharacterSelectionList.GetSortOrder")),
+]
+
+# The chosen character is shown above the list with the same row type and must never be veiled.
+CHOSEN_ROW = [
+    (r'(TopCharacterItem\]"\s*\n\s*layoutpolicy_horizontal = expanding(?:\s*\n\s*margin_\w+ = \d+)*'
+     r'\s*\n\s*widget_character_list_item = \{)', 1,
+     r'''\1 blockoverride "hearsay_sort_stranger" { visible = no } blockoverride "hearsay_sort_known" {}'''),
+]
+
 PATCHES = {
+    "gui/window_character_finder.gui": FINDER,
+    "gui/interaction_marriage.gui": CHOSEN_ROW,
+    "gui/interaction_concubine.gui": CHOSEN_ROW,
+    "gui/interaction_templates.gui": CHOSEN_ROW,
     # our path: (base mod hint for humans, patches)
     "gui/window_character.gui": CHARACTER_WINDOW + TRAIT_NAMES,
     "gui/more_family_relations_window_character.gui": CHARACTER_WINDOW,

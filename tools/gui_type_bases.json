@@ -15,6 +15,14 @@
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/icons.gui",
     "sha256": "4a81b96926a04d62c8dff07f718d7d38b13b10bdcea99e56f47fcbf2360ee63e"
   },
+  "widget_character_list_item": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/lists.gui",
+    "sha256": "c90533fce84c6837e0806801c6cf0ead2bd21f85e80ecfcd48edb065fd474738"
+  },
+  "widget_character_list_item_finder": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/lists.gui",
+    "sha256": "51b8fc023dcaa49103ad6c7ae9dc4e3c75d80d71e1e0f09d0b58bb7b2f8811a9"
+  },
   "window_character_filter": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_character_filter.gui",
     "sha256": "27d21080ffeeb1c90335a24d6fa0c1e1031fb93e6b392c585d95dbac23448ace"

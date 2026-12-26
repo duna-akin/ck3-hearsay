@@ -19,6 +19,10 @@ import lint  # noqa: E402
 ROOT = lint.ROOT
 BASES = json.loads((ROOT / "tools/gui_bases.json").read_text())
 EXPECTED = {
+    "gui/window_character_finder.gui",
+    "gui/interaction_marriage.gui",
+    "gui/interaction_concubine.gui",
+    "gui/interaction_templates.gui",
     "gui/window_character.gui",
     "gui/more_family_relations_window_character.gui",
     "gui/interaction_declare_war.gui",

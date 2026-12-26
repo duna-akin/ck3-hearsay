@@ -6,6 +6,8 @@
  hearsay_veil_renown: "#T An Unknown Repute#!\nIf tales are told of [ROOT.Char.GetHerHim], none have reached us.\n\n#weak Even a faint rumor would tell us.#!"
  hearsay_trait_unknown_name: "Unknown"
  hearsay_trait_search_closed: "No one keeps such a list"
+ hearsay_sort_note: "Those whose talents you have heard of. Filters do not apply here."
+ hearsay_sort_stranger: "Someone whose talents are unknown to you"
  hearsay_personality_0: "A stranger"
  hearsay_personality_1: "Known by name"
  hearsay_personality_2: "Known by repute"
