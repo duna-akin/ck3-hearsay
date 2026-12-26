@@ -12,12 +12,13 @@ behind each feature.
 | 1.0.0 | Skills as letter-grade ranges (certainty system) | on `main`, pushed |
 | 1.1.0 | Military intelligence (strength estimates, K format, declare-war UI) | on `main`, pushed |
 | 1.2.0 | Gather Intelligence spymaster task, Foreign Agent position, side effects | on `main`, pushed |
+| 1.2.1 | Battles teach about every enemy ruler, side totals in K | on `main`, pushed, not yet seen in game |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`. Work is on `main`; feature branches were merged and deleted.
 - The player tested 1.2.0 in game and approved it ("Ok now it is good"). The last session's `error.log` had no
   Hearsay errors. All 113 tests pass and lint is OK.
-- The launcher descriptor `../hearsay.mod` (outside the repo) is already at `version="1.2.0"`.
+- The launcher descriptor `../hearsay.mod` (outside the repo) is already at `version="1.2.1"`.
 
 ## Environment
 
@@ -85,7 +86,7 @@ knowledge:
   - six GUI copies under `gui/`, built from the winning base files listed in `tools/gui_bases.json` (SHA-pinned)
     plus anchored regex patches in `tools/gui_patches.py`.
 - Ranges use K format: under 1000 plain, 1000–9999 one decimal K, 10000 and up whole K. War-overview side
-  totals stay plain integers.
+  totals use the same format through `HearsayMilAttackers` / `HearsayMilDefenders`.
 - Report events: `hearsay.0011`–`0013`.
 
 **Gather Intelligence (v1.2)**
@@ -215,14 +216,8 @@ python3 tools/gen_loc.py                            # regenerate the skill loc r
 ## Open items
 
 **Deferred minor findings**
-- Military: `.gen_gui_tmp` is left behind if generation fails.
-- Military: rounding above 100k is unverified in game.
 - Military: `base_types` assumes tab indentation.
-- Military: the battle hook only covers the primary participant.
 - Military: `maa_share` multiplies before dividing.
 - Military: `top_n` is re-evaluated.
 - Military: possible text clipping in some languages.
 - Intel: the step 3 and 4 bodies in `hearsay_intel_effects.txt` are over-indented (cosmetic).
-
-**Offered to the player but not requested**
-- Show the war-overview side totals in K.
