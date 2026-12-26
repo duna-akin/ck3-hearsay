@@ -68,10 +68,10 @@ def type_winner(name: str) -> tuple[pathlib.Path, str]:
 
 
 def _sub(name: str, text: str, regex: str, count: int, repl) -> str:
-    found = len(re.findall(regex, text))
+    found = len(re.findall(regex, text, re.S))
     if found != count:
         raise PatchError(f"{name}: {regex!r} matched {found} times, expected {count}")
-    return re.sub(regex, repl, text)
+    return re.sub(regex, repl, text, flags=re.S)
 
 
 def patch_icon_trait(text: str) -> str:
@@ -103,9 +103,34 @@ def _patch_personality(name: str, text: str) -> str:
                 f'visible = "[And( Character.IsFemale, {NATURE_KNOWN} )]"')
 
 
+# Whether the trait of a search result (PatternItem) may be searched for.
+SEARCHABLE = ("StringIsEmpty( GuiScope.SetRoot( GetPlayer.MakeScope )"
+              ".AddScope( 'trait', PatternItem.GetTrait.MakeScope ).Custom('HearsayTraitSearch') )")
+
+
+def patch_character_filter(text: str) -> str:
+    """Traits that can be hidden cannot be searched for; one already chosen can still be removed."""
+    name = "window_character_filter"
+    text = _sub(name, text, r'onclick = "\[PatternItem\.OnClick\]"', 1,
+                f'enabled = "[Or3( PatternItem.IsSelected, Not( PatternItem.IsTrait ), {SEARCHABLE} )]"\n'
+                r"\g<0>")
+    return _sub(name, text, r'(text = "\[PatternItem\.GetTrait\.GetNameNoTooltip\( Character\.Self \)\]".*?)'
+                            r'text = "\[PatternItem\.GetType\]"', 1,
+                lambda m: m.group(1) + f'text = "[Select_CString( {SEARCHABLE}, PatternItem.GetType, '
+                                       "Localize('hearsay_trait_search_closed') )]\"")
+
+
+def patch_filter_item(text: str) -> str:
+    return _sub("filter_item", text, r"type filter_item = hbox \{", 1,
+                r"""\g<0>
+\t\tvisible = "[Not( EqualTo_string( CharacterListFilter.GetName, Localize('sexuality_filter') ) )]" """.rstrip())
+
+
 TYPES = {
     "icon_trait": patch_icon_trait,
     "hbox_character_relation_and_ai": lambda t: _patch_personality("hbox_character_relation_and_ai", t),
+    "window_character_filter": patch_character_filter,
+    "filter_item": patch_filter_item,
     "cooltip_type": lambda t: _patch_personality("cooltip_type", t),
 }
 

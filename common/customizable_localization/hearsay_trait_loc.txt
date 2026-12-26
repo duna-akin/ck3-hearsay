@@ -120,3 +120,24 @@ HearsayLearned = {
 		localization_key = hearsay_learned_nature
 	}
 }
+
+# Root = the player, scope:trait = a trait in the character search. Not empty when searching for it would
+# give away who has it. Traits of the body can be searched for.
+HearsayTraitSearch = {
+	type = character
+	text = {
+		trigger = {
+			exists = scope:trait
+			OR = {
+				hearsay_trait_nature_trigger = yes
+				hearsay_trait_upbringing_trigger = yes
+				hearsay_trait_renown_trigger = yes
+			}
+		}
+		localization_key = hearsay_veil_flag
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_veil_none
+	}
+}

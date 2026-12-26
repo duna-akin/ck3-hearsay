@@ -114,6 +114,17 @@ class TestTraits(unittest.TestCase):
                 self.assertIn("HearsayNatureVeil", text[max(0, m.start() - 400): m.start()])
         self.assertNotIn('text = "[Trait.GetNameNoTooltip(Character.Self)]"', read("gui/window_character.gui"))
 
+    def test_search_cannot_reveal_hidden_traits(self):
+        body = blocks("common/customizable_localization/hearsay_trait_loc.txt")["HearsayTraitSearch"]
+        for layer in LAYERS:
+            self.assertIn(f"hearsay_trait_{layer}_trigger = yes", body)
+        text = read(gen_traits.TYPES_FILE)
+        search = gen_traits.extract_type(text, "window_character_filter")
+        self.assertRegex(search, r'enabled = "\[Or3\( PatternItem\.IsSelected, Not\( PatternItem\.IsTrait \), .*HearsayTraitSearch')
+        self.assertEqual(search.count("hearsay_trait_search_closed"), 1)
+        self.assertEqual(search.count('text = "[PatternItem.GetType]"'), 9)
+        self.assertIn("Localize('sexuality_filter')", gen_traits.extract_type(text, "filter_item"))
+
     def test_generated_files_are_current(self):
         types, _ = gen_traits.build_types()
         effect, custom, keys = gen_traits.build_rumors()
