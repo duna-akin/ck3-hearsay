@@ -9,6 +9,7 @@ HSY_V<code> (cell) or HSY_W<code> (tooltip).
 import itertools
 import pathlib
 
+from gen_sort import SKILLS
 from hearsay_ranges import GRADES, effective_offsets, grade_of, grade_range, range_text, range_words
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -65,6 +66,12 @@ def build() -> dict[str, str]:
                                "SkillItem.GetSkillEffects ), '' )]"),
         "HEARSAY_TT_EFFECTS": "\\n\\n#S Effects:#!\\n",
     }
+    # Vanilla prints the true skill here (title window, tournaments).
+    for skill in SKILLS:
+        value, code = (f"IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_{v}_{skill}' ) ) )"
+                       for v in ("skill", "code"))
+        keys[f"CHARACTER_{skill.upper()}"] = (
+            f"[Select_CString( {EXACT}, {value}, Localize( Concatenate( 'HSY_V', {code} ) ) )]")
     for state, frame, grade in itertools.product(STATES, FRAMES, range(len(GRADES))):
         code = (state * 10 + frame) * 6 + grade
         keys[f"HSY_V{code}"], keys[f"HSY_W{code}"] = _leaves(state, frame, grade)
