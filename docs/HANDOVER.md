@@ -29,6 +29,8 @@ behind each feature.
   - Vanilla files: `~/.local/share/Steam/steamapps/common/Crusader Kings III/game/`
   - Workshop: `~/.local/share/Steam/steamapps/workshop/content/1158310/<id>/`
   - Logs: `~/.local/share/Paradox Interactive/Crusader Kings III/logs/error.log`
+- The generators and `check_gui_bases.py` read the playset active in the launcher. Switch back to "IHC " before running
+  them, or they build for the wrong mods.
 - Playset: "IHC " (note the trailing space), 161 mods, read from the launcher DB by `tools/playset.py`.
   - IHC - Mega Compatch (3828582426) is at position 158. Hearsay is last, at 160.
   - More Interactive Vassals (2712590542) supplies the base of our declare-war GUI.
@@ -176,7 +178,7 @@ knowledge:
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 144 tests
+cd tools && python3 -m unittest discover -s tests   # 145 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)
