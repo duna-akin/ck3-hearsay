@@ -207,6 +207,7 @@ window = {
 
                             hbox = {
                                 name = "enemy_army"
+	visible = "[Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilExactFlag') ) )]"
                                 margin_top = 6
                                 margin_bottom = 6
                                 margin_left = 4
@@ -217,15 +218,7 @@ window = {
                                 }
 
                                 vbox = {
-                                    text_single = {
-	visible = "[Not( Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilExactFlag') ) ) )]"
-	text = "[DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilStrength')]"
-	tooltip = "[DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilQuality')]"
-	default_format = "#high"
-	align = center|nobaseline
-	layoutpolicy_vertical = expanding
-}
-hbox_soldiers_and_quality_small = {
+                                    hbox_soldiers_and_quality_small = {
 	visible = "[Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilExactFlag') ) )]"
                                         datacontext = "[DeclareWarInteractionWindow.GetDefenderCharacter]"
                                         datacontext = "[CharacterItem.GetComposition]"
@@ -345,6 +338,7 @@ hbox_soldiers_and_quality_small = {
                             name = "comparison_text"
                             visible = "[Not( And( GetGlobalVariable( 'AGOT_is_loaded' ).IsSet, Or( EqualTo_string( SelectLocalization( GetGlobalVariable( 'AGOT_is_loaded' ).IsSet, 'RESCUE_WAR_NAME', '' ), DeclareWarInteractionWindow.GetSelectedCasusBelliItem.GetLabel ), EqualTo_string( SelectLocalization( GetGlobalVariable( 'AGOT_is_loaded' ).IsSet, 'REVENGE_WAR_NAME', '' ), DeclareWarInteractionWindow.GetSelectedCasusBelliItem.GetLabel ) ) ) )]"
                             text = "[Select_CString( Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilDwExactFlag') ) ), DeclareWarInteractionWindow.GetMilitaryStrength, Concatenate( 'Their strength (', Concatenate( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilLevelName'), Concatenate( '): ', Concatenate( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilStrength'), Concatenate( ', ours: ', DeclareWarInteractionWindow.GetAttackerCharacter.GetCharacter.GetMilitaryStrengthText ) ) ) ) ) )]"
+	tooltip = "[DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilQuality')]"
                             autoresize = yes
                             max_width = 200
                             align = center

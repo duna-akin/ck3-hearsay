@@ -78,7 +78,27 @@ COMPARE = (f"Select_CString( {DW_EXACT}, DeclareWarInteractionWindow.GetMilitary
            f"Concatenate( '): ', Concatenate( {DEF}.Custom('HearsayMilStrength'), "
            f"Concatenate( ', ours: ', {ATT}.GetMilitaryStrengthText ) ) ) ) ) )")
 
+# The strength cell is 72 wide. An estimate gets a 20px icon and a text that shrinks to fit;
+# exact numbers keep the vanilla 30px icon and text.
+CW_EXACT = lvl(CW)
+CW_ESTIMATE_ICON = (
+    'icon = {\n\tname = "icon_combat_strength_estimate"\n'
+    f'\tvisible = "[Not( {CW_EXACT} )]"\n'
+    '\tsize = { 20 20 }\n\ttexture = "gfx/interface/icons/icon_soldier.dds"\n}\n'
+)
+CW_ESTIMATE_TEXT = (
+    'text_single = {\n\tname = "military_total_strength_estimate"\n'
+    f'\tvisible = "[Not( {CW_EXACT} )]"\n'
+    f'\ttext = "[{CW}.Custom(\'HearsayMilStrength\')]"\n'
+    '\tdefault_format = "#high"\n\talign = center|nobaseline\n'
+    '\tfontsize_min = 10\n\tmax_width = 49\n}\n'
+)
+
 CHARACTER_WINDOW = [
+    (r'name = "icon_combat_strength"', 1,
+     'name = "icon_combat_strength"\n' + f'\tvisible = "[{CW_EXACT}]"'.replace("\\", "\\\\")),
+    (r'(text_single = \{)(\s*\n\s*name = "military_total_strength")', 1,
+     lambda m: CW_ESTIMATE_ICON + CW_ESTIMATE_TEXT + m.group(1) + f'\n\tvisible = "[{CW_EXACT}]"' + m.group(2)),
     (r'text = "\[CharacterWindow\.GetCachedMilitaryStrengthText\]"', 1,
      f'text = "[{CW}.Custom(\'HearsayMilStrength\')]"'),
     (r'visible = "\[NotEqualTo_int32\(CharacterWindow\.GetMaxSoldiers, \'\(int32\)0\'\)\]"', 1,
@@ -95,14 +115,17 @@ PATCHES = {
          + lvl("Character") + ", CharacterListItem.GetMilitaryStrengthTooltip, Character.Custom('HearsayMilQuality') )]\""),
     ],
     "gui/interaction_declare_war.gui": [
-        guard_box(r"DeclareWarInteractionWindow\.GetDefenderCharacter", lvl(DEF),
-                  estimate_text(f"Not( {lvl(DEF)} )", f"{DEF}.Custom('HearsayMilStrength')", f"{DEF}.Custom('HearsayMilQuality')")),
+        # Estimates: hide the whole enemy box (it only fits the soldier breakdown); the comparison
+        # line below gives the estimate, with the quality report as its tooltip.
+        add_visible(r'name = "enemy_army"', lvl(DEF)),
+        guard_box(r"DeclareWarInteractionWindow\.GetDefenderCharacter", lvl(DEF), ""),
         guard_box(r"DeclareWarInteractionWindow\.GetDefenderTopLiegeCharacter", f"Or( Not( {MIGHT_JOIN} ), {lvl(TOP)} )",
                   estimate_text(f"And( {MIGHT_JOIN}, Not( {lvl(TOP)} ) )", f"{TOP}.Custom('HearsayMilStrength')", f"{TOP}.Custom('HearsayMilQuality')")),
         (r'(name = "miv_defender_(?:answering|withheld|betraying)"\s*\n\s*visible = "\[)(.*?)(\]")', 3,
          lambda m: f"{m.group(1)}And( {lvl(DEF)}, {m.group(2)} ){m.group(3)}"),
         add_visible(r'name = "icon_strength_balance"', DW_EXACT),
-        (r'text = "\[DeclareWarInteractionWindow\.GetMilitaryStrength\]"', 1, f'text = "[{COMPARE}]"'.replace("\\", "\\\\")),
+        (r'text = "\[DeclareWarInteractionWindow\.GetMilitaryStrength\]"', 1,
+         (f'text = "[{COMPARE}]"\n' + f'\ttooltip = "[{DEF}.Custom(\'HearsayMilQuality\')]"').replace("\\", "\\\\")),
         (r"declare_war_progressbar = \{\}", 1, f'declare_war_progressbar = {{ visible = "[{DW_EXACT}]" }}'),
     ],
     "gui/window_war_overview.gui": [

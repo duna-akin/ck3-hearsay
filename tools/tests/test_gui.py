@@ -81,6 +81,31 @@ class TestGui(unittest.TestCase):
             self.assertIn("[CharacterWindow.GetCharacter.Custom('HearsayMilStrength')]", text)
             self.assertIn("And( NotEqualTo_int32(CharacterWindow.GetMaxSoldiers, '(int32)0')", text)
 
+    def test_character_window_range_fits_cell(self):
+        # The strength cell is 72 wide: an estimate gets a 20px icon and a text that shrinks to fit
+        # (in game "1700-4400" ran past the window edge beside the 30px icon).
+        exact = gui_patches.lvl("CharacterWindow.GetCharacter")
+        for rel in ("gui/window_character.gui", "gui/more_family_relations_window_character.gui"):
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            big = text[text.index('name = "icon_combat_strength"'):][:300]
+            self.assertIn(f'visible = "[{exact}]"', big, rel)
+            small = text[text.index('name = "icon_combat_strength_estimate"'):][:300]
+            self.assertIn(f'visible = "[Not( {exact} )]"', small, rel)
+            self.assertIn("size = { 20 20 }", small, rel)
+            est = text[text.index('name = "military_total_strength_estimate"'):][:400]
+            self.assertIn(f'visible = "[Not( {exact} )]"', est, rel)
+            self.assertIn("fontsize_min = 10", est, rel)
+            width = int(re.search(r"max_width = (\d+)", est).group(1))
+            self.assertLessEqual(20 + 3 + width, 72, rel)
+
+    def test_declare_war_hides_enemy_box_for_estimates(self):
+        text = (ROOT / "gui/interaction_declare_war.gui").read_text(encoding="utf-8")
+        box = text[text.index('name = "enemy_army"'):][:200]
+        self.assertIn(f'visible = "[{gui_patches.lvl(gui_patches.DEF)}]"', box)
+        self.assertNotIn(f"text = \"[{gui_patches.DEF}.Custom('HearsayMilStrength')]\"", text)
+        cmp = text[text.index('name = "comparison_text"'):][:2500]
+        self.assertIn(f"tooltip = \"[{gui_patches.DEF}.Custom('HearsayMilQuality')]\"", cmp)
+
     def test_exact_check_uses_custom_loc(self):
         # In game, a GUI ScriptValue('hearsay_mil_level') read 4 for unknown rulers while the
         # custom loc path read 0: every exact check must go through the custom loc flag.

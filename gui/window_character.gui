@@ -6541,11 +6541,28 @@ types CharacterWindow
 
 				icon = {
 					name = "icon_combat_strength"
+	visible = "[Not( StringIsEmpty( CharacterWindow.GetCharacter.Custom('HearsayMilExactFlag') ) )]"
 					size = { 30 30 }
 					texture = "gfx/interface/icons/icon_soldier.dds"
 				}
 
-				text_single = {
+				icon = {
+	name = "icon_combat_strength_estimate"
+	visible = "[Not( Not( StringIsEmpty( CharacterWindow.GetCharacter.Custom('HearsayMilExactFlag') ) ) )]"
+	size = { 20 20 }
+	texture = "gfx/interface/icons/icon_soldier.dds"
+}
+text_single = {
+	name = "military_total_strength_estimate"
+	visible = "[Not( Not( StringIsEmpty( CharacterWindow.GetCharacter.Custom('HearsayMilExactFlag') ) ) )]"
+	text = "[CharacterWindow.GetCharacter.Custom('HearsayMilStrength')]"
+	default_format = "#high"
+	align = center|nobaseline
+	fontsize_min = 10
+	max_width = 49
+}
+text_single = {
+	visible = "[Not( StringIsEmpty( CharacterWindow.GetCharacter.Custom('HearsayMilExactFlag') ) )]"
 					name = "military_total_strength"
 					text = "[CharacterWindow.GetCharacter.Custom('HearsayMilStrength')]"
 					default_format = "#high"
