@@ -1,9 +1,0 @@
-﻿l_english:
- task_hearsay_spike: "SPIKE Gather Intelligence"
- task_hearsay_spike_desc: "Spike test task."
- task_hearsay_spike_effect_desc: "Spike: finishes in about 2 months."
- hearsay_spike_finish_toast: "SPIKE finished: [county.GetName], holder [county.GetHolder.GetName]"
- hearsay_spike_monthly_toast: "SPIKE monthly: [county.GetName] / [councillor.GetName]"
- hearsay_spike_agent_court_position: "SPIKE Foreign Agent"
- hearsay_spike_agent_court_position_desc: "Spike test position."
- hearsay_spike_agent_court_position_skill: "Intrigue"

@@ -1,0 +1,89 @@
+﻿# Gather Intelligence (spymaster task). Formulas mirrored by tools/hearsay_intel.py.
+# Task scopes: scope:councillor, scope:councillor_liege (the player), scope:county.
+
+# Intrigue of the target's spymaster; 0 if they have none.
+hearsay_intel_target_spymaster_intrigue = {
+	value = 0
+	if = {
+		limit = { scope:county.holder = { cp:councillor_spymaster ?= { is_alive = yes } } }
+		add = scope:county.holder.cp:councillor_spymaster.intrigue
+	}
+}
+
+# Monthly progress of the task (a step is 100). 0 while the network lies low after a discovery.
+hearsay_intel_monthly_progress = {
+	value = 0
+	if = {
+		limit = { NOT = { scope:councillor_liege = { has_variable = hearsay_intel_lying_low } } }
+		add = 15
+		add = scope:councillor.intrigue
+		subtract = {
+			value = hearsay_intel_target_spymaster_intrigue
+			divide = 2
+		}
+		min = 5
+	}
+}
+
+# Root = the player. Intrigue of an available Foreign Agent, 0 if none.
+hearsay_intel_agent_intrigue = {
+	value = 0
+	every_court_position_holder = {
+		type = hearsay_foreign_agent_court_position
+		limit = { is_available_adult = yes }
+		add = intrigue
+	}
+}
+
+# Root = the player, with scope:county. Monthly discovery chance in percent.
+hearsay_intel_catch_pct = {
+	value = 3
+	add = {
+		value = hearsay_intel_target_spymaster_intrigue
+		divide = 5
+	}
+	subtract = {
+		value = hearsay_intel_agent_intrigue
+		divide = 5
+	}
+	if = {
+		limit = { hearsay_intel_has_agent_trigger = no }
+		add = 2
+	}
+	min = 1
+	max = 8
+}
+
+# Root = the target. Steps already done (stored on the target, so switching back resumes).
+hearsay_intel_step_done = {
+	value = 0
+	if = {
+		limit = { has_variable = hearsay_intel_step }
+		value = var:hearsay_intel_step
+	}
+}
+
+# Root = the target. Next step that would teach something new (1-5), or 0 when nothing is left.
+hearsay_intel_next_step = {
+	value = 0
+	if = {
+		limit = { hearsay_intel_step_done < 1 hearsay_intel_step_1_useful_trigger = yes }
+		value = 1
+	}
+	else_if = {
+		limit = { hearsay_intel_step_done < 2 hearsay_intel_step_2_useful_trigger = yes }
+		value = 2
+	}
+	else_if = {
+		limit = { hearsay_intel_step_done < 3 hearsay_intel_step_3_useful_trigger = yes }
+		value = 3
+	}
+	else_if = {
+		limit = { hearsay_intel_step_done < 4 hearsay_intel_step_4_useful_trigger = yes }
+		value = 4
+	}
+	else_if = {
+		limit = { hearsay_intel_step_done < 5 hearsay_intel_step_5_useful_trigger = yes }
+		value = 5
+	}
+}

@@ -1,0 +1,6 @@
+﻿l_english:
+ hearsay_intel_step_1_toast: "Your agent reports from [hearsay_intel_target.GetShortUIName]: a rough estimate of their host."
+ hearsay_intel_step_2_toast: "Your agent reports from [hearsay_intel_target.GetShortUIName]: a reliable account of the ruler."
+ hearsay_intel_step_3_toast: "Your agent reports from [hearsay_intel_target.GetShortUIName]: a reliable account of their council and heir."
+ hearsay_intel_step_4_toast: "Your agent reports from [hearsay_intel_target.GetShortUIName]: a reliable account of their mightiest vassals."
+ hearsay_intel_step_5_toast: "Your agent reports from [hearsay_intel_target.GetShortUIName]: good intelligence on their host."

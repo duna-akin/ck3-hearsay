@@ -1,9 +1,0 @@
-﻿# SPIKE (throwaway)
-hearsay_spike_monthly = {
-	effect = {
-		send_interface_toast = {
-			title = hearsay_spike_monthly_toast
-			left_icon = scope:councillor
-		}
-	}
-}

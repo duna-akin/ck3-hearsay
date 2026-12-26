@@ -40,3 +40,45 @@ hearsay_mil_candidate_trigger = {
 	NOT = { this = global_var:hearsay_player }
 	hearsay_mil_level < 3
 }
+
+# --- Gather Intelligence ---
+
+# Root = a county holder. Can the player's spymaster gather intelligence on them?
+hearsay_intel_target_trigger = {
+	exists = global_var:hearsay_player
+	is_alive = yes
+	is_landed = yes
+	NOT = { this = global_var:hearsay_player }
+	hearsay_mil_auto_exact_trigger = no
+}
+
+# Root = the player. A Foreign Agent who can actually work (not imprisoned, away or a child).
+hearsay_intel_has_agent_trigger = {
+	any_court_position_holder = {
+		type = hearsay_foreign_agent_court_position
+		is_available_adult = yes
+	}
+}
+
+# Root = the target. Would step N teach something new?
+hearsay_intel_step_1_useful_trigger = {
+	hearsay_mil_level < 2
+}
+hearsay_intel_step_2_useful_trigger = {
+	hearsay_cert < 3
+}
+hearsay_intel_step_3_useful_trigger = {
+	OR = {
+		any_councillor = { hearsay_cert < 3 }
+		primary_heir ?= { hearsay_cert < 3 }
+	}
+}
+hearsay_intel_step_4_useful_trigger = {
+	any_vassal = {
+		is_landed = yes
+		hearsay_cert < 3
+	}
+}
+hearsay_intel_step_5_useful_trigger = {
+	hearsay_mil_level < 3
+}
