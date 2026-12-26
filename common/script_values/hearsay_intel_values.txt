@@ -5,7 +5,10 @@
 hearsay_intel_target_spymaster_intrigue = {
 	value = 0
 	if = {
-		limit = { scope:county.holder = { cp:councillor_spymaster ?= { is_alive = yes } } }
+		limit = {
+			exists = scope:county
+			scope:county.holder ?= { cp:councillor_spymaster ?= { is_alive = yes } }
+		}
 		add = scope:county.holder.cp:councillor_spymaster.intrigue
 	}
 }

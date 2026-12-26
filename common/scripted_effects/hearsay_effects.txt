@@ -201,7 +201,9 @@ hearsay_attendance_effect = {
 
 # Root = the player. Refresh, and make sure the monthly ticker is running.
 hearsay_start_effect = {
-	# v1.2: fellow vassals used to start at good intelligence; lower old saves once.
+	hearsay_refresh_effect = yes
+	# v1.2: fellow vassals used to start at good intelligence; lower old saves once. Runs after the
+	# refresh so global_var:hearsay_player is the current player (refresh only raises to 2).
 	if = {
 		limit = { NOT = { exists = global_var:hearsay_v12_migrated } }
 		set_global_variable = {
@@ -210,7 +212,6 @@ hearsay_start_effect = {
 		}
 		hearsay_mil_baseline_migrate_effect = yes
 	}
-	hearsay_refresh_effect = yes
 	if = {
 		limit = { NOT = { has_variable = hearsay_ticker } }
 		set_variable = {

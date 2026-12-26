@@ -125,12 +125,23 @@ hearsay_on_combat_end = {
 hearsay_intel_monthly = {
 	trigger = {
 		exists = scope:county
-		NOT = { has_variable = hearsay_intel_lying_low }
 	}
 	effect = {
-		random = {
-			chance = hearsay_intel_catch_pct
-			hearsay_intel_discovered_effect = yes
+		if = {
+			# Nothing left to learn (new holder already known, or rumours filled the gaps): stop now.
+			limit = { scope:county.holder = { hearsay_intel_next_step = 0 } }
+			send_interface_toast = {
+				title = hearsay_intel_done_toast
+				left_icon = scope:county.holder
+			}
+			scope:councillor = { set_council_task = { task_type = task_disrupt_schemes } }
+		}
+		else_if = {
+			limit = { NOT = { has_variable = hearsay_intel_lying_low } }
+			random = {
+				chance = hearsay_intel_catch_pct
+				hearsay_intel_discovered_effect = yes
+			}
 		}
 	}
 }

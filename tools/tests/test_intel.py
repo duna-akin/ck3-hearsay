@@ -185,3 +185,28 @@ class TestIntel(unittest.TestCase):
         self.assertIn("NOT = { exists = global_var:hearsay_v12_migrated }", start)
         self.assertIn("hearsay_mil_baseline_migrate_effect = yes", start)
         self.assertIn("hearsay_mil_baseline_migrate_effect", lint.MIL_WRITERS)
+
+    # --- Final review fixes ---
+    def test_target_spymaster_guards_county(self):
+        self.assertIn("exists = scope:county", values()["hearsay_intel_target_spymaster_intrigue"])
+
+    def test_task_stops_when_nothing_left_midbar(self):
+        oa = on_actions()["hearsay_intel_monthly"]
+        self.assertIn("hearsay_intel_next_step = 0", oa)
+        self.assertIn("set_council_task = { task_type = task_disrupt_schemes }", oa)
+        self.assertIn("hearsay_intel_done_toast", oa)
+
+    def test_finish_rechecks_target(self):
+        t = tasks()["task_hearsay_gather_intel"]
+        self.assertRegex(t, r"on_finish_task_county = \{\s*if = \{\s*limit = \{ scope:county\.holder = \{ hearsay_intel_target_trigger = yes \} \}")
+
+    def test_migration_after_refresh(self):
+        start = effects()["hearsay_start_effect"]
+        self.assertLess(start.index("hearsay_refresh_effect = yes"), start.index("hearsay_mil_baseline_migrate_effect = yes"))
+
+    def test_position_uses_vanilla_validity_and_hooks(self):
+        p = positions()["hearsay_foreign_agent_court_position"]
+        self.assertIn("base_court_position_validity_trigger = { EMPLOYER = scope:liege }", p)
+        for hook in ("basic_gained_court_position_effect", "basic_revoked_court_position_effect",
+                     "basic_invalidated_court_position_effect"):
+            self.assertIn(f"{hook} = yes", p)
