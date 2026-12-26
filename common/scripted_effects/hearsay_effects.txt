@@ -121,9 +121,10 @@ hearsay_raise_cert_effect = {
 	}
 }
 
-# Root = the player. Stores everyone they currently know exactly as Known, so it outlasts the
+# Scope = the player; there is no root at game start. Stores everyone they currently know exactly as Known, so it outlasts the
 # relationship (and the player's death).
 hearsay_store_known_effect = {
+	save_temporary_scope_as = hearsay_self
 	every_close_family_member = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
 	every_spouse = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
 	every_courtier = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
@@ -133,31 +134,32 @@ hearsay_store_known_effect = {
 	every_councillor = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
 	liege ?= {
 		if = {
-			limit = { NOT = { this = root } }
+			limit = { NOT = { this = scope:hearsay_self } }
 			hearsay_set_cert_at_least_effect = { LEVEL = 4 }
 		}
 	}
 }
 
-# Root = the player. Remembers everyone they know exactly, sets the baseline for their realm and
+# Scope = the player; there is no root at game start. Remembers everyone they know exactly, sets the baseline for their realm and
 # neighbours, and drops dead characters from the tracked list.
 hearsay_refresh_effect = {
+	save_temporary_scope_as = hearsay_self
 	set_global_variable = {
 		name = hearsay_player
-		value = root
+		value = this
 	}
 	# Once known, stays known.
 	hearsay_store_known_effect = yes
 	# Baseline: Rumored for rulers in the same top realm, Faint rumor for neighbours and the top liege.
 	top_liege = {
 		if = {
-			limit = { NOT = { this = root } }
+			limit = { NOT = { this = scope:hearsay_self } }
 			hearsay_set_cert_at_least_effect = { LEVEL = 1 }
 		}
 		every_vassal_or_below = {
 			limit = {
 				is_landed = yes
-				NOT = { this = root }
+				NOT = { this = scope:hearsay_self }
 			}
 			hearsay_set_cert_at_least_effect = { LEVEL = 2 }
 			# Military: rulers of the same top realm are roughly known (an estimate); the spymaster's
@@ -177,7 +179,7 @@ hearsay_refresh_effect = {
 	every_in_list = {
 		list = hearsay_dead
 		save_temporary_scope_as = hearsay_dead_character
-		root = {
+		scope:hearsay_self = {
 			remove_list_global_variable = {
 				name = hearsay_tracked
 				target = scope:hearsay_dead_character

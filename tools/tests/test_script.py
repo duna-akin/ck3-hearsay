@@ -39,6 +39,14 @@ class TestScript(unittest.TestCase):
         effects = blocks("common/scripted_effects/hearsay_effects.txt")
         self.assertIn("hearsay_store_known_effect", effects["hearsay_refresh_effect"])
 
+    def test_game_start_needs_no_root(self):
+        """on_game_start_after_lobby has no root: with it, the player stayed unset and everything was shown."""
+        effects = blocks("common/scripted_effects/hearsay_effects.txt")
+        for name in ("hearsay_start_effect", "hearsay_refresh_effect", "hearsay_store_known_effect",
+                     "hearsay_mil_baseline_migrate_effect", "hearsay_set_cert_at_least_effect",
+                     "hearsay_set_mil_at_least_effect", "hearsay_assign_offsets_effect"):
+            self.assertNotRegex(re.sub(r"#.*", "", effects[name]), r"\broot\b", name)
+
     def test_player_change_guarded(self):
         body = blocks("common/on_action/hearsay_on_actions.txt")["hearsay_on_player_change"]
         self.assertRegex(body, r"exists\s*=\s*scope:previous_player_character")
