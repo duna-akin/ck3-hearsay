@@ -4491,7 +4491,7 @@ window = {
 										position = { 0 -3 }
 										autoresize = yes
 										max_width = 80
-										text = "[Trait.GetNameNoTooltip(Character.Self)]"
+										text = "[Select_CString( StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitVeil') ), Trait.GetNameNoTooltip(Character.Self), Localize('hearsay_trait_unknown_name') )]"
 										default_format = "#high"
 										align = hcenter
 									}
@@ -4528,7 +4528,7 @@ window = {
 										position = { 0 -3 }
 										autoresize = yes
 										max_width = 80
-										text = "[Trait.GetNameNoTooltip(Character.Self)]"
+										text = "[Select_CString( StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitVeil') ), Trait.GetNameNoTooltip(Character.Self), Localize('hearsay_trait_unknown_name') )]"
 										default_format = "#high"
 										align = top|hcenter
 									}

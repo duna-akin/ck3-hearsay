@@ -35,7 +35,9 @@ def problems() -> list[str]:
 
 
 if __name__ == "__main__":
-    found = problems()
+    import gen_traits
+
+    found = problems() + gen_traits.type_problems()
     for p in found:
         print(p)
     print("OK" if not found else f"{len(found)} file(s) need re-merging")

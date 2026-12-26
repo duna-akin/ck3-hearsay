@@ -117,9 +117,17 @@ CHARACTER_WINDOW = [
      f'visible = "[And( NotEqualTo_int32(CharacterWindow.GetMaxSoldiers, \'(int32)0\'), {lvl(CW)} )]"'),
 ]
 
+# The expanded trait list also prints each trait's name under its icon.
+_VEIL = "GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitVeil')"
+TRAIT_NAMES = [
+    (r'text = "\[Trait\.GetNameNoTooltip\(Character\.Self\)\]"', 2,
+     f"text = \"[Select_CString( StringIsEmpty( {_VEIL} ), Trait.GetNameNoTooltip(Character.Self), "
+     "Localize('hearsay_trait_unknown_name') )]\""),
+]
+
 PATCHES = {
     # our path: (base mod hint for humans, patches)
-    "gui/window_character.gui": CHARACTER_WINDOW,
+    "gui/window_character.gui": CHARACTER_WINDOW + TRAIT_NAMES,
     "gui/more_family_relations_window_character.gui": CHARACTER_WINDOW,
     "gui/shared/lists.gui": [
         (r'text = "\[Character\.GetCurrentMilitaryStrength\]"(\s*\n\s*)tooltip = "\[CharacterListItem\.GetMilitaryStrengthTooltip\]"', 1,

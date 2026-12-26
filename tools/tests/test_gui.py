@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import check_gui_bases  # noqa: E402
 import gen_mil  # noqa: E402
+import gen_traits  # noqa: E402
 import gui_patches  # noqa: E402
 import lint  # noqa: E402
 
@@ -56,7 +57,7 @@ class TestGui(unittest.TestCase):
 
     def test_generated_files_are_the_expected_set(self):
         found = {p.relative_to(ROOT).as_posix() for p in (ROOT / "gui").rglob("*.gui")}
-        self.assertEqual(found, EXPECTED)
+        self.assertEqual(found - {gen_traits.TYPES_FILE}, EXPECTED)
         self.assertEqual(set(BASES), EXPECTED)
 
     def test_generated_files_have_no_raw_foreign_strength(self):

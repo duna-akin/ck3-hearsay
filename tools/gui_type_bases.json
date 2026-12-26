@@ -1,0 +1,14 @@
+{
+  "cooltip_type": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/!!!!!!!!_ihc_emfr_relation_types.gui",
+    "sha256": "1fbd1f400e930d261656b1c9ee6e8c085d333ca1ab4a9d732b6e1026c303f9f6"
+  },
+  "hbox_character_relation_and_ai": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/!!!!!!!!_ihc_emfr_relation_types.gui",
+    "sha256": "e23f8ef7f55f92eb8958e66aa3d24a79158a907bd782ad9ee517b3a224d35750"
+  },
+  "icon_trait": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/icons.gui",
+    "sha256": "4a81b96926a04d62c8dff07f718d7d38b13b10bdcea99e56f47fcbf2360ee63e"
+  }
+}
