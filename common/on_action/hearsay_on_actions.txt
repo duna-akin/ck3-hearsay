@@ -110,14 +110,17 @@ hearsay_mil_on_death = {
 	}
 }
 
-# Root = a combat side. A battle the player's own army fought shows the enemy's forces clearly.
+# Root = a combat side. A battle the player's own army fought, leading the side or not, shows the
+# forces of every enemy ruler in it clearly.
 hearsay_on_combat_end = {
 	trigger = {
 		exists = global_var:hearsay_player
-		side_primary_participant = global_var:hearsay_player
+		any_side_participant = { this = global_var:hearsay_player }
 	}
 	effect = {
-		enemy_side.side_primary_participant = { hearsay_set_mil_at_least_effect = { LEVEL = 3 } }
+		enemy_side = {
+			every_side_participant = { hearsay_set_mil_at_least_effect = { LEVEL = 3 } }
+		}
 	}
 }
 

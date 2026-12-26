@@ -110,8 +110,10 @@ class TestScript(unittest.TestCase):
         self.assertIn("hearsay_on_combat_end", oa["on_combat_end_winner"])
         self.assertIn("hearsay_on_combat_end", oa["on_combat_end_loser"])
         body = oa["hearsay_on_combat_end"]
-        self.assertIn("side_primary_participant = global_var:hearsay_player", body)
-        self.assertIn("enemy_side.side_primary_participant = { hearsay_set_mil_at_least_effect = { LEVEL = 3 } }", body)
+        # Every ruler on either side counts, not only the one leading it.
+        self.assertIn("any_side_participant = { this = global_var:hearsay_player }", body)
+        self.assertRegex(body, r"enemy_side = \{\s*every_side_participant = \{ hearsay_set_mil_at_least_effect = \{ LEVEL = 3 \} \}")
+        self.assertNotIn("side_primary_participant", body)
 
     def test_foreign_succession_copy(self):
         oa = blocks("common/on_action/hearsay_on_actions.txt")
