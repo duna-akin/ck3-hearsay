@@ -37,5 +37,5 @@ The player, their family, court and vassals are always fully known (certainty 4)
 
 ## Accepted leaks (non-goals)
 
-The character finder's trait filter, reasons in interaction acceptance ("Is Greedy"), event text, and skill or
+Sorting the character finder by skill, its vassal stance filter, reasons in interaction acceptance ("Is Greedy"), event text, and skill or
 trait comparisons made by vanilla triggers.

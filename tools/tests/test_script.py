@@ -63,8 +63,8 @@ class TestScript(unittest.TestCase):
             self.assertNotIn("debug_log", path.read_text(encoding="utf-8"), path)
 
     def test_release_version(self):
-        self.assertIn('version="1.3.0"', (ROOT / "descriptor.mod").read_text())
-        self.assertIn('version="1.3.0"', (ROOT.parent / "hearsay.mod").read_text())
+        self.assertIn('version="1.3.1"', (ROOT / "descriptor.mod").read_text())
+        self.assertIn('version="1.3.1"', (ROOT.parent / "hearsay.mod").read_text())
 
     # --- military intelligence (Task 3) ---
     def test_mil_written_only_in_setter(self):
