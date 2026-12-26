@@ -256,11 +256,11 @@ class TestIntel(unittest.TestCase):
         ed = t[t.index("effect_desc = {"):t.index("is_shown = {")]
         for key in ("hearsay_intel_effect_at_100", "hearsay_intel_effect_risk", "hearsay_intel_effect_lying_low",
                     "council_task_possible_side_effects", "hearsay_intel_side_opinion", "hearsay_intel_side_pause",
-                    "hearsay_intel_side_agent_jailed", "hearsay_intel_side_agent_expelled"):
+                    "hearsay_intel_side_agent_caught"):
             self.assertIn(f"desc = {key}", ed)
         for k in range(1, 6):
             self.assertIn(f"desc = hearsay_intel_report_{k}", ed)
-        self.assertIn("hearsay_intel_cruel_target_trigger = yes", ed)
+        self.assertNotIn("hearsay_intel_cruel_target_trigger", ed)
         self.assertIn("hearsay_intel_has_agent_trigger = yes", ed)
         yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
         self.assertIn("SCOPE.ScriptValue('hearsay_intel_catch_pct')", yml)

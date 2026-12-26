@@ -45,5 +45,4 @@
  hearsay_intel_effect_lying_low: "\n#X Lying low:#! no progress and no risk until our network recovers"
  hearsay_intel_side_opinion: "\n$EFFECT_LIST_BULLET$#N -25 Opinion#! from the target"
  hearsay_intel_side_pause: "\n$EFFECT_LIST_BULLET$#N No progress for 3 months#!"
- hearsay_intel_side_agent_jailed: "\n$EFFECT_LIST_BULLET$#N Our Foreign Agent is imprisoned#! ([county.GetHolder.GetSheHe] shows spies no mercy)"
- hearsay_intel_side_agent_expelled: "\n$EFFECT_LIST_BULLET$#N Our Foreign Agent is sent home in disgrace#!"
+ hearsay_intel_side_agent_caught: "\n$EFFECT_LIST_BULLET$#N Our Foreign Agent is caught#!"

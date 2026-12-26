@@ -55,20 +55,8 @@ task_hearsay_gather_intel = {
 			desc = hearsay_intel_side_opinion
 			desc = hearsay_intel_side_pause
 			triggered_desc = {
-				trigger = {
-					exists = scope:county
-					scope:councillor_liege = { hearsay_intel_has_agent_trigger = yes }
-					scope:county.holder = { hearsay_intel_cruel_target_trigger = yes }
-				}
-				desc = hearsay_intel_side_agent_jailed
-			}
-			triggered_desc = {
-				trigger = {
-					exists = scope:county
-					scope:councillor_liege = { hearsay_intel_has_agent_trigger = yes }
-					scope:county.holder = { hearsay_intel_cruel_target_trigger = no }
-				}
-				desc = hearsay_intel_side_agent_expelled
+				trigger = { scope:councillor_liege = { hearsay_intel_has_agent_trigger = yes } }
+				desc = hearsay_intel_side_agent_caught
 			}
 		}
 	}
