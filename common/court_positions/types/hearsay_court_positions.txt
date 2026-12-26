@@ -1,5 +1,6 @@
-﻿# Foreign Agent: works the player's Gather Intelligence task abroad. Only effect: lowers the
-# monthly chance of being discovered (see hearsay_intel_catch_pct). Player courts only.
+﻿# Foreign Agent: works the player's Gather Intelligence task abroad. Lowers the monthly chance of
+# being discovered (see hearsay_intel_catch_pct) and, by aptitude, guards against enemy schemes.
+# Player courts only.
 hearsay_foreign_agent_court_position = {
 	sort_order = 249
 	max_available_positions = 1
@@ -77,12 +78,24 @@ hearsay_foreign_agent_court_position = {
 	}
 
 	scaling_employer_modifiers = {
-		terrible = { }
-		poor = { }
-		average = { }
-		good = { }
-		excellent = { }
+		terrible = {
+			enemy_hostile_scheme_success_chance_add = -2
+		}
+		poor = {
+			enemy_hostile_scheme_success_chance_add = -4
+		}
+		average = {
+			enemy_hostile_scheme_success_chance_add = -6
+		}
+		good = {
+			enemy_hostile_scheme_success_chance_add = -8
+		}
+		excellent = {
+			enemy_hostile_scheme_success_chance_add = -10
+		}
 	}
+
+	custom_employer_modifier_description = hearsay_foreign_agent_effect_desc
 
 	on_court_position_received = {
 		basic_gained_court_position_effect = yes

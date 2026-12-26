@@ -16,7 +16,7 @@
  hearsay_intel_nothing_left: "Our agents can learn nothing more about this ruler"
  hearsay_intel_progress_desc: "Our spymaster's intrigue, against their spymaster's"
  hearsay_foreign_agent_court_position: "Foreign Agent"
- hearsay_foreign_agent_court_position_desc: "A discreet hand who runs our informants in foreign courts. While our spymaster gathers intelligence abroad, a skilled agent makes it less likely we are found out, and takes the blame if we are."
+ hearsay_foreign_agent_court_position_desc: "A discreet hand who runs our informants in foreign courts, reading their letters before they are sealed. While our spymaster gathers intelligence abroad, the agent makes it less likely we are found out, and takes the blame if we are."
  hearsay_caught_spying_opinion: "Caught spying"
  hearsay_disgraced_agent_modifier: "Disgraced Agent"
  hearsay_disgraced_agent_modifier_desc: "This character was caught spying in a foreign court and sent home in disgrace."
@@ -31,3 +31,4 @@
  hearsay.0023.desc: "[hearsay_intel_agent.GetFirstName] was caught asking too many questions at the court of [hearsay_intel_target.GetTitledFirstName] and sent home with a cold letter. [hearsay_intel_target.GetSheHe|U] will not forget it."
  hearsay.0023.a: "[hearsay_intel_agent.GetSheHe|U] will live this down."
  hearsay_intel_done_toast: "Our agents can learn nothing more about [county.GetHolder.GetShortUIName]; the spymaster turns to other work."
+ hearsay_foreign_agent_effect_desc: "$EFFECT_LIST_BULLET$#P −2%#! monthly chance of discovery during Gather Intelligence, and a further #P −1%#! for every 5 [intrigue|E] the agent has (never below 1%)"

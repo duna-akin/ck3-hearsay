@@ -1,4 +1,5 @@
 import os
+import pathlib
 import sys
 import unittest
 
@@ -6,7 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import lint  # noqa: E402
 from hearsay_intel import (  # noqa: E402
-    CATCH_MAX, CATCH_MIN, MAIN_VASSALS, PROGRESS_BASE, PROGRESS_MIN,
+    CATCH_MAX, CATCH_MIN, CATCH_NO_AGENT, MAIN_VASSALS, PROGRESS_BASE, PROGRESS_MIN,
     catch_pct, monthly_progress, months_per_step,
 )
 
@@ -215,3 +216,18 @@ class TestIntel(unittest.TestCase):
         p = positions()["hearsay_foreign_agent_court_position"]
         self.assertIn("add = court_position_candidate_aptitude_value", p)
         self.assertNotRegex(p, r"ai_candidate_score = \{\s*value = intrigue")
+
+    def test_agent_shows_benefits(self):
+        p = positions()["hearsay_foreign_agent_court_position"]
+        for n in (2, 4, 6, 8, 10):
+            self.assertIn(f"enemy_hostile_scheme_success_chance_add = -{n}", p)
+        self.assertIn("custom_employer_modifier_description = hearsay_foreign_agent_effect_desc", p)
+        yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
+        self.assertIn(" hearsay_foreign_agent_effect_desc:", yml)
+        # the shown numbers must match the formula
+        self.assertIn(f"{CATCH_NO_AGENT}%", yml.split(" hearsay_foreign_agent_effect_desc:")[1].splitlines()[0])
+
+    def test_agent_icon_is_sealed_letters(self):
+        G = pathlib.Path.home() / ".local/share/Steam/steamapps/common/Crusader Kings III/game/gfx/interface/icons/court_position_types"
+        ours = (ROOT / "gfx/interface/icons/court_position_types/hearsay_foreign_agent_court_position.dds").read_bytes()
+        self.assertEqual(ours, (G / "translator_court_position.dds").read_bytes())
