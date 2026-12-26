@@ -12,6 +12,7 @@ import re
 import sys
 
 import playset
+import masks
 from gui_patches import SKILL_SORT
 from hearsay_traits import RUMORS
 
@@ -155,6 +156,25 @@ def patch_sort_dropdown(text: str) -> str:
     return _sub(name, text, r"dynamicgridbox = \{", 1, r"\g<0>\n\t\t\t\t\t\tignoreinvisible = yes")
 
 
+def patch_masked(name: str):
+    """Only the rules of masks.py."""
+    def patch(text: str) -> str:
+        new = masks.mask(text)
+        if new == text:
+            raise PatchError(f"{name}: nothing left to mask")
+        code = re.sub(r'"[^"\n]*"|#[^\n]*', "", text)
+        if "@" in code:
+            raise PatchError(f"{name}: uses constants of its own file; patch the whole file instead")
+        return new
+    return patch
+
+
+# Rows and tooltips that print true values of people who may be strangers.
+MASKED = ("outliner_pinned_characters_info", "better_outliner_pinned_character_compact_row",
+          "skills_hbox", "skill", "duel_overlay", "miv_lb_vassal_tooltip", "barbershop_coa_realm",
+          "widget_confederation_title_item", "widget_confederation_member_list_item",
+          "widget_christian_church_character_list_item", "dynastic_cycle_participant_groups")
+
 TYPES = {
     "dropdown_sort_characterlist": patch_sort_dropdown,
     "widget_character_list_item": lambda t: patch_list_row("widget_character_list_item", t),
@@ -164,6 +184,7 @@ TYPES = {
     "window_character_filter": patch_character_filter,
     "filter_item": patch_filter_item,
     "cooltip_type": lambda t: _patch_personality("cooltip_type", t),
+    **{name: patch_masked(name) for name in MASKED},
 }
 
 
@@ -265,7 +286,16 @@ def write_rumors() -> pathlib.Path:
     return write("common/scripted_effects/hearsay_rumor_effects.txt", effect)
 
 
-TARGETS = {"types": write_types, "lines": write_lines, "rumors": write_rumors}
+def write_masked() -> pathlib.Path:
+    import gen_loc
+    import gen_mil
+
+    done = {*build_lines(), *gen_mil.build_lines(), *gen_loc.build()}
+    lines = masks.build_lines(playset.loc_index(playset.game_and_mod_dirs()), done)
+    return write("localization/replace/english/zzz_hearsay_masked_lines_l_english.yml", yml(lines))
+
+
+TARGETS = {"types": write_types, "lines": write_lines, "masked": write_masked, "rumors": write_rumors}
 
 if __name__ == "__main__":
     for target in sys.argv[1:] or TARGETS:

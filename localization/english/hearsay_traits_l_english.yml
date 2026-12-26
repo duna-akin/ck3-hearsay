@@ -21,3 +21,7 @@
  hearsay_learned_renown: "We learn what [ROOT.Char.GetTitledFirstName] is #P known for#!, and gain a faint idea of [ROOT.Char.GetHerHis] [skills|E]"
  hearsay_learned_upbringing: "We learn of the #P upbringing and talents#! of [ROOT.Char.GetTitledFirstName], and more of [ROOT.Char.GetHerHis] [skills|E]"
  hearsay_learned_nature: "We learn the #P true nature#! of [ROOT.Char.GetTitledFirstName], and have a reliable account of [ROOT.Char.GetHerHis] [skills|E]"
+ hearsay_breakdown_hidden: "We do not know them well enough to say what lies behind this.\n\n#weak A reliable account would tell us.#!"
+ hearsay_gold: "#T [gold|E]#!\nMonthly balance: [ROOT.Char.GetBalance|=+1]\n\n#weak A reliable account would tell us what lies behind this.#!"
+ hearsay_trait_unnamed: "unspoken nature"
+ hearsay_trait_unnamed_is: "of unspoken nature"

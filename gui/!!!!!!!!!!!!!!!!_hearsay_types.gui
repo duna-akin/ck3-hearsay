@@ -1828,4 +1828,2494 @@ type cooltip_type = widget {
 			}
 		}
 	}
+# outliner_pinned_characters_info from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/00_00_ihc_beo_pinned_notes_outliner.gui
+type outliner_pinned_characters_info = vbox {
+		# One normalization per section opening, instead of one per source row.
+		state = {
+			name = on_create
+			trigger_on_create = yes
+			on_start = "[GetScriptedGui('better_outliner_rebuild_pinned_character_order').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+		}
+		widget = {
+			name = "pinned_characters_opening_normalization"
+			size = { 0 0 }
+			visible = "[Outliner.IsCategoryShown('pinned_character')]"
+			state = {
+				name = _show
+				on_start = "[GetScriptedGui('better_outliner_rebuild_pinned_character_order').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			}
+		}
+
+		name = "pinned_characters"
+
+		### Extended Outliner Begin
+
+		# Keep lifecycle observers active while only the visible rows collapse.
+
+		### Extended Outliner End
+
+		ignoreinvisible = yes
+		layoutpolicy_horizontal = expanding
+#		margin = { 5 5 }
+#		margin_bottom = 4
+
+		vbox = {
+			name = "pinned_characters_sync"
+			datamodel = "[Outliner.GetPinnedCharacters]"
+			layoutpolicy_horizontal = expanding
+
+			item = {
+				widget = {
+					name = "pinned_character_sync_entry"
+					visible = "[GetScriptedGui('better_outliner_sync_pinned_character_order').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'entry', Character.MakeScope ).End )]"
+					datacontext = "[Scope.Char]"
+					size = { 0 0 }
+
+					state = {
+						name = on_create
+						trigger_on_create = yes
+						on_start = "[GetScriptedGui('better_outliner_sync_pinned_character_order').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'entry', Character.MakeScope ).End )]"
+					}
+
+					state = {
+						name = _show
+						on_start = "[GetScriptedGui('better_outliner_sync_pinned_character_order').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'entry', Character.MakeScope ).End )]"
+					}
+				}
+			}
+		}
+
+		# Native callback completion must be verified in CK3 before release.
+		widget = {
+			name = "pinned_characters_sync_finish"
+			size = { 0 0 }
+			state = {
+				name = pinned_characters_sync_ready
+				trigger_when = "[And(GetPlayer.IsValid, And(GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('better_outliner_pinned_characters_sync_pending').GetValue, '(CFixedPoint)0'), EqualTo_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('better_outliner_pinned_characters_order')), GetDataModelSize(Outliner.GetPinnedCharacters))))]"
+				on_start = "[GetScriptedGui('better_outliner_finish_pinned_character_sync').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			}
+		}
+
+		# Header group pins: each candidate pins itself once and leaves the candidate list.
+		vbox = {
+			name = "pinned_characters_pin_candidates"
+			datamodel = "[GetPlayer.MakeScope.GetList('better_outliner_pin_candidates')]"
+			layoutpolicy_horizontal = expanding
+
+			item = {
+				widget = {
+					name = "pinned_character_pin_candidate"
+					datacontext = "[Scope.Char]"
+					size = { 0 0 }
+
+					# Toggle only while unpinned: list changes recreate items, a blind toggle would unpin again.
+					state = {
+						name = pinned_character_pin_candidate_pin
+						trigger_when = "[And(GetPlayer.IsValid, And(Character.IsValid, Not(Character.IsPinned)))]"
+						on_start = "[Character.ToggleCharacterPinned]"
+					}
+
+					state = {
+						name = pinned_character_pin_candidate_done
+						trigger_when = "[And(GetPlayer.IsValid, And(Character.IsValid, Character.IsPinned))]"
+						on_start = "[GetScriptedGui('better_outliner_pin_candidate_done').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'entry', Character.MakeScope ).End )]"
+					}
+				}
+			}
+		}
+
+		# Clear the header unpin requests once nothing is left to unpin.
+		widget = {
+			name = "pinned_characters_unpin_finish"
+			size = { 0 0 }
+			state = {
+				name = pinned_characters_unpin_all_done
+				trigger_when = "[And(GetPlayer.IsValid, And(GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('better_outliner_unpin_all_pending').GetValue, '(CFixedPoint)0'), IsDataModelEmpty(GetPlayer.MakeScope.GetList('better_outliner_pinned_characters_order'))))]"
+				on_start = "[GetScriptedGui('better_outliner_finish_unpin_characters').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			}
+			state = {
+				name = pinned_characters_unpin_dead_done
+				trigger_when = "[And(GetPlayer.IsValid, And(GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('better_outliner_unpin_dead_pending').GetValue, '(CFixedPoint)0'), Not(GetScriptedGui('better_outliner_unpin_dead_characters').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ))))]"
+				on_start = "[GetScriptedGui('better_outliner_finish_unpin_characters').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			}
+			state = {
+				name = pinned_characters_unpin_group_done
+				trigger_when = "[And(GetPlayer.IsValid, GetScriptedGui('better_outliner_finish_unpin_groups').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ))]"
+				on_start = "[GetScriptedGui('better_outliner_finish_unpin_groups').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			}
+		}
+
+		vbox = {
+			name = "pinned_characters_ordered_entries"
+			datamodel = "[GetPlayer.MakeScope.GetList('better_outliner_pinned_characters_order')]"
+			layoutpolicy_horizontal = expanding
+			ignoreinvisible = yes
+
+			item = {
+				vbox = {
+					name = "pinned_character_lifecycle"
+					datacontext = "[Scope.Char]"
+					layoutpolicy_horizontal = expanding
+					ignoreinvisible = yes
+
+					# Observe unpinning outside the row whose visibility it changes.
+					state = {
+						name = pinned_character_no_longer_pinned
+						trigger_when = "[And(GetPlayer.IsValid, And(Character.IsValid, Not(Character.IsPinned)))]"
+						on_start = "[GetScriptedGui('better_outliner_remove_pinned_character_order').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'entry', Character.MakeScope ).End )]"
+					}
+
+					# Header "unpin all" (Shift + click) and "unpin dead": each pinned row unpins itself once.
+					state = {
+						name = pinned_character_unpin_all_requested
+						trigger_when = "[And(GetPlayer.IsValid, And(Character.IsValid, And(Character.IsPinned, GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('better_outliner_unpin_all_pending').GetValue, '(CFixedPoint)0'))))]"
+						on_start = "[Character.ToggleCharacterPinned]"
+					}
+
+					# Confirmed group unpin from the action bar (family, powerful vassals, rivals, hooks).
+					state = {
+						name = pinned_character_unpin_group_requested
+						trigger_when = "[And(GetPlayer.IsValid, And(Character.IsValid, And(Character.IsPinned, GetScriptedGui('better_outliner_unpin_group_member').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'entry', Character.MakeScope ).End ))))]"
+						on_start = "[Character.ToggleCharacterPinned]"
+					}
+
+					state = {
+						name = pinned_character_unpin_dead_requested
+						trigger_when = "[And(GetPlayer.IsValid, And(Character.IsDeadAndValid, And(Character.IsPinned, GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('better_outliner_unpin_dead_pending').GetValue, '(CFixedPoint)0'))))]"
+						on_start = "[Character.ToggleCharacterPinned]"
+					}
+
+					hbox = {
+						name = "pinned_character_item"
+						datacontext = "[Scope.Char]"
+						size = { 100% 54 }
+						layoutpolicy_horizontal = expanding
+						ignoreinvisible = yes
+						using = character_tooltip
+						visible = "[And(Outliner.IsCategoryShown('pinned_character'), And(Character.IsPinned, Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('better_outliner_compact_characters').GetValue, '(CFixedPoint)0'))))]"
+
+
+
+						state = {
+							name = _mouse_hierarchy_enter
+							on_start = "[PdxGuiWidget.FindChild('move_buttons').Show]"
+							on_start = "[PdxGuiWidget.FindChild('slot_content').Hide]"
+						}
+
+						state = {
+							name = _mouse_hierarchy_leave
+							on_start = "[PdxGuiWidget.FindChild('move_buttons').Hide]"
+							on_start = "[PdxGuiWidget.FindChild('slot_content').Show]"
+						}
+
+						background = {
+							using = Background_Area
+						}
+
+						button_list = {
+							name = "character_button"
+
+							block "pinned_characters_size" {
+								size = { 0 54 }
+							}
+
+							layoutpolicy_horizontal = expanding
+							onclick = "[DefaultOnCharacterClick(Character.GetID)]"
+							down = "[Character.IsShownInCharacterWindow]"
+							onrightclick = "[DefaultOnCharacterRightClick(Character.GetID)]"
+							button_ignore = none
+
+							hbox = {
+								name = "character_row_hover_area"
+								size = { 100% 54 }
+								layoutpolicy_horizontal = expanding
+								layoutpolicy_vertical = expanding
+
+								widget = {
+									size = { 40 54 }
+									min_width = 40
+
+									widget = {
+										name = "slot_content"
+										size = { 40 54 }
+
+										button = {
+											size = { 40 54 }
+											button_ignore = none
+											alpha = 0.01
+											onclick = "[DefaultOnCharacterClick(Character.GetID)]"
+											down = "[Character.IsShownInCharacterWindow]"
+											onrightclick = "[DefaultOnCharacterRightClick(Character.GetID)]"
+										}
+
+										coa_title_tiny = {
+											visible = "[Character.HasLandedTitles]"
+											datacontext = "[Character.GetPrimaryTitle]"
+											parentanchor = center
+											using = tooltip_ws
+										}
+
+										icon = {
+											visible = "[Not(Character.HasLandedTitles)]"
+											parentanchor = center
+											size = { 32 38 }
+											texture = "gfx/interface/icons/unlanded_realm_flag.dds"
+										}
+										better_outliner_character_role_badge = {
+											position = { -1 -8 }
+										}
+										better_outliner_character_threat_badge = {
+											position = { 1 -8 }
+										}
+									}
+
+									widget = {
+										name = "move_buttons"
+										visible_at_creation = no
+										size = { 40 54 }
+
+										button = {
+											size = { 40 54 }
+											button_ignore = none
+											alpha = 0.01
+										}
+
+										button = {
+											position = { 0 17 }
+											size = { 21 20 }
+											button_ignore = none
+											alpha = 0.72
+											oversound = "event:/SFX/UI/Generic/sfx_ui_generic_pointer_over"
+											clicksound = "event:/SFX/UI/Generic/sfx_ui_generic_icon_select"
+											visible = "[GreaterThan_CFixedPoint( Character.MakeScope.Var('better_outliner_can_move_up').GetValue, '(CFixedPoint)0' )]"
+											datacontext = "[GetScriptedGui('better_outliner_move_pinned_character_up')]"
+											onclick = "[ScriptedGui.Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'entry', Character.MakeScope ).End )]"
+
+											state = {
+												name = _mouse_enter
+												alpha = 1
+												duration = 0.06
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_leave
+												alpha = 0.72
+												duration = 0.12
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_press
+												alpha = 0.88
+											}
+
+											state = {
+												name = _mouse_release
+												alpha = 1
+												duration = 0.04
+												using = Animation_Curve_Default
+											}
+
+											icon = {
+												parentanchor = center
+												size = { 18 18 }
+												texture = "gfx/interface/icons/symbols/icon_arrow_up.dds"
+											}
+										}
+
+										button = {
+											position = { 0 17 }
+											size = { 21 20 }
+											button_ignore = none
+											alpha = 0.8
+											visible = "[Not( GreaterThan_CFixedPoint( Character.MakeScope.Var('better_outliner_can_move_up').GetValue, '(CFixedPoint)0' ) )]"
+
+											state = {
+												name = _mouse_enter
+												alpha = 1
+												duration = 0.06
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_leave
+												alpha = 0.8
+												duration = 0.12
+												using = Animation_Curve_Default
+											}
+
+											icon = {
+												parentanchor = center
+												size = { 18 18 }
+												texture = "gfx/interface/icons/symbols/icon_arrow_red_up.dds"
+											}
+										}
+
+										button = {
+											position = { 19 17 }
+											size = { 21 20 }
+											button_ignore = none
+											alpha = 0.72
+											oversound = "event:/SFX/UI/Generic/sfx_ui_generic_pointer_over"
+											clicksound = "event:/SFX/UI/Generic/sfx_ui_generic_icon_select"
+											visible = "[GreaterThan_CFixedPoint( Character.MakeScope.Var('better_outliner_can_move_down').GetValue, '(CFixedPoint)0' )]"
+											datacontext = "[GetScriptedGui('better_outliner_move_pinned_character_down')]"
+											onclick = "[ScriptedGui.Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'entry', Character.MakeScope ).End )]"
+
+											state = {
+												name = _mouse_enter
+												alpha = 1
+												duration = 0.06
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_leave
+												alpha = 0.72
+												duration = 0.12
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_press
+												alpha = 0.88
+											}
+
+											state = {
+												name = _mouse_release
+												alpha = 1
+												duration = 0.04
+												using = Animation_Curve_Default
+											}
+
+											icon = {
+												parentanchor = center
+												size = { 18 18 }
+												texture = "gfx/interface/icons/symbols/icon_arrow_up.dds"
+												mirror = vertical
+											}
+										}
+
+										button = {
+											position = { 19 17 }
+											size = { 21 20 }
+											button_ignore = none
+											alpha = 0.8
+											visible = "[Not( GreaterThan_CFixedPoint( Character.MakeScope.Var('better_outliner_can_move_down').GetValue, '(CFixedPoint)0' ) )]"
+
+											state = {
+												name = _mouse_enter
+												alpha = 1
+												duration = 0.06
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_leave
+												alpha = 0.8
+												duration = 0.12
+												using = Animation_Curve_Default
+											}
+
+											icon = {
+												parentanchor = center
+												size = { 18 18 }
+												texture = "gfx/interface/icons/symbols/icon_arrow_red_up.dds"
+												mirror = vertical
+											}
+										}
+									}
+								}
+
+								vbox = {
+									layoutpolicy_horizontal = expanding
+
+									hbox = {
+										layoutpolicy_horizontal = expanding
+
+										background = {
+											using = Background_Area_Dark
+										}
+
+										hbox = {
+											layoutpolicy_horizontal = expanding
+											margin = { 5 0 }
+
+											better_outliner_character_name_age = {}
+
+											expand = {}
+
+											hbox = {
+												min_width = 20
+
+												icon = {
+													visible = "[Character.IsDeadAndValid]"
+													size = { 20 20 }
+													texture = "[Character.GetDeathReasonIcon]"
+													tooltip = "CHARACTER_DEAD_TOOLTIP"
+												}
+
+												icon = {
+													visible = "[Not(Character.IsDeadAndValid)]"
+													size = { 20 20 }
+													framesize = { 60 60 }
+													frame = "[Character.GetHealthIconFrame]"
+													tooltip = "[Character.GetHealthInfo]"
+													using = tooltip_ws
+													texture = "gfx/interface/icons/character_status/icon_health.dds"
+												}
+
+												expand = {}
+											}
+
+											hbox = {
+												min_width = 30
+
+												text_single = {
+													text = "[Character.GetOpinionOf( GetPlayer )|=]"
+													fonttintcolor = "[Character.GetOpinionOfTint( GetPlayer )]"
+													default_format = "#medium;glow_color:{0.1,0.1,0.1,1}"
+													align = top|right
+													size = { 30 20 }
+													autoresize = no
+													visible = "[Character.IsAlive]"
+
+													tooltipwidget = character_opinion_tooltip
+													using = tooltip_ws
+												}
+
+												expand = {}
+											}
+
+											expand = {}
+
+											# IHC Mega Compatch: Pinned Notes (3777126481) edit button merged into the Better Extended Outliner normal-mode row.
+											# BEO sizes rows with fixed heights, so the note text shows in the button tooltip instead of an extra row.
+											button_edit_text = {
+												name = "button_edit_note"
+												size = { 20 20 }
+												datacontext = "[GetScriptedGui('pinned_notes_edit')]"
+												onclick = "[ScriptedGui.Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'pinned_notes_target', Character.MakeScope ).End )]"
+												tooltip = "PINNED_NOTES_EDIT_TT"
+												visible = "[Not(GetScriptedGui('pinned_notes_has_note').IsShown( GuiScope.SetRoot( Character.MakeScope ).End ))]"
+												using = tooltip_ws
+											}
+											button_pin = {
+												size = { 20 20 }
+												onclick = "[GetScriptedGui('better_outliner_remove_pinned_character_order').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'entry', Character.MakeScope ).End )]"
+												onclick = "[Character.ToggleCharacterPinned]"
+												tooltip = "BETTER_OUTLINER_CHARACTER_UNPIN_TT"
+											}
+										}
+									}
+
+									hbox = {
+										size = { 100% 20 }
+										layoutpolicy_horizontal = expanding
+										margin = { 5 0 }
+
+										block "pinned_characters_extra_info" {
+											text_single = {
+												visible = "[And(Not(Character.IsLocalPlayer),Not(StringIsEmpty(Character.GetRelationToStringShort(GetPlayer))))]"
+												layoutpolicy_horizontal = fixed
+												max_width = 94
+												size = { 94 20 }
+												text = "[Character.GetRelationToStringShort(GetPlayer)]"
+												tooltip = "[Character.GetRelationToStringExtended(GetPlayer)]"
+												using = tooltip_ws
+												autoresize = no
+												align = nobaseline
+												default_format = "#medium"
+												fontsize_min = 14
+												alwaystransparent = yes
+											}
+
+											text_single = {
+												visible = "[And(Not(Character.IsLocalPlayer),And(StringIsEmpty(Character.GetRelationToStringShort(GetPlayer)),Character.HasLandedTitles))]"
+												layoutpolicy_horizontal = fixed
+												max_width = 94
+												size = { 94 20 }
+												autoresize = no
+												text = "[Character.GetPrimaryTitle.GetNameNoTierNoTooltip]"
+												align = nobaseline
+												default_format = "#medium"
+												fontsize_min = 14
+											}
+
+											text_single = {
+												visible = "[And(Not(Character.IsLocalPlayer),And(StringIsEmpty(Character.GetRelationToStringShort(GetPlayer)),Not(Character.HasLandedTitles)))]"
+												layoutpolicy_horizontal = fixed
+												max_width = 94
+												size = { 94 20 }
+												autoresize = no
+												text = "CV_NO_RELATIONS"
+												align = nobaseline
+												default_format = "#medium"
+												fontsize_min = 14
+											}
+
+											text_single = {
+												visible = "[Character.IsLocalPlayer]"
+												layoutpolicy_horizontal = fixed
+												max_width = 94
+												size = { 94 20 }
+												autoresize = no
+												text = "CHARACTER_NAME_ME_CAPITALIZED"
+												align = nobaseline
+												default_format = "#medium"
+												fontsize_min = 14
+											}
+
+											expand = {}
+
+											hbox = {
+												visible = "[ObjectsEqual( Character.Self, GetPlayer.GetPlayerHeir )]"
+												min_width = 20
+
+												icon = {
+													size = { 20 20 }
+													texture = "gfx/interface/icons/message_feed/heir.dds"
+													tooltip = "game_concept_player_heir"
+												}
+											}
+
+											hbox = {
+												visible = "[And(Character.IsDynastyHead, ObjectsEqual(Character.GetDynasty, GetPlayer.GetDynasty))]"
+												min_width = 20
+
+												icon = {
+													size = { 20 20 }
+													framesize = { 40 40 }
+													frame = 8
+													texture = "gfx/interface/icons/portraits/relation.dds"
+													tooltip = "[Character.GetDynastyHeadTooltip]"
+													using = tooltip_ws
+												}
+											}
+
+											hbox = {
+												visible = "[And(Character.IsMyPowerfulVassal, Not(Character.IsInFactionTargetingPlayer))]"
+												min_width = 20
+
+												icon = {
+													size = { 20 20 }
+													texture = "gfx/interface/icons/portraits/powerful_vassal_small.dds"
+													framesize = { 28 28 }
+													frame = "[Character.GetPowerfulVassalFrame]"
+													tooltip = "[Character.GetPowerfulVassalTooltip]"
+													using = tooltip_ws
+												}
+											}
+
+											hbox = {
+												name = "character_hook_pregnancy_status"
+												visible = "[Or(Character.PlayerHasHooksOrHookableSecrets, And(Character.IsAlive, Character.HasTrait(GetTrait('pregnant'))))]"
+												min_width = 20
+												ignoreinvisible = yes
+
+												icon = {
+													visible = "[Character.PlayerHasHooksOrHookableSecrets]"
+													size = { 20 20 }
+													framesize = { 40 40 }
+													texture = "gfx/interface/icons/portraits/hook_secret.dds"
+													frame = "[Character.GetHookOrHookableSecretsFrame]"
+													tooltip = "[Character.HookTooltip]"
+												}
+
+												icon = {
+													name = "character_pregnancy_icon"
+													visible = "[And(Character.IsAlive, Character.HasTrait(GetTrait('pregnant')))]"
+													size = { 20 20 }
+													texture = "gfx/interface/icons/traits/pregnant.dds"
+													tooltip = "trait_pregnant"
+													using = tooltip_ws
+												}
+											}
+
+											hbox = {
+												visible = "[And(Character.IsAlive, Character.HasLandedTitles)]"
+												min_width = 60
+
+												icon = {
+													visible = "[And(Character.IsAlive, Character.HasLandedTitles)]"
+													size = { 20 20 }
+													texture = "gfx/interface/icons/icon_soldier.dds"
+												}
+
+												text_single = {
+													visible = "[And(Character.IsAlive, Character.HasLandedTitles)]"
+													size = { 40 20 }
+													layoutpolicy_horizontal = fixed
+													autoresize = no
+													align = top|right
+													text = "[Character.Custom('HearsayMilStrength')]"
+													tooltip = "SORT_MILITARY_STRENGTH"
+													default_format = "#high"
+												}
+											}
+										}
+									}
+								}
+							}
+
+						}
+
+					}
+
+					better_outliner_pinned_character_compact_row = {}
+				}
+			}
+		}
+
+		text_single = {
+			visible = "[And(Outliner.IsCategoryShown('pinned_character'), IsDataModelEmpty(Outliner.GetPinnedCharacters))]"
+			name = "no_pinned_characters"
+            text = "BETTER_OUTLINER_NO_PINNED_CHARACTERS"
+			default_format = "#light_background;italic"
+			align = hcenter|nobaseline
+
+			autoresize = no
+			layoutpolicy_horizontal = expanding
+		}
+	}
+# better_outliner_pinned_character_compact_row from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/hud_outliner.gui
+type better_outliner_pinned_character_compact_row = hbox {
+		name = "pinned_character_compact_item"
+		datacontext = "[Scope.Char]"
+		size = { 100% 28 }
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
+		using = character_tooltip
+		visible = "[And(Outliner.IsCategoryShown('pinned_character'), And(Character.IsPinned, GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('better_outliner_compact_characters').GetValue, '(CFixedPoint)0')))]"
+
+		state = {
+			name = _mouse_hierarchy_enter
+			on_start = "[PdxGuiWidget.FindChild('move_buttons').Show]"
+			on_start = "[PdxGuiWidget.FindChild('slot_content').Hide]"
+			on_start = "[PdxGuiWidget.FindChild('pinned_character_compact_strength').Hide]"
+			on_start = "[PdxGuiWidget.FindChild('pinned_character_compact_pin').Show]"
+		}
+
+		state = {
+			name = _mouse_hierarchy_leave
+			on_start = "[PdxGuiWidget.FindChild('move_buttons').Hide]"
+			on_start = "[PdxGuiWidget.FindChild('slot_content').Show]"
+			on_start = "[PdxGuiWidget.FindChild('pinned_character_compact_pin').Hide]"
+			on_start = "[PdxGuiWidget.FindChild('pinned_character_compact_strength').Show]"
+		}
+
+		background = {
+			using = Background_Area
+		}
+
+		button_list = {
+			name = "character_button"
+
+			size = { 0 28 }
+
+			layoutpolicy_horizontal = expanding
+			onclick = "[DefaultOnCharacterClick(Character.GetID)]"
+			down = "[Character.IsShownInCharacterWindow]"
+			onrightclick = "[DefaultOnCharacterRightClick(Character.GetID)]"
+			button_ignore = none
+
+			hbox = {
+				name = "character_row_hover_area"
+				size = { 100% 28 }
+				layoutpolicy_horizontal = expanding
+				layoutpolicy_vertical = expanding
+
+				widget = {
+					size = { 40 28 }
+					min_width = 40
+
+					widget = {
+						name = "slot_content"
+						size = { 40 28 }
+
+						button = {
+							size = { 40 28 }
+							button_ignore = none
+							alpha = 0.01
+							onclick = "[DefaultOnCharacterClick(Character.GetID)]"
+							down = "[Character.IsShownInCharacterWindow]"
+							onrightclick = "[DefaultOnCharacterRightClick(Character.GetID)]"
+						}
+
+						better_outliner_coa_title_mini = {
+							visible = "[Character.HasLandedTitles]"
+							datacontext = "[Character.GetPrimaryTitle]"
+							parentanchor = center
+							using = tooltip_ws
+						}
+
+						icon = {
+							visible = "[Not(Character.HasLandedTitles)]"
+							parentanchor = center
+							size = { 20 24 }
+							texture = "gfx/interface/icons/unlanded_realm_flag.dds"
+						}
+
+						better_outliner_character_role_badge = {}
+						better_outliner_character_threat_badge = {}
+					}
+
+					widget = {
+						name = "move_buttons"
+						visible_at_creation = no
+						size = { 40 28 }
+
+						button = {
+							size = { 40 28 }
+							button_ignore = none
+							alpha = 0.01
+						}
+
+						button = {
+							position = { 0 4 }
+							size = { 21 20 }
+							button_ignore = none
+							alpha = 0.72
+							oversound = "event:/SFX/UI/Generic/sfx_ui_generic_pointer_over"
+							clicksound = "event:/SFX/UI/Generic/sfx_ui_generic_icon_select"
+							visible = "[GreaterThan_CFixedPoint( Character.MakeScope.Var('better_outliner_can_move_up').GetValue, '(CFixedPoint)0' )]"
+							datacontext = "[GetScriptedGui('better_outliner_move_pinned_character_up')]"
+							onclick = "[ScriptedGui.Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'entry', Character.MakeScope ).End )]"
+
+							state = {
+								name = _mouse_enter
+								alpha = 1
+								duration = 0.06
+								using = Animation_Curve_Default
+							}
+
+							state = {
+								name = _mouse_leave
+								alpha = 0.72
+								duration = 0.12
+								using = Animation_Curve_Default
+							}
+
+							state = {
+								name = _mouse_press
+								alpha = 0.88
+							}
+
+							state = {
+								name = _mouse_release
+								alpha = 1
+								duration = 0.04
+								using = Animation_Curve_Default
+							}
+
+							icon = {
+								parentanchor = center
+								size = { 18 18 }
+								texture = "gfx/interface/icons/symbols/icon_arrow_up.dds"
+							}
+						}
+
+						button = {
+							position = { 0 4 }
+							size = { 21 20 }
+							button_ignore = none
+							alpha = 0.8
+							visible = "[Not( GreaterThan_CFixedPoint( Character.MakeScope.Var('better_outliner_can_move_up').GetValue, '(CFixedPoint)0' ) )]"
+
+							state = {
+								name = _mouse_enter
+								alpha = 1
+								duration = 0.06
+								using = Animation_Curve_Default
+							}
+
+							state = {
+								name = _mouse_leave
+								alpha = 0.8
+								duration = 0.12
+								using = Animation_Curve_Default
+							}
+
+							icon = {
+								parentanchor = center
+								size = { 18 18 }
+								texture = "gfx/interface/icons/symbols/icon_arrow_red_up.dds"
+							}
+						}
+
+						button = {
+							position = { 19 4 }
+							size = { 21 20 }
+							button_ignore = none
+							alpha = 0.72
+							oversound = "event:/SFX/UI/Generic/sfx_ui_generic_pointer_over"
+							clicksound = "event:/SFX/UI/Generic/sfx_ui_generic_icon_select"
+							visible = "[GreaterThan_CFixedPoint( Character.MakeScope.Var('better_outliner_can_move_down').GetValue, '(CFixedPoint)0' )]"
+							datacontext = "[GetScriptedGui('better_outliner_move_pinned_character_down')]"
+							onclick = "[ScriptedGui.Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'entry', Character.MakeScope ).End )]"
+
+							state = {
+								name = _mouse_enter
+								alpha = 1
+								duration = 0.06
+								using = Animation_Curve_Default
+							}
+
+							state = {
+								name = _mouse_leave
+								alpha = 0.72
+								duration = 0.12
+								using = Animation_Curve_Default
+							}
+
+							state = {
+								name = _mouse_press
+								alpha = 0.88
+							}
+
+							state = {
+								name = _mouse_release
+								alpha = 1
+								duration = 0.04
+								using = Animation_Curve_Default
+							}
+
+							icon = {
+								parentanchor = center
+								size = { 18 18 }
+								texture = "gfx/interface/icons/symbols/icon_arrow_up.dds"
+								mirror = vertical
+							}
+						}
+
+						button = {
+							position = { 19 4 }
+							size = { 21 20 }
+							button_ignore = none
+							alpha = 0.8
+							visible = "[Not( GreaterThan_CFixedPoint( Character.MakeScope.Var('better_outliner_can_move_down').GetValue, '(CFixedPoint)0' ) )]"
+
+							state = {
+								name = _mouse_enter
+								alpha = 1
+								duration = 0.06
+								using = Animation_Curve_Default
+							}
+
+							state = {
+								name = _mouse_leave
+								alpha = 0.8
+								duration = 0.12
+								using = Animation_Curve_Default
+							}
+
+							icon = {
+								parentanchor = center
+								size = { 18 18 }
+								texture = "gfx/interface/icons/symbols/icon_arrow_red_up.dds"
+								mirror = vertical
+							}
+						}
+					}
+				}
+
+				# Name | status badges | age | health | opinion | military strength (pin on hover).
+				hbox = {
+					name = "pinned_character_compact_line"
+					layoutpolicy_horizontal = expanding
+					size = { 0 28 }
+					margin = { 5 0 }
+					spacing = 3
+					ignoreinvisible = yes
+
+					background = {
+						using = Background_Area_Dark
+					}
+
+					widget = {
+						name = "pinned_character_compact_name_slot"
+						layoutpolicy_horizontal = expanding
+						min_width = 40
+						max_width = 122
+						size = { 0 20 }
+
+						text_single = {
+							name = "pinned_character_compact_name"
+							parentanchor = vcenter
+							size = { 100% 20 }
+							elide = right
+							autoresize = no
+							text = "[Character.GetShortUINameNotMeNoTooltip]"
+							align = left|nobaseline
+							default_format = "#high"
+							fontsize_min = 12
+						}
+
+						# A text with its own tooltip swallows the row click; this button opens the character window.
+						button = {
+							name = "pinned_character_compact_name_button"
+							size = { 100% 20 }
+							button_ignore = none
+							alpha = 0.01
+							onclick = "[DefaultOnCharacterClick(Character.GetID)]"
+							onrightclick = "[DefaultOnCharacterRightClick(Character.GetID)]"
+							tooltip = "BETTER_OUTLINER_CHARACTER_COMPACT_NAME_TT"
+							using = tooltip_ws
+						}
+					}
+
+					# One status icon after the name, most important only, no glow: faction > pregnant > hook > hostage > incapable.
+					hbox = {
+						name = "pinned_character_compact_badges"
+						layoutpolicy_horizontal = fixed
+						ignoreinvisible = yes
+
+						icon = {
+							name = "compact_badge_faction"
+							visible = "[Character.IsInFactionTargetingPlayer]"
+							size = { 16 16 }
+							texture = "gfx/interface/icons/portraits/faction_member_small.dds"
+							tooltip = "BETTER_OUTLINER_CHARACTER_FACTION_TT"
+							using = tooltip_ws
+						}
+
+						icon = {
+							name = "compact_badge_pregnant"
+							visible = "[And(And(Character.IsAlive, Character.HasTrait(GetTrait('pregnant'))), Not(Character.IsInFactionTargetingPlayer))]"
+							size = { 16 16 }
+							texture = "gfx/interface/icons/traits/pregnant.dds"
+							tooltip = "trait_pregnant"
+							using = tooltip_ws
+						}
+
+						icon = {
+							name = "compact_badge_hook"
+							visible = "[And(Character.PlayerHasHooksOrHookableSecrets, Not(Or(Character.IsInFactionTargetingPlayer, And(Character.IsAlive, Character.HasTrait(GetTrait('pregnant'))))))]"
+							size = { 16 16 }
+							texture = "gfx/interface/icons/portraits/hook_secret_small.dds"
+							framesize = { 28 28 }
+							frame = "[Character.GetHookOrHookableSecretsFrame]"
+							tooltip = "[Character.HookTooltip]"
+							using = tooltip_ws
+						}
+
+						icon = {
+							name = "compact_badge_hostage"
+							visible = "[And(Character.IsHostage, Not(Or(Or(Character.IsInFactionTargetingPlayer, And(Character.IsAlive, Character.HasTrait(GetTrait('pregnant')))), Character.PlayerHasHooksOrHookableSecrets)))]"
+							size = { 16 16 }
+							texture = "gfx/interface/icons/portraits/hostage_small.dds"
+							tooltip = "[Character.GetHostageTooltip]"
+							using = tooltip_ws
+						}
+
+						icon = {
+							name = "compact_badge_incapable"
+							visible = "[And(Character.IsIncapable, Not(Or(Or(Or(Character.IsInFactionTargetingPlayer, And(Character.IsAlive, Character.HasTrait(GetTrait('pregnant')))), Character.PlayerHasHooksOrHookableSecrets), Character.IsHostage)))]"
+							size = { 16 16 }
+							texture = "gfx/interface/icons/portraits/incapable_small.dds"
+							tooltip = "CHARACTER_INCAPABLE_TOOLTIP"
+							using = tooltip_ws
+						}
+					}
+
+					text_single = {
+						name = "pinned_character_compact_age"
+						layoutpolicy_horizontal = fixed
+						size = { 24 20 }
+						autoresize = no
+						text = "BETTER_OUTLINER_CHARACTER_AGE"
+						align = right|nobaseline
+						default_format = "#medium"
+						fontsize_min = 11
+					}
+
+					widget = {
+						size = { 18 20 }
+
+						icon = {
+							visible = "[Character.IsDeadAndValid]"
+							parentanchor = vcenter
+							size = { 18 18 }
+							texture = "[Character.GetDeathReasonIcon]"
+							tooltip = "CHARACTER_DEAD_TOOLTIP"
+						}
+
+						icon = {
+							visible = "[Not(Character.IsDeadAndValid)]"
+							parentanchor = vcenter
+							size = { 18 18 }
+							framesize = { 60 60 }
+							frame = "[Character.GetHealthIconFrame]"
+							tooltip = "[Character.GetHealthInfo]"
+							using = tooltip_ws
+							texture = "gfx/interface/icons/character_status/icon_health.dds"
+						}
+					}
+
+					text_single = {
+						text = "[Character.GetOpinionOf( GetPlayer )|=]"
+						fonttintcolor = "[Character.GetOpinionOfTint( GetPlayer )]"
+						default_format = "#medium;glow_color:{0.1,0.1,0.1,1}"
+						align = right|nobaseline
+						size = { 30 20 }
+						autoresize = no
+						visible = "[Character.IsAlive]"
+
+						tooltipwidget = character_opinion_tooltip
+						using = tooltip_ws
+					}
+
+					text_single = {
+						visible = "[Not(Character.IsAlive)]"
+						size = { 30 20 }
+						autoresize = no
+					}
+
+					# Military strength; the unpin button takes this slot while hovering.
+					widget = {
+						size = { 46 20 }
+
+						widget = {
+							name = "pinned_character_compact_strength"
+							size = { 46 20 }
+
+							hbox = {
+								visible = "[And(Character.IsAlive, Character.HasLandedTitles)]"
+								parentanchor = right|vcenter
+								spacing = 1
+
+								icon = {
+									size = { 14 14 }
+									texture = "gfx/interface/icons/icon_soldier.dds"
+								}
+
+								text_single = {
+									size = { 31 20 }
+									autoresize = no
+									align = right|nobaseline
+									text = "[Character.Custom('HearsayMilStrength')]"
+									tooltip = "SORT_MILITARY_STRENGTH"
+									using = tooltip_ws
+									default_format = "#high"
+									fontsize_min = 11
+								}
+							}
+						}
+
+						button_pin = {
+							name = "pinned_character_compact_pin"
+							visible_at_creation = no
+							parentanchor = right|vcenter
+							size = { 20 20 }
+							onclick = "[GetScriptedGui('better_outliner_remove_pinned_character_order').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'entry', Character.MakeScope ).End )]"
+							onclick = "[Character.ToggleCharacterPinned]"
+							tooltip = "BETTER_OUTLINER_CHARACTER_UNPIN_TT"
+						}
+					}
+				}
+			}
+		}
+	}
+# skills_hbox from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2636170225/gui/duel_overlay_types.gui
+type skills_hbox = hbox {
+		margin = { 2 0 }
+		skill = {
+			blockoverride "text" { text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]" }
+			blockoverride "frame" { frame = 1 }
+		}
+		skill = {
+			blockoverride "text" { text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_martial' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_martial' ) ) ) ) ) )]" }
+			blockoverride "frame" { frame = 2 }
+		}
+		skill = {
+			blockoverride "text" { text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_stewardship' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_stewardship' ) ) ) ) ) )]" }
+			blockoverride "frame" { frame = 3 }
+		}
+		skill = {
+			blockoverride "text" { text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_intrigue' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_intrigue' ) ) ) ) ) )]" }
+			blockoverride "frame" { frame = 4 }
+		}
+		skill = {
+			blockoverride "text" { text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_learning' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_learning' ) ) ) ) ) )]" }
+			blockoverride "frame" { frame = 5 }
+		}
+	}
+# skill from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2636170225/gui/duel_overlay_types.gui
+type skill = vbox {
+		spacing = -3
+
+		icon = {
+			name = "skill_icon"
+			size = { 32 32 }
+			framesize = { 60 60 }
+			block "frame" {
+				frame = 1
+			}
+			block "icon" {
+				texture = "gfx/interface/icons/icon_skills.dds"
+			}
+		}
+
+		text_single = {
+			name = "skill_value"
+			block "text" {
+				text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]"
+			}
+			default_format = "#high"
+			align = nobaseline
+
+			background = {
+				name = "skill_icon_bg"
+				texture = "gfx/interface/window_character/character_view_skills_bg.dds"
+				block "frame" {
+					frame = 1
+				}
+				framesize = { 70 26 }
+				margin = { 10 0 }
+			}
+		}
+	}
+# duel_overlay from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2636170225/gui/duel_overlay_types.gui
+type duel_overlay = hbox {
+		datacontext = "[EventWindow.AccessEventWindowData]"
+		layoutpolicy_horizontal = expanding
+		margin = { 50 0 }
+		maximumsize = { -1 42 }
+		
+		block "duel_attacker" {
+			visible = "[GetScriptedGui('is_attacker').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		}
+		
+		background = {
+			using = Background_Area_Dark
+			margin = { -30 9 }
+			margin_right = -25
+
+			modify_texture = {
+				texture = "gfx/mask_center.dds"
+				blend_mode = alphamultiply
+			}
+		}
+		
+		container = {
+			ignoreinvisible = yes
+			flowcontainer = {
+				ignoreinvisible = yes
+				maximumsize = { 400 45 }
+				minimumsize = { 190 45 }
+				position = { 0 5 }
+
+				using = Animation_Character_Window_Refresh
+				
+				flowcontainer = {
+					parentanchor = vcenter
+					using = tooltip_below
+
+					tooltipwidget = {
+						container = {
+							using = GeneralTooltipSetup
+							alwaystransparent = no
+
+							widget = {
+								name = "background"
+								using = DefaultTooltipBackground
+								size = { 100% 100% }
+								alwaystransparent = no
+							}
+
+							flowcontainer = {
+								margin = { 20 20 }
+								direction = vertical
+								spacing = 10
+
+								text_multi = {
+									max_width = 350
+									autoresize = yes
+									text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), EventWindowData.GetPortraitCharacter('left_portrait').GetProwessBreakdown, Localize( Concatenate( 'HSY_W', IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
+								}
+
+								margin_widget = {
+									size = { 100% 3 }
+									margin_right = 40
+									divider_light = {
+										size = { 100% 3 }
+									}
+								}
+
+
+								text_multi = {
+									max_width = 350
+									autoresize = yes
+									text = "prowess_tip"
+								}
+							}
+						}
+					}
+					
+					icon = {
+						parentanchor = vcenter
+						name = "prowess_icon"
+						size = { 40 40 }
+						texture = "gfx/interface/icons/icon_prowess.dds"
+					}
+
+					text_single = {
+						name = "prowess_value"
+						raw_text = "#high [Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.ScriptValue( 'hearsay_skill_prowess' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
+						align = vcenter|nobaseline
+						fontsize = 20
+						autoresize = no
+						size = { 25 40 }
+						margin_top = 1
+					}
+				}
+
+				widget = {
+					size = { 15 0 }
+				}
+
+				flowcontainer = {
+					ignoreinvisible = yes
+					parentanchor = vcenter
+					using = tooltip_below
+
+					block "injury_risk_left" {
+						tooltip = "injury_risk_tt"
+					}
+
+					block "injury_left" {
+						injury_risk_widget = {}
+					}
+
+					widget = {
+						size = { 10 0 }
+					}
+
+					text_single = {
+						block "injury_text_left" {
+							visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(EventWindowData.GetPortraitCharacter('left_portrait').MakeScope).ScriptValue('sc_attacker_injury_check_UI'), '(CFixedPoint)0.0')]"
+							datacontext = "[EventWindowData.GetPortraitCharacter('left_portrait')]"
+							raw_text = "#n [GuiScope.SetRoot(EventWindowData.GetPortraitCharacter('left_portrait').MakeScope).ScriptValue('sc_attacker_injury_check_UI')|%0]"
+						}
+						align = vcenter
+						fontsize = 20
+						autoresize = no
+						size = { 70 40 }
+					}
+
+					text_single = {
+						block "injury_text_left_0" {
+							visible = "[LessThanOrEqualTo_CFixedPoint(GuiScope.SetRoot(EventWindowData.GetPortraitCharacter('left_portrait').MakeScope).ScriptValue('sc_attacker_injury_check_UI'), '(CFixedPoint)0.0')]"
+						}
+						raw_text = " 0% "
+						align = vcenter
+						fontsize = 20
+						autoresize = no
+						size = { 70 40 }
+					}
+				}
+			}
+		}
+
+		margin_widget = {
+			layoutpolicy_horizontal = expanding
+			margin = { 0 0 }
+
+			widget = {
+				size = { 100% 100% }
+				scissor = yes
+
+				hbox = {
+					margin_top = 5
+
+					icon = {
+						layoutpolicy_horizontal = expanding
+						layoutpolicy_vertical = expanding
+						block "stretch_left" {
+							layoutstretchfactor_horizontal = "[FixedPointToInt(GuiScope.SetRoot(EventWindowData.GetPortraitCharacter('right_portrait').MakeScope).ScriptValue('sc_attacker_bar'))]"
+						}
+						size = { 0 0 }
+
+						texture = "gfx/interface/progressbars/war_progress_blue.dds"
+						spriteType = Corneredtiled
+
+						icon = {
+							parentanchor = right|vcenter
+							position = { 5 0 }
+
+							size = { 25 100% }
+							texture = "gfx/interface/progressbars/progressbar_center_glow.dds"
+							color = { 0.9 0.9 0.9 1 }
+
+							state = {
+								name = a
+								next = b
+								trigger_on_create = yes
+								duration = 1
+								alpha = 1
+							}
+
+							state = {
+								name = b
+								next = a
+								duration = 1
+								alpha = 0.85
+							}
+						}
+
+						widget = {
+							size = { 100% 100% }
+							block "highlight_left" {
+								visible =  "[GreaterThan_CFixedPoint(EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.Var('sc_attacker_duel_success_score').GetValue, EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.Var('sc_defender_duel_success_score').GetValue)]"
+							}
+
+
+							icon = {
+								state = {
+									name = a
+									next = b
+									trigger_on_create = yes
+									duration = 1
+									alpha = 0.45
+								}
+
+								state = {
+									name = b
+									next = a
+									duration = 1
+									alpha = 0.15
+								}
+								# visible = "[Not(SiegeWindow.GetSiege.IsPlayerInAttackerSide)]"
+								size = { 100% 100% }
+								texture = "gfx/interface/colors/white.dds"
+								using = Color_Blue
+								alpha = 1
+								#shaderfile = "gfx/FX/repeat_texture.shader"
+
+								modify_texture = {
+									name = "flash"
+									texture = "gfx/interface/colors/blue.dds"
+									blend_mode = colordodge
+									alpha = 1
+								}
+							}
+
+							icon = {
+								parentanchor = right
+								size = { 80 100% }
+								texture = "gfx/interface/colors/white.dds"
+								# #shaderfile = "gfx/FX/repeat_texture.shader"
+								alpha = "[FixedPointToFloat(GuiScope.SetRoot(EventWindowData.GetPortraitCharacter('right_portrait').MakeScope).ScriptValue('sc_defender_highlight'))]"
+
+								#   block "glow_color"
+								#  {
+								using = Color_Bright_Yellow
+
+								#   }
+
+								modify_texture = {
+									texture = "gfx/interface/component_masks/mask_fade_horizontal.dds"
+									blend_mode = alphamultiply
+								}
+
+								modify_texture = {
+									name = "clouds"
+									texture = "gfx/interface/component_masks/mask_clouds.dds"
+									blend_mode = alphamultiply
+									spriteType = corneredtiled
+									texture_density = 2
+								}
+
+								state = {
+									name = a
+									next = b
+									trigger_on_create = yes
+
+									modify_texture = {
+										name = "clouds"
+										translate_uv = { -1 0 }
+									}
+								}
+
+								state = {
+									name = b
+									next = a
+									duration = 3.7
+
+									modify_texture = {
+										name = "clouds"
+										translate_uv = { 1 0 }
+									}
+								}
+							}
+						}
+					}
+
+					icon = {
+						layoutpolicy_horizontal = expanding
+						layoutpolicy_vertical = expanding
+						block "stretch_right" {
+							layoutstretchfactor_horizontal = "[FixedPointToInt(GuiScope.SetRoot(EventWindowData.GetPortraitCharacter('right_portrait').MakeScope).ScriptValue('sc_defender_bar'))]"
+						}
+						size = { 0 0 }
+
+						texture = "gfx/interface/progressbars/war_progress_red.dds"
+						spriteType = Corneredtiled
+
+						icon = {
+							parentanchor = left|vcenter
+							position = { -6 0 }
+							mirror = horizontal
+
+							size = { 25 100% }
+							texture = "gfx/interface/progressbars/progressbar_center_glow.dds"
+							color = { 0.9 0.9 0.9 1 }
+
+							state = {
+								name = a
+								next = b
+								trigger_on_create = yes
+								duration = 1
+								alpha = 1
+							}
+
+							state = {
+								name = b
+								next = a
+								duration = 1
+								alpha = 0.85
+							}
+						}
+
+						widget = {
+							size = { 100% 100% }
+
+							block "highlight_right" {
+								visible = "[LessThan_CFixedPoint(EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.Var('sc_attacker_duel_success_score').GetValue, EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.Var('sc_defender_duel_success_score').GetValue)]"
+							}
+
+
+							icon = {
+								state = {
+									name = a
+									next = b
+									trigger_on_create = yes
+									duration = 1.5
+									alpha = 0.2
+								}
+
+								state = {
+									name = b
+									next = a
+									duration = 1.5
+									alpha = 0.05
+								}
+								size = { 100% 100% }
+								texture = "gfx/interface/colors/white.dds"
+								using = Color_Red
+								alpha = 1
+								#shaderfile = "gfx/FX/repeat_texture.shader"
+
+								modify_texture = {
+									name = "flash"
+									texture = "gfx/interface/colors/orange.dds"
+									blend_mode = colordodge
+									alpha = 1
+								}
+							}
+
+							icon = {
+								position = { 0 0 }
+								size = { 80 100% }
+								texture = "gfx/interface/colors/white.dds"
+								# #shaderfile = "gfx/FX/repeat_texture.shader"
+								alpha = "[FixedPointToFloat(GuiScope.SetRoot(EventWindowData.GetPortraitCharacter('right_portrait').MakeScope).ScriptValue('sc_defender_highlight'))]"
+
+								#   block "glow_color"
+								#  {
+								using = Color_Bright_Yellow
+
+								#   }
+
+								modify_texture = {
+									texture = "gfx/interface/component_masks/mask_fade_horizontal_right.dds"
+									blend_mode = alphamultiply
+								}
+
+								modify_texture = {
+									name = "clouds"
+									texture = "gfx/interface/component_masks/mask_clouds.dds"
+									blend_mode = alphamultiply
+									spriteType = corneredtiled
+									texture_density = 2
+								}
+
+								state = {
+									name = a
+									next = b
+									trigger_on_create = yes
+
+									modify_texture = {
+										name = "clouds"
+										translate_uv = { 1 0 }
+									}
+								}
+
+								state = {
+									name = b
+									next = a
+									duration = 3.7
+
+									modify_texture = {
+										name = "clouds"
+										translate_uv = { -1 0 }
+									}
+								}
+							}
+						}
+					}
+
+					block "bar_attacker" {
+						tooltip = "chance_of_success_attacker_tt"
+						using = tooltip_below
+					}
+				}
+
+				widget = {
+					size = { 100% 100% }
+					visible = "[GetScriptedGui('extra_duel_info').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+
+					icon = {
+						texture = "gfx/prowess_blue_score.dds"
+						size = { 20 20 }
+						position = { 8 15 }
+					}
+
+					text_single = {
+						block "score_left" {
+							text = "[EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.Var('sc_attacker_duel_success_score').GetValue|0]"
+						}
+						fontsize = 18
+						position = { 35 9 }
+					}
+
+					# text_single = {
+					# 	fontsize = 20
+					# 	position = { 0 7 }
+					# 	parentanchor = hcenter
+					# 	align = center
+					# 	autoresize = yes
+					# 	block "score_center" {
+					# 		text = "[GuiScope.SetRoot(EventWindowData.GetPortraitCharacter('left_portrait').MakeScope).ScriptValue('success_check')|0]/[EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.Var('success_threshold').GetValue|0]"
+					# 	}
+					# 	default_format = "#high;glow_color:{0.1,0.1,0.1,1.0}"
+					# 	alpha = 0.8
+					# }
+
+					text_single = {
+						block "score_right" {
+							text = "[EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.Var('sc_defender_duel_success_score').GetValue|0]"
+						}
+						fontsize = 18
+						position = { -35 9 }
+						parentanchor = right
+						align = right
+					}
+
+					icon = {
+						parentanchor = right
+						texture = "gfx/prowess_red_score.dds"
+						size = { 20 20 }
+						position = { -8 15 }
+					}
+				}
+
+			}
+
+			widget = {
+				name = "power_bar_frame"
+				parentanchor = top
+				size = { 100% 100% }
+				alwaystransparent = yes
+
+				background = {
+					texture = "gfx/interface/progressbars/siege_frame.dds"
+					spriteType = Corneredstretched
+					spriteborder = { 30 40 }
+					margin = { 5 0 }
+					margin_bottom = 10
+					texture_density = 2
+				}
+			}
+		}
+
+		container = {
+			ignoreinvisible = yes
+			flowcontainer = {
+				position = { 0 5 }
+				ignoreinvisible = yes
+				minimumsize = { 190 45 }
+				maximumsize = { 400 45 }
+				
+				using = Animation_Character_Window_Refresh
+				
+				flowcontainer = {
+					ignoreinvisible = yes
+					parentanchor = vcenter
+					using = tooltip_below
+					
+					block "injury_risk_right" {
+						tooltip = "injury_risk_defender_tt"
+					}
+					
+					text_single = {
+						block "injury_text_right" {
+							visible = "[GreaterThan_CFixedPoint(GuiScope.SetRoot(EventWindowData.GetPortraitCharacter('right_portrait').MakeScope).ScriptValue('sc_defender_injury_check_UI'), '(CFixedPoint)0.0')]"
+							raw_text = "#n [GuiScope.SetRoot(EventWindowData.GetPortraitCharacter('right_portrait').MakeScope).ScriptValue('sc_defender_injury_check_UI')|%0]"
+						}
+						align = vcenter|right
+						fontsize = 20
+						autoresize = no
+						size = { 70 40 }
+					}
+					
+					text_single = {
+						block "injury_text_right_0" {
+							visible = "[LessThanOrEqualTo_CFixedPoint(GuiScope.SetRoot(EventWindowData.GetPortraitCharacter('right_portrait').MakeScope).ScriptValue('sc_defender_injury_check_UI'), '(CFixedPoint)0.0')]"
+						}
+						raw_text = "0% "
+						align = vcenter|right
+						fontsize = 20
+						autoresize = no
+						size = { 70 40 }
+					}
+					
+					widget = {
+						size = { 10 0 }
+					}
+					
+					block "injury_right" {
+						injury_risk_widget_right = {}
+					}
+				}
+				
+				widget = {
+					size = { 15 0 }
+				}
+				
+				flowcontainer = {
+					ignoreinvisible = yes
+					parentanchor = vcenter
+					
+					using = tooltip_below
+					tooltipwidget = {
+						container = {
+							using = GeneralTooltipSetup
+							alwaystransparent = no
+							
+							widget = {
+								name = "background"
+								using = DefaultTooltipBackground
+								size = { 100% 100% }
+								alwaystransparent = no
+							}
+							
+							flowcontainer = {
+								margin = { 20 20 }
+								direction = vertical
+								spacing = 10
+								
+								text_multi = {
+									max_width = 350
+									autoresize = yes
+									text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), EventWindowData.GetPortraitCharacter('right_portrait').GetProwessBreakdown, Localize( Concatenate( 'HSY_W', IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
+								}
+								
+								margin_widget = {
+									size = { 100% 3 }
+									margin_right = 40
+									divider_light = {
+										size = { 100% 3 }
+									}
+								}
+								
+								
+								text_multi = {
+									max_width = 350
+									autoresize = yes
+									text = "prowess_tip"
+								}
+							}
+						}
+					}
+					
+					text_single = {
+						name = "prowess_value"
+						raw_text = "#high [Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.ScriptValue( 'hearsay_skill_prowess' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
+						align = right|nobaseline
+						fontsize = 20
+						autoresize = no
+						size = { 25 40 }
+						margin_top = 1
+					}
+					
+					icon = {
+						parentanchor = vcenter
+						name = "prowess_icon"
+						size = { 40 40 }
+						texture = "gfx/interface/icons/icon_prowess.dds"
+					}
+				}
+			}
+		}
+	}
+# miv_lb_vassal_tooltip from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2712590542/gui/miv_loyalty_balance.gui
+type miv_lb_vassal_tooltip = miv_value_breakdown_list {
+        using = GeneralTooltipSetup
+        visible = "[And( Not( GetPlayer.MakeScope.Var('miv_lb_invalid').IsSet ), GetScriptedGui('miv_lb_vassal_valid').IsShown( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'liege', GetPlayer.MakeScope.Var('miv_lb_ruler').GetCharacter.MakeScope ).End ) )]"
+        datacontext = "[GuiScope.SetRoot( Character.MakeScope ).AddScope( 'liege', GetPlayer.MakeScope.Var('miv_lb_ruler').GetCharacter.MakeScope ).AddScope( 'vassal', Character.MakeScope ).GetScriptValueBreakdown( 'interactive_bannermen_muster_score' )]"
+        blockoverride "background" {
+            using = DefaultTooltipBackground
+        }
+        blockoverride "list" {
+            layoutpolicy_horizontal = expanding
+            margin_bottom = 17
+        }
+        blockoverride "header" {
+            vbox = {
+                layoutpolicy_horizontal = expanding
+                spacing = 5
+                margin_bottom = 5
+                block "identity" {
+                    text_multi = {
+                        layoutpolicy_horizontal = expanding
+                        max_width = 460
+                        autoresize = yes
+                        align = left
+                        default_format = "#T"
+                        raw_text = "[Character.GetUINameNotMeNoTooltip]"
+                    }
+                    text_single = {
+                        layoutpolicy_horizontal = expanding
+                        align = left
+                        default_format = "#T"
+                        raw_text = "[Character.Custom('HearsayMilStrength')] [Localize('NUMBER_OF_MEN_DESC')]"
+                    }
+                }
+                hbox = {
+                    layoutpolicy_horizontal = expanding
+                    spacing = 10
+                    text_single = {
+                        layoutpolicy_horizontal = expanding
+                        min_width = 180
+                        max_width = 400
+                        align = left
+                        raw_text = "[Localize( Concatenate( 'MIV_HOVER_RESPONSE_', IntToString( FixedPointToInt( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'liege', GetPlayer.MakeScope.Var('miv_lb_ruler').GetCharacter.MakeScope ).AddScope( 'vassal', Character.MakeScope ).ScriptValue('miv_lb_hover_response') ) ) ) )] [Select_CString( EqualTo_CFixedPoint( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'liege', GetPlayer.MakeScope.Var('miv_lb_ruler').GetCharacter.MakeScope ).ScriptValue('miv_lb_state'), '(CFixedPoint)6' ), '', SelectLocalization( GetPlayer.MakeScope.Var('miv_lb_ruler').GetCharacter.IsLocalPlayer, 'You', 'MY_LIEGE' ) )|U]"
+                        alwaystransparent = no
+                        tooltip = "[Localize( Concatenate( Concatenate( 'MIV_HOVER_HDR_', IntToString( FixedPointToInt( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'liege', GetPlayer.MakeScope.Var('miv_lb_ruler').GetCharacter.MakeScope ).AddScope( 'vassal', Character.MakeScope ).ScriptValue('miv_lb_hover_response') ) ) ), Select_CString( GetPlayer.MakeScope.Var('miv_lb_ruler').GetCharacter.IsLocalPlayer, '_YOU', '_OTHER' ) ) )]"
+                        default_format = "#T"
+                    }
+                    text_single = {
+                        layoutpolicy_horizontal = expanding
+                        text = "[GuiScope.SetRoot( Character.MakeScope ).AddScope( 'liege', GetPlayer.MakeScope.Var('miv_lb_ruler').GetCharacter.MakeScope ).AddScope( 'vassal', Character.MakeScope ).ScriptValue('interactive_bannermen_muster_score')|+0=]"
+                        align = right
+                        default_format = "#T"
+                    }
+                }
+            }
+        }
+    }
+# barbershop_coa_realm from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3819934235/gui/window_barbershop.gui
+type barbershop_coa_realm = hbox {
+		vbox = {
+			coa_realm_huge_crown = {
+				blockoverride "coa_button" {
+					alwaystransparent = yes
+				}
+			}
+		}
+		vbox = {
+			layoutpolicy_vertical = expanding
+
+			expand = { }
+
+			flowcontainer = {
+				layoutpolicy_horizontal = expanding
+				direction = vertical
+				ignoreinvisible = yes
+				margin_top = 30
+
+				text_label_left = {
+					margin_left = 5
+					visible = "[BarbershopCoAHandler.IsTitleTextVisible]"
+					using = Barbershop_Font_Size_Huge
+					text = "[Character.GetPrimaryTitle.GetNameNoTooltip|U]"
+					default_format = "#high"
+					align = nobaseline
+				}
+
+				text_label_left = {
+					default_format = "#high"
+					margin_left = 5
+					visible = "[GetVariableSystem.Exists('barber_counties')]"
+					using = Barbershop_Font_Size_Huge
+					raw_text = "[Character.RealmSize] [Localize('county_plural_lower_case')]"
+					align = nobaseline
+				}
+
+				text_label_left = {
+					default_format = "#high"
+					margin_left = 5
+					visible = "[GetVariableSystem.Exists('barber_soldiers')]"
+					using = Barbershop_Font_Size_Huge
+					raw_text = "@soldier_icon! [Character.Custom('HearsayMilStrength')]"
+					align = nobaseline
+					# @gold_icon! [Character.GetBalance|0=]
+				}
+
+				flowcontainer = {
+					spacing = 3
+					ignoreinvisible = yes
+					direction = vertical
+
+					background = { using = Background_Area }
+					visible = "[BarbershopCoAHandler.IsTitleWindowHovered]"
+
+					button_checkbox_label = {
+						name = "checkbox_coa_show_text"
+						onclick = "[BarbershopCoAHandler.ToggleTitleText]"
+
+						blockoverride "checkbox"
+						{
+							checked = "[BarbershopCoAHandler.IsTitleTextVisible]"
+						}
+						blockoverride "text"
+						{
+							text = "[Character.GetPrimaryTitle.GetNameNoTooltip|U]"
+						}
+						tooltip = "BARBERSHOP_COA_TOGGLE_TEXT_TT"
+					}
+
+					button_checkbox_label = {
+						onclick = "[GetVariableSystem.Toggle('barber_counties')]"
+						blockoverride "checkbox" {
+							checked = "[GetVariableSystem.Exists('barber_counties')]"
+						}
+						blockoverride "text" {
+							raw_text = "[Character.RealmSize] [Localize('county_plural_lower_case')]"
+						}
+					}
+					button_checkbox_label = {
+						onclick = "[GetVariableSystem.Toggle('barber_soldiers')]"
+						blockoverride "checkbox" {
+							checked = "[GetVariableSystem.Exists('barber_soldiers')]"
+						}
+						blockoverride "text" {
+							raw_text = "[Character.Custom('HearsayMilStrength')] @soldier_icon!"
+						}
+					}
+				}
+			}
+			expand = { }
+		}
+	}
+# widget_confederation_title_item from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3783913999/gui/window_confederation.gui
+type widget_confederation_title_item = widget {
+		minimumsize = { 0 60 }
+		allow_outside = yes
+
+		onmousehierarchyenter = "[ConfederationWindow.SetHoveredTitle( Title.Self )]"
+		onmousehierarchyleave = "[ConfederationWindow.ClearHoveredTitle]"
+
+		vbox = {
+			layoutpolicy_vertical = expanding
+			layoutpolicy_horizontal = expanding
+			margin = { 8 0 }
+
+			hbox = {
+				datacontext = "[Title.GetHolder]"
+				layoutpolicy_vertical = expanding
+				layoutpolicy_horizontal = expanding
+				spacing = 2
+				onmousehierarchyenter = "[GetVariableSystem.Set( 'title_hovered', 'true' )]"
+				onmousehierarchyleave = "[GetVariableSystem.Clear( 'title_hovered' )]"
+
+				hbox = {
+					spacing = 6
+
+					widget = {
+						size = { 40 60}
+						coa_realm_tiny_crown = {
+							position = { 0 -8}
+						}
+					}
+
+					text_single = {
+						size = { 20 20 }
+						text = "CONFEDERATION_WINDOW_TITLE_ENTRY"
+						align = nobaseline|left
+						using = Font_Size_Small
+					}
+
+					icon_flat_standard = {
+						visible = "[Title.IsLeadingTitleInConfederation]"
+						size = { 24 24 }
+						texture = "gfx/interface/icons/flat_icons/star.dds"
+						tooltip = "CONFEDERATION_WINDOW_LEAGUE_LEADER_ICON_TOOLTIP"
+					}
+				}
+
+				expand = {}
+
+				hbox = {
+					tooltip = CONFEDERATION_WINDOW_LEAGUE_MILITARY_STRENGTH_TOOLTIP
+					using = tooltip_es
+
+					icon = {
+						name = "icon_combat_strength"
+						size = { 27 27 }
+						texture = "gfx/interface/icons/icon_soldier.dds"
+					}
+					text_single = {
+						name = "military_total_strength"
+						text = "[Title.GetHolder.Custom('HearsayMilStrength')]"
+						default_format = "#high"
+						align = left|nobaseline
+						fontsize_min = 12
+						min_width = 40
+					}
+				}
+
+				hbox_confederation_realm_trade_posts = {
+					margin = { 6 0 }
+					spacing = 2
+					using = tooltip_es
+				}
+
+				hbox_confederation_realm_profit_routes = {
+					margin = { 6 0 }
+					spacing = 2
+					using = tooltip_es
+				}
+
+				hbox = {
+					spacing = 4
+					allow_outside = yes
+
+					datacontext = "[Title.GetHolder]"
+
+					widget = {
+						size = { 40 40 }
+						allow_outside = yes
+
+						button_interactions_trade_league = {
+							parentanchor = center
+							allow_outside = yes
+						}
+					}
+
+					button_standard = {
+						layoutpolicy_horizontal = expanding
+						visible = "[Title.GetHolder.IsPlayerInteractionShown( 'call_ally_interaction' )]"
+						enabled = "[Title.GetHolder.IsPlayerInteractionValid( 'call_ally_interaction' )]"
+						onclick = "[Title.GetHolder.OpenPlayerInteraction( 'call_ally_interaction' )]"
+						tooltip = "[Title.GetHolder.GetPlayerInteractionTooltip( 'call_ally_interaction' )]"
+
+						text_single = {
+							name = "call_ally_interaction"
+							text = "call_ally_interaction"
+							default_format = "#high"
+							parentanchor = center
+							align = nobaseline
+						}
+					}
+				}
+			}
+			divider_light = {
+				layoutpolicy_horizontal = expanding
+			}
+		}
+
+	}
+# widget_confederation_member_list_item from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3783913999/gui/window_confederation.gui
+type widget_confederation_member_list_item = widget {
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			margin_right = 10
+			spacing = 5
+
+			background = {
+				using = Background_Area_With_Header_Dark
+			}
+
+			portrait_head_small = {}
+
+			vbox = {
+				layoutpolicy_horizontal = expanding
+				layoutpolicy_vertical = expanding
+
+				margin_top = 2
+				spacing = 5
+
+				text_single = {
+					layoutpolicy_horizontal = expanding
+					using = Font_Size_Medium
+					autoresize = no
+					alwaystransparent = yes
+
+					text = "CHARACTER_UI_NAME_NOT_ME"
+				}
+
+				text_single = {
+					name = "character_relation"
+					layoutpolicy_horizontal = expanding
+					text = "[Character.GetRelationToString( GetPlayer )]"
+					default_format = "#low"
+				}
+
+				expand = {}
+			}
+
+			vbox = {
+				layoutpolicy_vertical = expanding
+				margin_bottom = 10
+
+				expand = {}
+
+				hbox = {
+					spacing = 16
+					hbox = {
+						name = "prestige"
+						spacing = 4
+
+						tooltip = "[Select_CString( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), Character.GetPrestigeTooltipWithBalance, Localize( 'hearsay_breakdown_hidden' ) )]"
+						using = tooltip_se
+
+						icon = {
+							name = "icon_prestige"
+							size = { 30 30 }
+							texture = "[Character.GetPrestigeLevelTexture]"
+						}
+
+						text_single = {
+							name = "prestige"
+							text = "[Character.GetPrestige|0]"
+							default_format = "#high"
+							align = center|nobaseline
+							fontsize_min = 12
+							max_width = 50
+						}
+					}
+
+					hbox = {
+						name = "military"
+						spacing = 4
+
+						tooltip = CONFEDERATION_WINDOW_CHARACTER_MILITARY_STRENGTH_TOOLTIP
+						using = tooltip_es
+
+						icon = {
+							name = "icon_combat_strength"
+							size = { 30 30 }
+							texture = "gfx/interface/icons/icon_soldier.dds"
+						}
+
+						vbox = {
+							text_single = {
+								name = "military_total_strength"
+								text = "[Character.Custom('HearsayMilStrength')]"
+								default_format = "#high"
+								align = center|nobaseline
+								fontsize_min = 12
+								max_width = 120
+							}
+
+							progressbar_standard = {
+								name = "soldiers_max"
+								visible = "[NotEqualTo_int32(Character.GetMaxMilitaryStrength, '(int32)0' )]"
+								size = { 33 8 }
+								min = 0
+								max = "[IntToFloat(Character.GetMaxMilitaryStrength)]"
+								value = "[IntToFloat(Character.GetCurrentMilitaryStrength)]"
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+# widget_christian_church_character_list_item from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3827420629/gui/window_pam_christian_church.gui
+type widget_christian_church_character_list_item = widget
+	{
+		datacontext = "[CharacterListItem.GetCharacter]"
+		size = { 630 92 }
+
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = expanding
+
+			### Portrait
+			vbox = {
+				margin_top = 4
+
+				portrait_head_small = {}
+			}
+
+			vbox = {
+				layoutpolicy_horizontal = expanding
+				layoutpolicy_vertical = expanding
+
+				# Name and age
+				hbox = {
+					layoutpolicy_horizontal = expanding
+					margin = { 0 3 }
+					margin_left = 5
+					margin_right = 10
+
+					background = {
+						using = Background_Area_Characterlist
+					}
+
+					background = {
+						using = Background_Area_Dark
+
+						modify_texture = {
+							texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
+							blend_mode = alphamultiply
+							alpha = 1
+							rotate_uv = 90
+							mirror = vertical
+						}
+					}
+
+					hbox = {
+						margin_left = 3
+						layoutpolicy_horizontal = expanding
+
+						text_single = {
+							max_width = 420
+
+							text = "[Character.GetUINameNoTooltip|U]"
+							align = nobaseline
+							fontsize_min = 14
+							using = Font_Size_Medium
+						}
+
+						expand = {}
+					}
+
+					expand = {}
+
+					hbox = {
+						using = character_age_or_death_text
+					}
+				}
+
+				### Contents
+				hbox = {
+					layoutpolicy_horizontal = expanding
+					layoutpolicy_vertical = expanding
+
+					# Dynasty CoA
+					widget = {
+						size = { 45 40 }
+
+						coa_house_small = {
+							datacontext = "[Character.GetHouse]"
+							parentanchor = center
+							scale = 0.7
+						}
+					}
+
+					vbox = {
+						margin = { 10 4 }
+						layoutpolicy_horizontal = expanding
+						layoutpolicy_vertical = expanding
+						spacing = 2
+
+						background = {
+							using = Background_Area
+						}
+
+						text_single = {
+							layoutpolicy_horizontal = expanding
+							autoresize = no
+
+							text = "[Character.GetRelationToString( GetPlayer.Self )]"
+							align = nobaseline
+						}
+
+						### Piety
+						hbox = {
+							layoutpolicy_horizontal = expanding
+
+							text_single = {
+								layoutpolicy_horizontal = expanding
+
+								text = "CHRISTIAN_CHURCH_VIEW_CHARACTER_LIST_PIETY"
+								default_format = "#high"
+								align = center|nobaseline
+								fontsize_min = 12
+								max_width = 50
+
+								tooltip = "[Select_CString( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), Character.GetPietyTooltipWithBalance, Localize( 'hearsay_breakdown_hidden' ) )]"
+								using = tooltip_se
+							}
+
+							expand = {}
+
+							hbox = {
+								visible = "[GetScriptedGui( 'pam_has_schism_stance' ).IsShown( GuiScope.SetRoot( Character.MakeScope ).End )]"
+								datacontext = "[GetSituation( 'the_christian_church' ).MakeScope.Var( JoinText( Character.MakeScope.Var( 'pam_schism_stance' ).GetFlagName,  'schism_', '_rite' ) ).Rite]"
+								layoutpolicy_horizontal = expanding
+								spacing = 5
+
+								tooltip = "CHRISTIAN_CHURCH_VIEW_CHARACTER_SCHISM_STANCE_TT"
+
+								expand = {}
+
+								text_single = {
+									max_width = 130
+
+									text = "CHRISTIAN_CHURCH_VIEW_CHARACTER_SCHISM_STANCE"
+									default_format = "#high"
+									align = nobaseline|right
+								}
+
+								icon = {
+									size = { 25 25 }
+									texture = "[Rite.GetIcon]"
+									tooltip = "CHRISTIAN_CHURCH_VIEW_CHARACTER_SCHISM_STANCE_TT"
+								}
+							}
+						}
+
+						expand = {}
+					}
+
+					expand = {}
+
+					### Right Side Religion
+					hbox = {
+						datacontext = "[Character.GetRite]"
+						layoutpolicy_vertical = expanding
+						margin_left = 8
+						margin_right = 4
+						spacing = 6
+
+						background = {
+							using = Background_Area_Dark
+							alpha = 0.5
+							margin = { 0 2 }
+						}
+
+						button_rite_icon = {
+							size = { 38 38 }
+						}
+
+						widget = {
+							layoutpolicy_vertical = expanding
+							size = { 200 0 }
+
+							vbox = {
+								layoutpolicy_horizontal = expanding
+								spacing = 2
+
+								expand = {}
+
+								### Rite
+								text_single = {
+									datacontext = "[Character.GetRite]"
+									layoutpolicy_horizontal = expanding
+									autoresize = no
+
+									text = "[Rite.GetNameNoTooltip]"
+									align = nobaseline
+								}
+
+								### Rite Mainline
+								text_single = {
+									visible = "[Rite.IsMain]"
+									layoutpolicy_horizontal = expanding
+									autoresize = no
+
+									text = "CHRISTIAN_CHURCH_VIEW_CHARACTER_LIST_RITE_MAINLINE"
+									align = nobaseline
+								}
+
+								### Rite Branch
+								text_single = {
+									visible = "[Not( Rite.IsMain )]"
+									layoutpolicy_horizontal = expanding
+									autoresize = no
+
+									text = "CHRISTIAN_CHURCH_VIEW_CHARACTER_LIST_RITE_BRANCH"
+									align = nobaseline
+								}
+
+								expand = {}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+# dynastic_cycle_participant_groups from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3783913999/gui/window_tgp_dynastic_cycle.gui
+type dynastic_cycle_participant_groups = window  {
+		name = "dynastic_cycle_participant_groups"
+		widgetanchor = right
+		position = { 30 100 }
+		size = { 740 82% }
+
+		layer = middle
+		movable = yes
+
+		using = Window_Background
+		using = Window_Decoration_Spike
+		using = Window_Size_CharacterList
+
+		state = {
+			name = _show
+			using = Animation_FadeIn_Quick
+		}
+
+		state = {
+			name = _hide
+			using = Animation_FadeOut_Quick
+		}
+
+		vbox = {
+			using = Window_Margins
+
+			header_pattern = {
+				layoutpolicy_horizontal = expanding
+
+				blockoverride "button_close"
+				{
+					onclick = "[SituationParticipantCharacterList.Close]"
+				}
+			}
+
+			vbox_character_list = {
+				layoutpolicy_horizontal = expanding
+				layoutpolicy_vertical = expanding
+
+				blockoverride "sort_buttons"
+				{
+					blockoverride "filters_visible" {
+						visible = no
+					}
+
+					hbox_list_sort_buttons = {
+						layoutpolicy_horizontal = expanding
+
+						blockoverride "skill_sort_buttons" {}
+					}
+				}
+
+				blockoverride "skill_sort_buttons" {}
+
+				blockoverride "scrollbox_empty_visibility"
+				{
+					layoutpolicy_vertical = expanding
+					visible = "[Not( CharacterSelectionList.HasItems )]"
+					text = "SITUATION_PARTICIPANT_WINDOW_PARTICIPANT_EMPTY"
+				}
+
+				blockoverride "container_implementation"
+				{
+					fixedgridbox = {
+						addcolumn = 630
+						addrow = 92
+
+						name = "characters_grid"
+						datamodel_reuse_widgets = yes
+						datamodel = "[CharacterSelectionList.GetList]"
+						visible = "[Not(CharacterSelectionList.IsBuildingList)]"
+
+						item = {
+							widget_character_list_item_finder = {
+								size = { 630 94 }
+
+								blockoverride "character_relation" {}
+
+								blockoverride "left_box" {
+									vbox = {
+										layoutpolicy_vertical = expanding
+										layoutpolicy_horizontal = expanding
+										margin_left = 10
+										margin_right = 10
+										margin_top = 5
+										margin_bottom = 5
+										min_width = 230
+										max_width = 230
+
+										background = {
+											using = Background_Area_Dark
+											alpha = 0.5
+											margin = { 0 2 }
+										}
+
+										text_multi = {
+											layoutpolicy_horizontal = expanding
+											name = "character_relation_to_you"
+											text = "[Character.GetRelationToString( GetPlayer )]"
+											tooltip = "EXTENDED_RELATIONS_TOOLTIP"
+											using = tooltip_se
+
+											default_format = "#weak"
+
+											fontsize_min = 13
+											align = nobaseline
+										}
+										expand = {}
+									}
+
+									expand = {}
+								}
+
+								blockoverride "bottom_right_box" {
+									hbox = {
+										layoutpolicy_horizontal = expanding
+										spacing = 10
+
+										expand = {}
+										text_single = {
+											visible = "[Not( SituationDynasticCycleWindow.IsParticipantListSortedByLand )]"
+											text = "DYNASTIC_CYCLE_WINDOW_PARTICIPANT_POWER"
+											align = nobaseline
+											tooltip = "[Character.MakeScope().GetScriptValueDesc( 'movement_power_character_individual_value' )]"
+											using = tooltip_se
+										}
+
+										text_single = {
+											datacontext = "[CharacterListItem]"
+											visible = "[SituationDynasticCycleWindow.IsParticipantListSortedByLand]"
+											text = "SITUATION_PARTICIPANT_LAND"
+											align = nobaseline
+											tooltip = "[SituationParticipantCharacterList.GetOwnedCountiesInSituationTooltip( CharacterListItem.Self )]"
+											using = tooltip_se
+										}
+
+										text_single = {
+											datacontext = "[CharacterListItem]"
+											visible = "[And( SituationDynasticCycleWindow.IsParticipantListSortedByLand, GreaterThan_int32( CharacterListItem.GetMilitaryStrength, '(int32)0' ) )]"
+											text = "SITUATION_PARTICIPANT_MILITARY"
+											align = nobaseline
+											tooltip = "[Select_CString( Not( StringIsEmpty( CharacterListItem.GetCharacter.Custom('HearsayMilExactFlag') ) ), CharacterListItem.GetMilitaryStrengthTooltip, CharacterListItem.GetCharacter.Custom('HearsayMilQuality') )]"
+											using = tooltip_se
+										}
+
+										dynastic_cycle_movement_member_interactions_button = {}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
 }

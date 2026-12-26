@@ -1362,7 +1362,7 @@ window = {
 
 							using = Animation_Character_Window_Refresh
 
-							tooltip = "[Character.GetDreadBreakdown]"
+							tooltip = "[Select_CString( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), Character.GetDreadBreakdown, Localize( 'hearsay_breakdown_hidden' ) )]"
 							using = tooltip_ne
 
 							icon = {
@@ -5273,7 +5273,7 @@ types CharacterWindow
 				name = "ai_personality"
 				visible = "[Not( Character.IsPlayer )]"
 
-				raw_text = " • #L [Character.GetAIPersonalityNoTooltip]#!"
+				raw_text = " • #L [Character.Custom('HearsayPersonality')]#!"
 				tooltip = "AI_PERSONALITY_TT"
 				using = tooltip_se
 
@@ -6250,7 +6250,7 @@ types CharacterWindow
 			size = { 72 32 }
 
 			hbox = {
-				tooltip = "[Character.GetGoldTooltipWithBalance]"
+				tooltip = "[Select_CString( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), Character.GetGoldTooltipWithBalance, Character.Custom('HearsayGold') )]"
 				using = tooltip_se
 				spacing = 3
 
@@ -6286,7 +6286,7 @@ types CharacterWindow
 			hbox = {
 				spacing = 3
 
-				tooltip = "[Character.GetPrestigeTooltipWithBalance]"
+				tooltip = "[Select_CString( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), Character.GetPrestigeTooltipWithBalance, Localize( 'hearsay_breakdown_hidden' ) )]"
 				using = tooltip_se
 
 				expand = {}
@@ -6319,7 +6319,7 @@ types CharacterWindow
 			size = { 72 32 }
 
 			hbox = {
-				tooltip = "[Character.GetPietyTooltipWithBalance]"
+				tooltip = "[Select_CString( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), Character.GetPietyTooltipWithBalance, Localize( 'hearsay_breakdown_hidden' ) )]"
 				using = tooltip_se
 
 				expand = {}
@@ -6406,7 +6406,7 @@ types CharacterWindow
 			hbox = {
 				spacing = 3
 
-				tooltip = "[Character.GetInfluenceTooltipWithBalance]"
+				tooltip = "[Select_CString( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), Character.GetInfluenceTooltipWithBalance, Localize( 'hearsay_breakdown_hidden' ) )]"
 				using = tooltip_se
 
 				expand = {}

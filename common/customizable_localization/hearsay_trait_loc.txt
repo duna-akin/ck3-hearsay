@@ -156,3 +156,40 @@ HearsaySkillVeil = {
 		localization_key = hearsay_veil_none
 	}
 }
+
+# Root = a character, scope:trait = a trait. Not empty when they have it and the player knows.
+HearsayTraitSeen = {
+	type = character
+	text = {
+		trigger = {
+			exists = this
+			exists = scope:trait
+			has_trait = scope:trait
+			trigger_if = {
+				limit = { hearsay_trait_nature_trigger = yes }
+				hearsay_cert >= 3
+			}
+			trigger_else_if = {
+				limit = { hearsay_trait_upbringing_trigger = yes }
+				hearsay_cert >= 2
+			}
+			trigger_else_if = {
+				limit = { hearsay_trait_renown_trigger = yes }
+				hearsay_cert >= 1
+			}
+		}
+		localization_key = hearsay_veil_flag
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_veil_none
+	}
+}
+
+# Root = a character whose nature is not known. Their gold, without what it comes from.
+HearsayGold = {
+	type = character
+	text = {
+		localization_key = hearsay_gold
+	}
+}

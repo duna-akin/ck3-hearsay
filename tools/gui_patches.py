@@ -7,6 +7,7 @@ AnchorError naming the file and the anchor, and nothing is written.
 import pathlib
 import re
 
+import masks
 from gen_sort import CHUNK, SKILLS, SORTED
 
 
@@ -411,14 +412,67 @@ CONCUBINE = matchmaker((667, 100), (640, 110)) + [
      + m.group(0)),
 ]
 
+def masked(text: str) -> str:
+    """Only the rules of masks.py."""
+    new = masks.mask(text)
+    if new == text:
+        raise AnchorError("nothing left to mask")
+    return new
+
+
+def box(who: str):
+    """Before a box with exact soldiers: hide it unless exact, and show an estimate instead."""
+    return lambda m: (estimate_text(f"Not( {lvl(who)} )", f"{who}.Custom('HearsayMilStrength')", f"{who}.Custom('HearsayMilQuality')")
+                      + m.group(0) + f'\n\tvisible = "[{lvl(who)}]"')
+
+
+PICKED = "CharacterListItem.GetCharacter"
+CLAIMANT = "Character"  # the row's datacontext
 PATCHES = {
+    # Windows that print true values of people who may be strangers.
+    "gui/multie_window.gui": [masked],
+    "gui/shared/cooltip.gui": [masked],  # a template: the hover text of an army
+    "gui/sotc_curia_window.gui": [masked],
+    "gui/window_accolade.gui": [masked],
+    "gui/window_army.gui": [masked],
+    "gui/window_battle_summary.gui": [masked],
+    "gui/window_combat.gui": [masked],
+    "gui/window_ledger.gui": [masked] + [
+        (rf'hbox_soldiers_and_quality_ledger = \{{(?=\s*\n\s*datacontext = "\[LedgerWarItem\.Get{side.title()}Composition\]")', 1,
+         estimate_text(f"Not( {side_exact('War', side)} )", side_range("War", side))
+         + f'\\g<0>\n\tvisible = "[{side_exact("War", side)}]"')
+        for side in ("attackers", "defenders")
+    ],
+    "gui/window_ghw.gui": [
+        (r'hbox_soldiers_and_quality_small = \{(?=\s*\n\s*datacontext = "\[GreatHolyWarWindow)', 2, box("Character")),
+    ],
+    "gui/window_the_great_steppe.gui": [
+        (r'hbox = \{(?=\s*\n\s*datacontext = "\[HerdLeaderboard\.GetArmyComposition)', 1, box("CharacterListItem.GetCharacter")),
+    ],
+    "gui/window_artifact_details.gui": [
+        (r"GreaterThan_int32\(ArmyComposition\.GetCurrentNumberOfSoldiers, '\(int32\)0' \)", 1,
+         lambda m: f"And3( {m.group(0)}, ClaimantEntry.IsCharacter, {lvl('ClaimantEntry.GetCharacter')} )"),
+    ],
+    "gui/window_title_claimants.gui": [
+        (r'strength_balance = \{(?=\s*\n\s*name = "strength_balance"\s*\n\s*datacontext = "\[GuiClaimant)', 1, lambda m:
+         estimate_text(f"Not( {lvl(CLAIMANT)} )", f"{CLAIMANT}.Custom('HearsayMilStrength')", f"{CLAIMANT}.Custom('HearsayMilQuality')")
+         + m.group(0) + '\n\tblockoverride "StrengthBalanceVisible" {\n\t\tvisible = '
+         f'"[And( GuiMilitaryStrength.ShouldShow, {lvl(CLAIMANT)} )]"\n\t}}'),
+    ],
     "gui/window_character_finder.gui": FINDER,
     "gui/interaction_marriage.gui": MARRIAGE,
     "gui/interaction_concubine.gui": CONCUBINE,
-    "gui/interaction_templates.gui": CHOSEN_ROW,
+    "gui/interaction_templates.gui": CHOSEN_ROW + [
+        # The strength of whoever is picked, as when calling an ally to war.
+        (r'visible = "\[CharacterInteractionConfirmationWindow\.GetInteraction\.ShowsMilitaryStrength\]"(?=\s*\n\s*datacontext)', 1,
+         f'visible = "[And( CharacterInteractionConfirmationWindow.GetInteraction.ShowsMilitaryStrength, {lvl(PICKED)} )]"'),
+        (r"### ITEM MILITARY ###", 1, lambda m: m.group(0) + "\n" + estimate_text(
+            f"And( CharacterInteractionConfirmationWindow.GetInteraction.ShowsMilitaryStrength, Not( {lvl(PICKED)} ) )",
+            f"{PICKED}.Custom('HearsayMilStrength')", f"{PICKED}.Custom('HearsayMilQuality')")),
+    ],
     # our path: (base mod hint for humans, patches)
-    "gui/window_character.gui": CHARACTER_WINDOW + TRAIT_NAMES,
-    "gui/more_family_relations_window_character.gui": CHARACTER_WINDOW,
+    "gui/window_character.gui": CHARACTER_WINDOW + TRAIT_NAMES + [masked],
+    "gui/more_family_relations_window_character.gui": CHARACTER_WINDOW + [masked],
     "gui/shared/lists.gui": [
         (r'text = "\[Character\.GetCurrentMilitaryStrength\]"(\s*\n\s*)tooltip = "\[CharacterListItem\.GetMilitaryStrengthTooltip\]"', 1,
          "text = \"[Character.Custom('HearsayMilStrength')]\"\\1tooltip = \"[Select_CString( "
@@ -459,7 +513,11 @@ ALLOWED_RAW: dict[str, tuple[str, ...]] = {}
 
 def apply(base: pathlib.Path, patches, out: pathlib.Path, header: str = "") -> str:
     text = base.read_text(encoding="utf-8-sig")
-    for regex, count, repl in patches:
+    for patch in patches:
+        if callable(patch):
+            text = patch(text)
+            continue
+        regex, count, repl = patch
         found = len(re.findall(regex, text))
         if found != count:
             raise AnchorError(f"{base}: anchor {regex!r} matched {found} times, expected {count}")

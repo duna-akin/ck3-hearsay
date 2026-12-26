@@ -29,6 +29,18 @@ EXPECTED = {
     "gui/window_war_overview.gui",
     "gui/window_war_declared_overview.gui",
     "gui/shared/lists.gui",
+    "gui/shared/cooltip.gui",
+    "gui/multie_window.gui",
+    "gui/sotc_curia_window.gui",
+    "gui/window_accolade.gui",
+    "gui/window_army.gui",
+    "gui/window_battle_summary.gui",
+    "gui/window_combat.gui",
+    "gui/window_ledger.gui",
+    "gui/window_ghw.gui",
+    "gui/window_the_great_steppe.gui",
+    "gui/window_artifact_details.gui",
+    "gui/window_title_claimants.gui",
 }
 # Bindings that reveal exact strength; each must sit right after a Hearsay visibility check.
 RAW = re.compile(

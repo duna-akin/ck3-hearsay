@@ -4272,8 +4272,17 @@ types InteractionCharacterList
 						}
 
 						### ITEM MILITARY ###
+text_single = {
+	visible = "[And( CharacterInteractionConfirmationWindow.GetInteraction.ShowsMilitaryStrength, Not( Not( StringIsEmpty( CharacterListItem.GetCharacter.Custom('HearsayMilExactFlag') ) ) ) )]"
+	text = "[CharacterListItem.GetCharacter.Custom('HearsayMilStrength')]"
+	tooltip = "[CharacterListItem.GetCharacter.Custom('HearsayMilQuality')]"
+	default_format = "#high"
+	align = center|nobaseline
+	layoutpolicy_vertical = expanding
+}
+
 						hbox = {
-							visible = "[CharacterInteractionConfirmationWindow.GetInteraction.ShowsMilitaryStrength]"
+							visible = "[And( CharacterInteractionConfirmationWindow.GetInteraction.ShowsMilitaryStrength, Not( StringIsEmpty( CharacterListItem.GetCharacter.Custom('HearsayMilExactFlag') ) ) )]"
 							datacontext = "[CharacterInteractionConfirmationWindow.GetArmyComposition( CharacterListItem.Self )]"
 							spacing = 4
 
