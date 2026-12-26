@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -43,6 +44,15 @@ class TestGui(unittest.TestCase):
                 gui_patches.apply(base, [(r"name = \"missing\"", 1, "x")], out)
             self.assertIn("missing", str(ctx.exception))
             self.assertFalse(out.exists())
+
+    def test_failed_generation_leaves_nothing_behind(self):
+        before = {rel: (ROOT / rel).read_bytes() for rel in EXPECTED}
+        good = next(iter(gui_patches.PATCHES))
+        broken = {good: gui_patches.PATCHES[good], "gui/window_war_overview.gui": [(r"no such anchor", 1, "x")]}
+        with mock.patch.object(gui_patches, "PATCHES", broken), self.assertRaises(gui_patches.AnchorError):
+            gen_mil.write_gui()
+        self.assertFalse((ROOT / ".gen_gui_tmp").exists())
+        self.assertEqual({rel: (ROOT / rel).read_bytes() for rel in EXPECTED}, before)
 
     def test_generated_files_are_the_expected_set(self):
         found = {p.relative_to(ROOT).as_posix() for p in (ROOT / "gui").rglob("*.gui")}
