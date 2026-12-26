@@ -495,25 +495,69 @@ hearsay_belief_prowess_asc = {
 # The first in the window's list comes first.
 hearsay_finder_place_order = {
 	value = 0
+	subtract = var:hearsay_finder_place
+}
+# Root = the player, scope:hearsay_row = a row, from 0. The place in the window's list of whoever the row shows: first
+# those sorted, then everyone else in the window's own order, stepping over those already shown.
+hearsay_finder_row = {
+	value = 0
 	if = {
-		limit = { is_alive = yes }
-		subtract = var:hearsay_finder_place
+		limit = { scope:hearsay_row < var:hearsay_finder_shown }
+		every_in_list = {
+			variable = hearsay_finder_known
+			limit = {
+				has_variable = hearsay_finder_rank
+				var:hearsay_finder_rank >= scope:hearsay_row
+				var:hearsay_finder_rank <= scope:hearsay_row
+			}
+			add = var:hearsay_finder_place
+		}
 	}
-	else = { subtract = 1000000 }
+	else = {
+		add = scope:hearsay_row
+		subtract = var:hearsay_finder_shown
+		every_in_list = {
+			variable = hearsay_finder_known
+			limit = {
+				has_variable = hearsay_finder_gap
+				var:hearsay_finder_gap <= scope:hearsay_row
+			}
+			add = 1
+		}
+	}
 }
 
 # The first in the window's list comes first.
 hearsay_picker_place_order = {
 	value = 0
-	if = {
-		limit = { is_alive = yes }
-		subtract = var:hearsay_picker_place
-	}
-	else = { subtract = 1000000 }
+	subtract = var:hearsay_picker_place
 }
-
-# Those who died last come first.
-hearsay_death_order = {
+# Root = the player, scope:hearsay_row = a row, from 0. The place in the window's list of whoever the row shows: first
+# those sorted, then everyone else in the window's own order, stepping over those already shown.
+hearsay_picker_row = {
 	value = 0
-	subtract = days_since_death
+	if = {
+		limit = { scope:hearsay_row < var:hearsay_picker_shown }
+		every_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				has_variable = hearsay_picker_rank
+				var:hearsay_picker_rank >= scope:hearsay_row
+				var:hearsay_picker_rank <= scope:hearsay_row
+			}
+			add = var:hearsay_picker_place
+		}
+	}
+	else = {
+		add = scope:hearsay_row
+		subtract = var:hearsay_picker_shown
+		every_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				has_variable = hearsay_picker_gap
+				var:hearsay_picker_gap <= scope:hearsay_row
+			}
+			add = 1
+		}
+	}
 }

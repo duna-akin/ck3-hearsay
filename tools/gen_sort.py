@@ -1,9 +1,9 @@
 """Generate searching by trait and sorting by skill as the player knows them. Usage: python3 tools/gen_sort.py
 
-The engine filters and sorts by the truth and cannot be told otherwise. For these two the character finder
-and the marriage windows hand the people who passed their filters to these scripted GUIs. Searching by a trait keeps
-those known well enough; sorting by a skill lists those known exactly first, then those heard of by the middle of the
-grade range on display, then strangers. Also the script side of the CHARACTER_<SKILL> texts (see gen_loc.py).
+The engine filters and sorts by the truth and cannot be told otherwise. So its list keeps an order that says nothing
+about skills, and only the few people the player has heard of are sorted, by these scripted GUIs. Nothing is done for
+strangers, who can be tens of thousands: hearsay_<kind>_row says which place of the engine's list a row shows. Also
+the script side of the CHARACTER_<SKILL> texts (see gen_loc.py).
 """
 import pathlib
 
@@ -23,8 +23,9 @@ def place(kind: str) -> str:
     return f"hearsay_{kind}_place"
 
 
-# Only the finder lists the dead. They hold no variables, so they are kept in a list of their own.
-DEAD = "hearsay_finder_dead"
+# The skills with a button to sort by them, and how many people are looked at in one step.
+SORTED = SKILLS[:5]
+CHUNK = 2000
 
 
 def build_values() -> str:
@@ -116,88 +117,83 @@ hearsay_belief_{skill}_asc = {{
         out.append(f"""# The first in the window's list comes first.
 {place(kind)}_order = {{
 	value = 0
+	subtract = var:{place(kind)}
+}}
+# Root = the player, scope:hearsay_row = a row, from 0. The place in the window's list of whoever the row shows: first
+# those sorted, then everyone else in the window's own order, stepping over those already shown.
+hearsay_{kind}_row = {{
+	value = 0
 	if = {{
-		limit = {{ is_alive = yes }}
-		subtract = var:{place(kind)}
+		limit = {{ scope:hearsay_row < var:hearsay_{kind}_shown }}
+		every_in_list = {{
+			variable = hearsay_{kind}_known
+			limit = {{
+				has_variable = hearsay_{kind}_rank
+				var:hearsay_{kind}_rank >= scope:hearsay_row
+				var:hearsay_{kind}_rank <= scope:hearsay_row
+			}}
+			add = var:{place(kind)}
+		}}
 	}}
-	else = {{ subtract = 1000000 }}
+	else = {{
+		add = scope:hearsay_row
+		subtract = var:hearsay_{kind}_shown
+		every_in_list = {{
+			variable = hearsay_{kind}_known
+			limit = {{
+				has_variable = hearsay_{kind}_gap
+				var:hearsay_{kind}_gap <= scope:hearsay_row
+			}}
+			add = 1
+		}}
+	}}
 }}
 """)
-    out.append("""# Those who died last come first.
-hearsay_death_order = {
-	value = 0
-	subtract = days_since_death
-}
-""")
     return "\n".join(out)
-
-
-def lists(kind: str) -> dict[str, str]:
-    return {"desc": f"hearsay_{kind}_desc", "asc": f"hearsay_{kind}_asc"}
-
-
-def _add(target: str) -> str:
-    return f"""			save_temporary_scope_as = hearsay_sorted_character
-			root = {{
-				add_to_variable_list = {{
-					name = {target}
-					target = scope:hearsay_sorted_character
-				}}
-			}}
-"""
 
 
 ALL = "\t\t\tmax = 100000\n\t\t\tcheck_range_bounds = no\n"
 
 
-def _candidates(kind: str) -> str:
-    """Everyone in the window's list, but in the game's own order of characters.
-
-    The window's order follows the truth, which would show between people with the same range and among strangers.
-    """
-    dead = f"""		every_in_list = {{
-			variable = {DEAD}
-			add_to_list = hearsay_candidates
-		}}
-""" if kind == "finder" else ""
-    return f"""		every_living_character = {{
-			limit = {{ has_variable = {place(kind)} }}
-			add_to_list = hearsay_candidates
-		}}
-{dead}"""
+def _set(name: str, value: str, tabs: int = 2) -> str:
+    t = "\t" * tabs
+    return f"{t}set_variable = {{\n{t}\tname = {name}\n{t}\tvalue = {value}\n{t}}}\n"
 
 
-def _pick(iterator: str, limit: tuple[str, ...], target: str, order_by: str = "") -> str:
-    conditions = "".join(f"\t\t\t\t{line}\n" for line in limit)
-    order = f"\t\t\torder_by = {order_by}\n{ALL}" if order_by else ""
-    return (f"\t\t{iterator}_in_list = {{\n\t\t\tlist = hearsay_candidates\n\t\t\tlimit = {{\n{conditions}\t\t\t}}\n"
-            f"{order}{_add(target)}\t\t}}\n")
+def _number(kind: str, limit: tuple[str, ...], order_by: str, counter: str, target: str) -> str:
+    """Number the people heard of, going on from `counter`."""
+    conditions = "".join(f"\t\t\t\t{line}\n" for line in ("is_alive = yes", *limit))
+    return (f"\t\tordered_in_list = {{\n\t\t\tvariable = hearsay_{kind}_known\n\t\t\tlimit = {{\n{conditions}\t\t\t}}\n"
+            f"\t\t\torder_by = {order_by}\n{ALL}{target}"
+            f"\t\t\troot = {{\n\t\t\t\tchange_variable = {{\n\t\t\t\t\tname = {counter}\n\t\t\t\t\tadd = 1\n\t\t\t\t}}\n\t\t\t}}\n\t\t}}\n")
+
+
+def _sort(kind: str, orders: tuple[tuple[tuple[str, ...], str], ...]) -> str:
+    rank, gap, shown, count = (f"hearsay_{kind}_{n}" for n in ("rank", "gap", "shown", "count"))
+    out = (f"\t\tevery_in_list = {{\n\t\t\tvariable = hearsay_{kind}_known\n\t\t\tlimit = {{ is_alive = yes }}\n"
+           f"\t\t\tremove_variable = {rank}\n\t\t}}\n" + _set(shown, "0") + _set(count, "0"))
+    for limit, order_by in orders:
+        out += _number(kind, limit, order_by, shown, _set(rank, f"root.var:{shown}", 3))
+    # The first row from which someone stands before the stranger shown there.
+    return out + _number(kind, (), f"{place(kind)}_order", count, f"""			set_variable = {{
+				name = {gap}
+				value = {{
+					value = var:{place(kind)}
+					subtract = root.var:{count}
+					add = root.var:{shown}
+				}}
+			}}
+""")
 
 
 def _enough(kind: str) -> str:
     return f"hearsay_cert >= root.var:hearsay_{kind}_cert"
 
 
-def _plain(kind: str) -> str:
-    """The window's own order, for a search by hidden traits: strangers are never known to have them."""
-    return _candidates(kind) + _pick("ordered", ("hearsay_cert >= 1", _enough(kind)), lists(kind)["desc"],
-                                     f"{place(kind)}_order")
-
-
-def _by_skill(kind: str, skill: str) -> str:
-    """Those known exactly, those heard of, then strangers in no telling order: sorting leaves nobody out.
-
-    A range placed among exact numbers would read as a number itself.
-    """
-    out = _candidates(kind)
-    for direction, target in lists(kind).items():
-        order_by = f"hearsay_belief_{skill}" + ("_asc" if direction == "asc" else "")
-        out += _pick("ordered", ("hearsay_cert >= 4",), target, order_by)
-        out += _pick("ordered", ("hearsay_cert >= 1", "hearsay_cert < 4", _enough(kind)), target, order_by)
-        out += _pick("every", ("is_alive = yes", "hearsay_cert < 1", _enough(kind)), target)
-        if kind == "finder":
-            out += _pick("ordered", ("is_alive = no", "hearsay_cert < 1", _enough(kind)), target, "hearsay_death_order")
-    return out
+def _by_skill(kind: str, skill: str, direction: str) -> str:
+    """Those known exactly, then those heard of: a range among exact numbers would read as a number itself."""
+    order_by = f"hearsay_belief_{skill}" + ("_asc" if direction == "asc" else "")
+    return _sort(kind, ((("hearsay_cert >= 4",), order_by), (("hearsay_cert < 4", _enough(kind)), order_by)))
 
 
 def _gui(name: str, effect: str) -> str:
@@ -205,45 +201,50 @@ def _gui(name: str, effect: str) -> str:
 
 
 def _begin(kind: str) -> str:
-    return f"""		every_living_character = {{
-			limit = {{ has_variable = {place(kind)} }}
+    """Everyone heard of has the variable hearsay_cert once those the player knows anyway are stored as well."""
+    return f"""		every_in_global_list = {{
+			variable = hearsay_tracked
+			limit = {{
+				is_alive = yes
+				has_variable = {place(kind)}
+			}}
 			remove_variable = {place(kind)}
+			remove_variable = hearsay_{kind}_rank
+			remove_variable = hearsay_{kind}_gap
 		}}
-""" + _clear(kind) + (f"\t\tclear_variable_list = {DEAD}\n" if kind == "finder" else "") + f"""		set_variable = {{
-			name = hearsay_{kind}_cert
-			value = 0
-		}}
-"""
-
-
-def _clear(kind: str) -> str:
-    return "".join(f"\t\tclear_variable_list = {name}\n" for name in lists(kind).values())
+		clear_variable_list = hearsay_{kind}_known
+		hearsay_store_known_effect = yes
+""" + "".join(_set(f"hearsay_{kind}_{n}", "0") for n in ("cert", "shown", "from"))
 
 
 def _found(kind: str) -> str:
-    return f"""		scope:hearsay_candidate = {{
-			if = {{
-				limit = {{ is_alive = yes }}
-				set_variable = {{
-					name = {place(kind)}
-					value = scope:hearsay_place
+    return f"""		if = {{
+			limit = {{
+				scope:hearsay_candidate = {{
+					is_alive = yes
+					has_variable = hearsay_cert
+					NOT = {{ has_variable = {place(kind)} }}
 				}}
 			}}
-		}}
-"""
-
-
-# Run once for each, as nothing on the dead can tell that they are listed already.
-FOUND_DEAD = f"""		if = {{
-			limit = {{
-				scope:hearsay_candidate = {{ is_alive = no }}
+			scope:hearsay_candidate = {{
+				set_variable = {{
+					name = {place(kind)}
+					value = {{
+						value = scope:hearsay_place
+						add = root.var:hearsay_{kind}_from
+					}}
+				}}
 			}}
 			add_to_variable_list = {{
-				name = {DEAD}
+				name = hearsay_{kind}_known
 				target = scope:hearsay_candidate
 			}}
 		}}
 """
+
+
+def _step(kind: str) -> str:
+    return f"\t\tchange_variable = {{\n\t\t\tname = hearsay_{kind}_from\n\t\t\tadd = {CHUNK}\n\t\t}}\n"
 
 
 def _trait_effect(kind: str) -> str:
@@ -266,12 +267,14 @@ def build_guis() -> str:
         out += ["# A new search, or the end of one.\n" + _gui(f"hearsay_{kind}_begin", _begin(kind)),
                 "# scope:trait = a trait searched for. Notes how well someone must be known for it to be known of them.\n"
                 + _gui(f"hearsay_{kind}_trait", _trait_effect(kind)),
-                "# scope:hearsay_candidate = someone who passed the window's filters, scope:hearsay_place = their place in its list.\n"
+                "# scope:hearsay_candidate = someone heard of who passed the window's filters,\n"
+                "# scope:hearsay_place = their place among those looked at in this step.\n"
                 + _gui(f"hearsay_{kind}_found", _found(kind)),
-                "# The list to show: in the window's own order, or by a skill as the player knows it.\n"
-                + _gui(f"hearsay_{kind}_sort_none", _clear(kind) + _plain(kind))]
-        out += [_gui(f"hearsay_{kind}_sort_{skill}", _clear(kind) + _by_skill(kind, skill)) for skill in SKILLS]
-    out.append("# scope:hearsay_candidate = someone dead who passed the finder's filters.\n" + _gui("hearsay_finder_found_dead", FOUND_DEAD))
+                "# On to the next people in the list.\n" + _gui(f"hearsay_{kind}_step", _step(kind)),
+                "# The order to show them in: the window's own, or by a skill as the player knows it.\n"
+                + _gui(f"hearsay_{kind}_sort_none", _sort(kind, (((_enough(kind),), f"{place(kind)}_order"),)))]
+        out += [_gui(f"hearsay_{kind}_sort_{skill}_{direction}", _by_skill(kind, skill, direction))
+                for skill in SORTED for direction in ("desc", "asc")]
     return "\n".join(out)
 
 

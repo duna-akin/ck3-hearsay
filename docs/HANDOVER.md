@@ -148,23 +148,20 @@ knowledge:
 - `tools/hearsay_traits.py` holds one line of hearsay per personality trait. A rumor taking certainty from 2 to 3
   tells one of them.
 - Searching by a trait and sorting by a skill: the engine uses the truth and scripts cannot change that.
-  - The character finder and the marriage and concubine windows show their own list while a hidden trait is searched
-    for or a skill sorts it (class `Search` in `tools/gui_patches.py`). The engine still applies every filter;
-    invisible widgets then hand each result and its place in the list to scripted GUIs (`tools/gen_sort.py`). A trait
-    search keeps those known well enough for every trait searched for. Sorted by a skill, those known exactly come
-    first, then those heard of by the middle of the range shown, then strangers: sorting never removes anyone. All are
-    read from `every_living_character`, whose order says nothing about skills; the engine's results arrive by true
-    skill, which would show between people with the same range and among strangers.
-  - The finder can list the dead, who hold no variables: they go through the list `hearsay_finder_dead`, and unknown
-    ones come after living strangers, by date of death.
-  - The steps run on GUI variables: `_ready` (list settled), `_trait` (a hidden trait is searched for), `_found`
-    (results collected). A change of the list's size, ends or order clears the first and last and starts over.
-  - Windows are of two kinds with separate lists and variables, as both can be open: `finder` shows characters in
-    Hearsay's row; `picker` must show the engine's own row, as only that can be clicked. It takes
-    that one item from the engine's list by the place noted (`hearsay_picker_place`, forgotten when the window closes).
-  - After a click on a skill, the sort menu may still show its old option, and picking that one again changes nothing
-    (engine code). Picking another option ends the sort by skill.
-  - To cover another picking window, give its GUI file `Search("picker").patches(...)`, as `matchmaker()` does.
+  - Rule: no script may run per stranger. The list can hold everyone alive; an earlier version that did froze the game.
+  - In the character finder and the marriage and concubine windows (class `Search` in `tools/gui_patches.py`) the skill
+    buttons only set a GUI variable (best first, worst first, off). The engine's list keeps the order of its sort menu
+    and is never sorted by skill, as that would show the truth among strangers. The engine still applies every filter.
+  - Our grid has as many rows as the engine's. The script value `hearsay_<kind>_row` (`tools/gen_sort.py`) gives the
+    place in the engine's list that a row shows: first those heard of, sorted (known exactly, then by the middle of the
+    range), then everyone else in the engine's order. Each row is the engine's own item, as only that can be clicked.
+  - To know who heard of is in the list, an empty widget per person is made, `CHUNK` at a time; only those with
+    `hearsay_cert` run a script. No GUI function tells whether someone is in a list. Another skill reuses the result.
+  - The steps run on GUI variables: `_ready` (list settled), `_trait` (a hidden trait is searched for), `_at` (last part
+    looked at), `_found` (all looked at). A change of the list's size, ends or order starts over.
+  - A search by hidden traits shows only those known well enough. The dead hold no variables and count as strangers.
+  - Windows are of two kinds with separate variables, as both can be open: `finder` and `picker`. To cover another
+    picking window, give its GUI file `Search("picker").patches(...)`, as `matchmaker()` does.
   - Sorts by military strength, alliance power or the sum of all skills are left out (`CLOSED_SORTS`).
   - Other windows using the search widget cannot search for hidden traits (`HearsayTraitSearch`). The sexuality
     filter is hidden everywhere.
@@ -178,7 +175,7 @@ knowledge:
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 145 tests
+cd tools && python3 -m unittest discover -s tests   # 148 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)

@@ -1,5 +1,6 @@
 import itertools
 import os
+import random
 import re
 import sys
 import unittest
@@ -89,36 +90,62 @@ class TestSort(unittest.TestCase):
             self.assertEqual(evaluate(f"hearsay_code_{skill}", env),
                              gen_loc.display_code(env["hearsay_state"], frame, v))
 
-    def test_only_people_known_well_enough_are_listed(self):
-        guis = lint.top_level_blocks(gen_sort.build_guis())
-        for kind in gen_sort.KINDS:
-            self.assertRegex(guis[f"hearsay_{kind}_sort_none"],
-                             rf"limit = \{{\s*hearsay_cert >= 1\s*hearsay_cert >= root\.var:hearsay_{kind}_cert\s*\}}")
+    def test_rows_show_everyone_once(self):
+        """The rule of hearsay_<kind>_row, on random lists: the sorted first, then all others in the window's order."""
+        rng = random.Random(1)
+        for _ in range(300):
+            size = rng.randrange(1, 60)
+            known = rng.sample(range(size), rng.randrange(0, size + 1))  # places, in sorted order
+            shown = len(known)
+            gaps = [p - i + shown for i, p in enumerate(sorted(known))]
+            rows = [known[row] if row < shown else row - shown + sum(g <= row for g in gaps) for row in range(size)]
+            self.assertEqual(rows, known + [p for p in range(size) if p not in known])
 
-    def test_sorting_by_skill_leaves_nobody_out_and_never_follows_the_truth(self):
+    def test_row_values_follow_that_rule(self):
+        for kind in gen_sort.KINDS:
+            body = " ".join(VALUES[f"hearsay_{kind}_row"].split())
+            self.assertIn(f"limit = {{ scope:hearsay_row < var:hearsay_{kind}_shown }}", body)
+            self.assertIn(f"add = var:hearsay_{kind}_place", body)
+            self.assertIn(f"add = scope:hearsay_row subtract = var:hearsay_{kind}_shown", body)
+            self.assertIn(f"var:hearsay_{kind}_gap <= scope:hearsay_row }} add = 1", body)
+            sort = " ".join(lint.top_level_blocks(gen_sort.build_guis())[f"hearsay_{kind}_sort_none"].split())
+            self.assertIn(f"name = hearsay_{kind}_gap value = {{ value = var:hearsay_{kind}_place "
+                          f"subtract = root.var:hearsay_{kind}_count add = root.var:hearsay_{kind}_shown }}", sort)
+
+    def test_nothing_runs_over_strangers(self):
+        """Everyone alive can be tens of thousands: a script may only go through those heard of."""
+        self.assertNotIn("every_living_character", gen_sort.build_guis() + gen_sort.build_values())
+        lists = set(re.findall(r"\svariable = (\w+)", gen_sort.build_guis() + gen_sort.build_values()))
+        self.assertEqual(lists, {"hearsay_tracked", "hearsay_finder_known", "hearsay_picker_known"})
+        for rel, search in WINDOWS.items():
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            walk = text[text.index("DataModelSubSpan( CharacterSelectionList.GetList, Min_int32"):][:900]
+            self.assertIn(f"'(int32){gen_sort.CHUNK}'", walk)
+            self.assertIn("visible = \"[Character.MakeScope.Var('hearsay_cert').IsSet]\"", walk)
+
+    def test_sorting_by_skill(self):
         guis = lint.top_level_blocks(gen_sort.build_guis())
-        for kind, skill in itertools.product(gen_sort.KINDS, gen_sort.SKILLS):
-            body = guis[f"hearsay_{kind}_sort_{skill}"]
-            # Never the window's order, which follows the truth.
-            self.assertNotIn("_place_order", body)
-            self.assertRegex(body, rf"every_living_character = \{{\s*limit = \{{ has_variable = hearsay_{kind}_place \}}")
-            for name in ("desc", "asc"):
-                # Known exactly, heard of, strangers: together everyone, each once, strangers in no order by skill.
-                parts = [p for p in re.split(r"(?=(?:ordered|every)_in_list = \{)", body) if f"name = hearsay_{kind}_{name}\n" in p]
-                dead = kind == "finder"
-                self.assertEqual([re.findall(r"hearsay_cert (>=|<) (\d)", p) for p in parts],
-                                 [[(">=", "4")], [(">=", "1"), ("<", "4")], [("<", "1")]] + [[("<", "1")]] * dead)
-                self.assertEqual([re.findall(r"order_by = (\w+)", p) for p in parts[2:]],
-                                 [[]] + [["hearsay_death_order"]] * dead)
-                self.assertEqual([re.findall(r"is_alive = (\w+)", p) for p in parts[2:]], [["yes"]] + [["no"]] * dead)
+        for kind, skill, way in itertools.product(gen_sort.KINDS, gen_sort.SORTED, ("desc", "asc")):
+            body = guis[f"hearsay_{kind}_sort_{skill}_{way}"]
+            # Known exactly, heard of, then the gaps by place.
+            belief = f"hearsay_belief_{skill}" + "_asc" * (way == "asc")
+            self.assertEqual(re.findall(r"order_by = (\w+)", body), [belief, belief, f"hearsay_{kind}_place_order"])
+            self.assertEqual(re.findall(r"hearsay_cert (>=|<) (\d)", body), [(">=", "4"), ("<", "4")])
 
     def test_the_dead_hold_no_variables(self):
         guis = lint.top_level_blocks(gen_sort.build_guis())
         for kind in gen_sort.KINDS:
-            self.assertRegex(guis[f"hearsay_{kind}_found"], r"limit = \{ is_alive = yes \}\s*set_variable")
-        self.assertIn("clear_variable_list = hearsay_finder_dead", guis["hearsay_finder_begin"])
-        text = (ROOT / "gui/window_character_finder.gui").read_text(encoding="utf-8")
-        self.assertEqual(text.count("GetScriptedGui('hearsay_finder_found_dead')"), 1)
+            self.assertRegex(guis[f"hearsay_{kind}_found"], r"is_alive = yes\s*has_variable = hearsay_cert")
+
+    def test_the_engine_never_sorts_by_skill(self):
+        """Its order would follow the truth among strangers."""
+        for rel, search in WINDOWS.items():
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            self.assertNotIn("SortBySkill(", text)
+            self.assertEqual(text.count('blockoverride "skill_sort_buttons"'), 1)
+            for skill in gen_sort.SORTED:
+                for way in ("desc", "asc"):
+                    self.assertEqual(text.count(f"Set( '{search.skill}', '{skill}_{way}' )"), 1)
 
     def test_kinds_share_nothing(self):
         guis = lint.top_level_blocks(gen_sort.build_guis())
@@ -130,7 +157,8 @@ class TestSort(unittest.TestCase):
     def test_places_are_kept_and_forgotten(self):
         guis = lint.top_level_blocks(gen_sort.build_guis())
         for kind in gen_sort.KINDS:
-            self.assertRegex(guis[f"hearsay_{kind}_found"], rf"name = hearsay_{kind}_place\s*value = scope:hearsay_place")
+            self.assertRegex(guis[f"hearsay_{kind}_found"],
+                             rf"name = hearsay_{kind}_place\s*value = \{{\s*value = scope:hearsay_place\s*add = root\.var:hearsay_{kind}_from")
             self.assertIn(f"remove_variable = hearsay_{kind}_place", guis[f"hearsay_{kind}_begin"])
 
     def test_windows_offer_no_sort_by_hidden_values(self):
@@ -159,23 +187,21 @@ class TestSort(unittest.TestCase):
             self.assertEqual(text.count("{"), text.count("}"), rel)
             self.assertEqual(set(re.findall(r"GetScriptedGui\('(\w+)'\)", text)),
                              {n for n in defined if n.startswith(f"hearsay_{kind}_")}, rel)
-            self.assertIn(f"And( Not( {gui_patches.BUILDING} ), Not( {search.ours} ) )", text)
-            for name in search.lists.values():
-                self.assertIn(f"GetPlayer.MakeScope.GetList('{name}')", text)
+            self.assertIn(f"And( Not( {gui_patches.BUILDING} ), {search.engines} )", text)
             self.assertEqual(text.count(f"name = hearsay_{kind}_collect\n"), 1)
             self.assertEqual(text.count(f"PdxGuiTriggerAllAnimations('hearsay_{kind}_collect')"), 1)
             self.assertIn(f"And3( {gui_patches.flag(search.ready)}, PatternItem.IsTrait, PatternItem.IsSelected )", text)
             # Every flag that is waited for is set somewhere.
             self.assertEqual(set(re.findall(r"Exists\( '(\w+)' \)", text)),
-                             set(re.findall(r"Set\( '(\w+)', 'yes' \)", text)), rel)
+                             set(re.findall(r"Set\( '(\w+)', 'yes' \)", text)) - {"hearsay_open_trait"} | {search.skill}, rel)
 
-    def test_picker_rows_are_the_engines_own(self):
+    def test_rows_are_the_engines_own(self):
         for rel, search in WINDOWS.items():
             text = (ROOT / rel).read_text(encoding="utf-8")
-            picker = search.kind == "picker"
-            self.assertEqual(text.count("ObjectsEqual( Scope.GetCharacter, CharacterListItem.GetCharacter )"), 2 * picker)
-            self.assertEqual(text.count("hearsay_known_list_item = {"), 2 * (not picker))
-            self.assertIn("PdxGuiWidget.GetIndexInDataModel", text)
+            grid = text[text.index(f'name = "hearsay_{search.kind}_grid"'):]
+            grid = grid[:grid.index("\nfixedgridbox") if "\nfixedgridbox" in grid else 3000]
+            self.assertIn(f"ScriptValue( 'hearsay_{search.kind}_row' )", grid)
+            self.assertNotIn("datamodel_reuse_widgets", grid[:grid.index("item = {")])
 
     def test_finder_overrides_blocks_that_exist(self):
         types = (ROOT / gen_traits.TYPES_FILE).read_text(encoding="utf-8")
@@ -187,18 +213,15 @@ class TestSort(unittest.TestCase):
             self.assertIn(f'blockoverride "{name}"', search)
             self.assertEqual(icon.count(f'block "{name}"'), 1)
 
-    def test_own_row_has_the_finders_name(self):
-        row = gen_traits.extract_type((ROOT / gen_traits.TYPES_FILE).read_text(encoding="utf-8"), "hearsay_known_list_item")
-        self.assertIn("CHARACTER_FINDER_NAME_RELATION", row)
-        self.assertNotIn("GetRelationToString", row)
+    def test_finder_row_has_the_finders_name(self):
+        text = (ROOT / "gui/window_character_finder.gui").read_text(encoding="utf-8")
+        self.assertEqual(text.count('text = "CHARACTER_FINDER_NAME_RELATION"'), 2)
 
     def test_shared_rows_veil_strangers(self):
         text = (ROOT / gen_traits.TYPES_FILE).read_text(encoding="utf-8")
         for name in ("widget_character_list_item", "widget_character_list_item_finder"):
             row = gen_traits.extract_type(text, name)
             self.assertEqual(row.count("HearsaySkillVeil"), 2, name)
-        known = gen_traits.extract_type(text, "hearsay_known_list_item")
-        self.assertNotIn("CharacterListItem", known)
 
     def test_character_skill_texts_are_veiled(self):
         for skill in gen_sort.SKILLS:

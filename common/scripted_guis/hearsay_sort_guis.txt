@@ -6,15 +6,28 @@ hearsay_finder_begin = {
 	scope = character
 
 	effect = {
-		every_living_character = {
-			limit = { has_variable = hearsay_finder_place }
+		every_in_global_list = {
+			variable = hearsay_tracked
+			limit = {
+				is_alive = yes
+				has_variable = hearsay_finder_place
+			}
 			remove_variable = hearsay_finder_place
+			remove_variable = hearsay_finder_rank
+			remove_variable = hearsay_finder_gap
 		}
-		clear_variable_list = hearsay_finder_desc
-		clear_variable_list = hearsay_finder_asc
-		clear_variable_list = hearsay_finder_dead
+		clear_variable_list = hearsay_finder_known
+		hearsay_store_known_effect = yes
 		set_variable = {
 			name = hearsay_finder_cert
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_finder_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_finder_from
 			value = 0
 		}
 	}
@@ -58,958 +71,947 @@ hearsay_finder_trait = {
 	}
 }
 
-# scope:hearsay_candidate = someone who passed the window's filters, scope:hearsay_place = their place in its list.
+# scope:hearsay_candidate = someone heard of who passed the window's filters,
+# scope:hearsay_place = their place among those looked at in this step.
 hearsay_finder_found = {
 	scope = character
 
 	effect = {
-		scope:hearsay_candidate = {
-			if = {
-				limit = { is_alive = yes }
+		if = {
+			limit = {
+				scope:hearsay_candidate = {
+					is_alive = yes
+					has_variable = hearsay_cert
+					NOT = { has_variable = hearsay_finder_place }
+				}
+			}
+			scope:hearsay_candidate = {
 				set_variable = {
 					name = hearsay_finder_place
-					value = scope:hearsay_place
+					value = {
+						value = scope:hearsay_place
+						add = root.var:hearsay_finder_from
+					}
 				}
+			}
+			add_to_variable_list = {
+				name = hearsay_finder_known
+				target = scope:hearsay_candidate
 			}
 		}
 	}
 }
 
-# The list to show: in the window's own order, or by a skill as the player knows it.
+# On to the next people in the list.
+hearsay_finder_step = {
+	scope = character
+
+	effect = {
+		change_variable = {
+			name = hearsay_finder_from
+			add = 2000
+		}
+	}
+}
+
+# The order to show them in: the window's own, or by a skill as the player knows it.
 hearsay_finder_sort_none = {
 	scope = character
 
 	effect = {
-		clear_variable_list = hearsay_finder_desc
-		clear_variable_list = hearsay_finder_asc
-		every_living_character = {
-			limit = { has_variable = hearsay_finder_place }
-			add_to_list = hearsay_candidates
-		}
 		every_in_list = {
-			variable = hearsay_finder_dead
-			add_to_list = hearsay_candidates
+			variable = hearsay_finder_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_finder_rank
+		}
+		set_variable = {
+			name = hearsay_finder_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_finder_count
+			value = 0
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
-				hearsay_cert >= 1
+				is_alive = yes
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
 			order_by = hearsay_finder_place_order
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_finder_known
+			limit = {
+				is_alive = yes
+			}
+			order_by = hearsay_finder_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_finder_gap
+				value = {
+					value = var:hearsay_finder_place
+					subtract = root.var:hearsay_finder_count
+					add = root.var:hearsay_finder_shown
+				}
+			}
+			root = {
+				change_variable = {
+					name = hearsay_finder_count
+					add = 1
 				}
 			}
 		}
 	}
 }
 
-hearsay_finder_sort_diplomacy = {
+hearsay_finder_sort_diplomacy_desc = {
 	scope = character
 
 	effect = {
-		clear_variable_list = hearsay_finder_desc
-		clear_variable_list = hearsay_finder_asc
-		every_living_character = {
-			limit = { has_variable = hearsay_finder_place }
-			add_to_list = hearsay_candidates
-		}
 		every_in_list = {
-			variable = hearsay_finder_dead
-			add_to_list = hearsay_candidates
+			variable = hearsay_finder_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_finder_rank
+		}
+		set_variable = {
+			name = hearsay_finder_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_finder_count
+			value = 0
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
+				is_alive = yes
 				hearsay_cert >= 4
 			}
 			order_by = hearsay_belief_diplomacy
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
-				hearsay_cert >= 1
+				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
 			order_by = hearsay_belief_diplomacy
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
-		every_in_list = {
-			list = hearsay_candidates
+		ordered_in_list = {
+			variable = hearsay_finder_known
 			limit = {
 				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
 			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = no
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
-			}
-			order_by = hearsay_death_order
+			order_by = hearsay_finder_place_order
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_gap
+				value = {
+					value = var:hearsay_finder_place
+					subtract = root.var:hearsay_finder_count
+					add = root.var:hearsay_finder_shown
+				}
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_count
+					add = 1
 				}
 			}
 		}
+	}
+}
+
+hearsay_finder_sort_diplomacy_asc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_finder_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_finder_rank
+		}
+		set_variable = {
+			name = hearsay_finder_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_finder_count
+			value = 0
+		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
+				is_alive = yes
 				hearsay_cert >= 4
 			}
 			order_by = hearsay_belief_diplomacy_asc
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
-				hearsay_cert >= 1
+				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
 			order_by = hearsay_belief_diplomacy_asc
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
-				}
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
 			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
-				is_alive = no
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
+				is_alive = yes
 			}
-			order_by = hearsay_death_order
+			order_by = hearsay_finder_place_order
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_gap
+				value = {
+					value = var:hearsay_finder_place
+					subtract = root.var:hearsay_finder_count
+					add = root.var:hearsay_finder_shown
+				}
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_count
+					add = 1
 				}
 			}
 		}
 	}
 }
 
-hearsay_finder_sort_martial = {
+hearsay_finder_sort_martial_desc = {
 	scope = character
 
 	effect = {
-		clear_variable_list = hearsay_finder_desc
-		clear_variable_list = hearsay_finder_asc
-		every_living_character = {
-			limit = { has_variable = hearsay_finder_place }
-			add_to_list = hearsay_candidates
-		}
 		every_in_list = {
-			variable = hearsay_finder_dead
-			add_to_list = hearsay_candidates
+			variable = hearsay_finder_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_finder_rank
+		}
+		set_variable = {
+			name = hearsay_finder_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_finder_count
+			value = 0
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
+				is_alive = yes
 				hearsay_cert >= 4
 			}
 			order_by = hearsay_belief_martial
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
-				hearsay_cert >= 1
+				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
 			order_by = hearsay_belief_martial
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
-		every_in_list = {
-			list = hearsay_candidates
+		ordered_in_list = {
+			variable = hearsay_finder_known
 			limit = {
 				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
 			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = no
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
-			}
-			order_by = hearsay_death_order
+			order_by = hearsay_finder_place_order
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_gap
+				value = {
+					value = var:hearsay_finder_place
+					subtract = root.var:hearsay_finder_count
+					add = root.var:hearsay_finder_shown
+				}
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_count
+					add = 1
 				}
 			}
 		}
+	}
+}
+
+hearsay_finder_sort_martial_asc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_finder_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_finder_rank
+		}
+		set_variable = {
+			name = hearsay_finder_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_finder_count
+			value = 0
+		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
+				is_alive = yes
 				hearsay_cert >= 4
 			}
 			order_by = hearsay_belief_martial_asc
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
-				hearsay_cert >= 1
+				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
 			order_by = hearsay_belief_martial_asc
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
-				}
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
 			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
-				is_alive = no
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
+				is_alive = yes
 			}
-			order_by = hearsay_death_order
+			order_by = hearsay_finder_place_order
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_gap
+				value = {
+					value = var:hearsay_finder_place
+					subtract = root.var:hearsay_finder_count
+					add = root.var:hearsay_finder_shown
+				}
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_count
+					add = 1
 				}
 			}
 		}
 	}
 }
 
-hearsay_finder_sort_stewardship = {
+hearsay_finder_sort_stewardship_desc = {
 	scope = character
 
 	effect = {
-		clear_variable_list = hearsay_finder_desc
-		clear_variable_list = hearsay_finder_asc
-		every_living_character = {
-			limit = { has_variable = hearsay_finder_place }
-			add_to_list = hearsay_candidates
-		}
 		every_in_list = {
-			variable = hearsay_finder_dead
-			add_to_list = hearsay_candidates
+			variable = hearsay_finder_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_finder_rank
+		}
+		set_variable = {
+			name = hearsay_finder_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_finder_count
+			value = 0
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
+				is_alive = yes
 				hearsay_cert >= 4
 			}
 			order_by = hearsay_belief_stewardship
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
-				hearsay_cert >= 1
+				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
 			order_by = hearsay_belief_stewardship
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
-		every_in_list = {
-			list = hearsay_candidates
+		ordered_in_list = {
+			variable = hearsay_finder_known
 			limit = {
 				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
 			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = no
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
-			}
-			order_by = hearsay_death_order
+			order_by = hearsay_finder_place_order
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_gap
+				value = {
+					value = var:hearsay_finder_place
+					subtract = root.var:hearsay_finder_count
+					add = root.var:hearsay_finder_shown
+				}
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_count
+					add = 1
 				}
 			}
 		}
+	}
+}
+
+hearsay_finder_sort_stewardship_asc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_finder_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_finder_rank
+		}
+		set_variable = {
+			name = hearsay_finder_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_finder_count
+			value = 0
+		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
+				is_alive = yes
 				hearsay_cert >= 4
 			}
 			order_by = hearsay_belief_stewardship_asc
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
-				hearsay_cert >= 1
+				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
 			order_by = hearsay_belief_stewardship_asc
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
-				}
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
 			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
-				is_alive = no
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
+				is_alive = yes
 			}
-			order_by = hearsay_death_order
+			order_by = hearsay_finder_place_order
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_gap
+				value = {
+					value = var:hearsay_finder_place
+					subtract = root.var:hearsay_finder_count
+					add = root.var:hearsay_finder_shown
+				}
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_count
+					add = 1
 				}
 			}
 		}
 	}
 }
 
-hearsay_finder_sort_intrigue = {
+hearsay_finder_sort_intrigue_desc = {
 	scope = character
 
 	effect = {
-		clear_variable_list = hearsay_finder_desc
-		clear_variable_list = hearsay_finder_asc
-		every_living_character = {
-			limit = { has_variable = hearsay_finder_place }
-			add_to_list = hearsay_candidates
-		}
 		every_in_list = {
-			variable = hearsay_finder_dead
-			add_to_list = hearsay_candidates
+			variable = hearsay_finder_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_finder_rank
+		}
+		set_variable = {
+			name = hearsay_finder_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_finder_count
+			value = 0
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
+				is_alive = yes
 				hearsay_cert >= 4
 			}
 			order_by = hearsay_belief_intrigue
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
-				hearsay_cert >= 1
+				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
 			order_by = hearsay_belief_intrigue
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
-		every_in_list = {
-			list = hearsay_candidates
+		ordered_in_list = {
+			variable = hearsay_finder_known
 			limit = {
 				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
 			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = no
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
-			}
-			order_by = hearsay_death_order
+			order_by = hearsay_finder_place_order
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_gap
+				value = {
+					value = var:hearsay_finder_place
+					subtract = root.var:hearsay_finder_count
+					add = root.var:hearsay_finder_shown
 				}
 			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 4
-			}
-			order_by = hearsay_belief_intrigue_asc
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 1
-				hearsay_cert < 4
-				hearsay_cert >= root.var:hearsay_finder_cert
-			}
-			order_by = hearsay_belief_intrigue_asc
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = no
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
-			}
-			order_by = hearsay_death_order
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_count
+					add = 1
 				}
 			}
 		}
 	}
 }
 
-hearsay_finder_sort_learning = {
+hearsay_finder_sort_intrigue_asc = {
 	scope = character
 
 	effect = {
-		clear_variable_list = hearsay_finder_desc
-		clear_variable_list = hearsay_finder_asc
-		every_living_character = {
-			limit = { has_variable = hearsay_finder_place }
-			add_to_list = hearsay_candidates
-		}
 		every_in_list = {
-			variable = hearsay_finder_dead
-			add_to_list = hearsay_candidates
+			variable = hearsay_finder_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_finder_rank
+		}
+		set_variable = {
+			name = hearsay_finder_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_finder_count
+			value = 0
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
+				is_alive = yes
 				hearsay_cert >= 4
 			}
-			order_by = hearsay_belief_learning
+			order_by = hearsay_belief_intrigue_asc
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
-				hearsay_cert >= 1
+				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
-			order_by = hearsay_belief_learning
+			order_by = hearsay_belief_intrigue_asc
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
-		every_in_list = {
-			list = hearsay_candidates
+		ordered_in_list = {
+			variable = hearsay_finder_known
 			limit = {
 				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
 			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = no
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
-			}
-			order_by = hearsay_death_order
+			order_by = hearsay_finder_place_order
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_gap
+				value = {
+					value = var:hearsay_finder_place
+					subtract = root.var:hearsay_finder_count
+					add = root.var:hearsay_finder_shown
 				}
 			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 4
-			}
-			order_by = hearsay_belief_learning_asc
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 1
-				hearsay_cert < 4
-				hearsay_cert >= root.var:hearsay_finder_cert
-			}
-			order_by = hearsay_belief_learning_asc
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = no
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
-			}
-			order_by = hearsay_death_order
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_count
+					add = 1
 				}
 			}
 		}
 	}
 }
 
-hearsay_finder_sort_prowess = {
+hearsay_finder_sort_learning_desc = {
 	scope = character
 
 	effect = {
-		clear_variable_list = hearsay_finder_desc
-		clear_variable_list = hearsay_finder_asc
-		every_living_character = {
-			limit = { has_variable = hearsay_finder_place }
-			add_to_list = hearsay_candidates
-		}
 		every_in_list = {
-			variable = hearsay_finder_dead
-			add_to_list = hearsay_candidates
+			variable = hearsay_finder_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_finder_rank
+		}
+		set_variable = {
+			name = hearsay_finder_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_finder_count
+			value = 0
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
+				is_alive = yes
 				hearsay_cert >= 4
 			}
-			order_by = hearsay_belief_prowess
+			order_by = hearsay_belief_learning
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
-				hearsay_cert >= 1
+				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
-			order_by = hearsay_belief_prowess
+			order_by = hearsay_belief_learning
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
-		every_in_list = {
-			list = hearsay_candidates
+		ordered_in_list = {
+			variable = hearsay_finder_known
 			limit = {
 				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
 			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = no
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
-			}
-			order_by = hearsay_death_order
+			order_by = hearsay_finder_place_order
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_gap
+				value = {
+					value = var:hearsay_finder_place
+					subtract = root.var:hearsay_finder_count
+					add = root.var:hearsay_finder_shown
+				}
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_desc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_count
+					add = 1
 				}
 			}
 		}
+	}
+}
+
+hearsay_finder_sort_learning_asc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_finder_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_finder_rank
+		}
+		set_variable = {
+			name = hearsay_finder_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_finder_count
+			value = 0
+		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
+				is_alive = yes
 				hearsay_cert >= 4
 			}
-			order_by = hearsay_belief_prowess_asc
+			order_by = hearsay_belief_learning_asc
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
-				hearsay_cert >= 1
+				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
-			order_by = hearsay_belief_prowess_asc
+			order_by = hearsay_belief_learning_asc
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
-				}
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
 			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
 				}
 			}
 		}
 		ordered_in_list = {
-			list = hearsay_candidates
+			variable = hearsay_finder_known
 			limit = {
-				is_alive = no
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_finder_cert
+				is_alive = yes
 			}
-			order_by = hearsay_death_order
+			order_by = hearsay_finder_place_order
 			max = 100000
 			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
+			set_variable = {
+				name = hearsay_finder_gap
+				value = {
+					value = var:hearsay_finder_place
+					subtract = root.var:hearsay_finder_count
+					add = root.var:hearsay_finder_shown
+				}
+			}
 			root = {
-				add_to_variable_list = {
-					name = hearsay_finder_asc
-					target = scope:hearsay_sorted_character
+				change_variable = {
+					name = hearsay_finder_count
+					add = 1
 				}
 			}
 		}
@@ -1021,14 +1023,28 @@ hearsay_picker_begin = {
 	scope = character
 
 	effect = {
-		every_living_character = {
-			limit = { has_variable = hearsay_picker_place }
+		every_in_global_list = {
+			variable = hearsay_tracked
+			limit = {
+				is_alive = yes
+				has_variable = hearsay_picker_place
+			}
 			remove_variable = hearsay_picker_place
+			remove_variable = hearsay_picker_rank
+			remove_variable = hearsay_picker_gap
 		}
-		clear_variable_list = hearsay_picker_desc
-		clear_variable_list = hearsay_picker_asc
+		clear_variable_list = hearsay_picker_known
+		hearsay_store_known_effect = yes
 		set_variable = {
 			name = hearsay_picker_cert
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_picker_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_picker_from
 			value = 0
 		}
 	}
@@ -1072,732 +1088,948 @@ hearsay_picker_trait = {
 	}
 }
 
-# scope:hearsay_candidate = someone who passed the window's filters, scope:hearsay_place = their place in its list.
+# scope:hearsay_candidate = someone heard of who passed the window's filters,
+# scope:hearsay_place = their place among those looked at in this step.
 hearsay_picker_found = {
-	scope = character
-
-	effect = {
-		scope:hearsay_candidate = {
-			if = {
-				limit = { is_alive = yes }
-				set_variable = {
-					name = hearsay_picker_place
-					value = scope:hearsay_place
-				}
-			}
-		}
-	}
-}
-
-# The list to show: in the window's own order, or by a skill as the player knows it.
-hearsay_picker_sort_none = {
-	scope = character
-
-	effect = {
-		clear_variable_list = hearsay_picker_desc
-		clear_variable_list = hearsay_picker_asc
-		every_living_character = {
-			limit = { has_variable = hearsay_picker_place }
-			add_to_list = hearsay_candidates
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 1
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			order_by = hearsay_picker_place_order
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-	}
-}
-
-hearsay_picker_sort_diplomacy = {
-	scope = character
-
-	effect = {
-		clear_variable_list = hearsay_picker_desc
-		clear_variable_list = hearsay_picker_asc
-		every_living_character = {
-			limit = { has_variable = hearsay_picker_place }
-			add_to_list = hearsay_candidates
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 4
-			}
-			order_by = hearsay_belief_diplomacy
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 1
-				hearsay_cert < 4
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			order_by = hearsay_belief_diplomacy
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 4
-			}
-			order_by = hearsay_belief_diplomacy_asc
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 1
-				hearsay_cert < 4
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			order_by = hearsay_belief_diplomacy_asc
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-	}
-}
-
-hearsay_picker_sort_martial = {
-	scope = character
-
-	effect = {
-		clear_variable_list = hearsay_picker_desc
-		clear_variable_list = hearsay_picker_asc
-		every_living_character = {
-			limit = { has_variable = hearsay_picker_place }
-			add_to_list = hearsay_candidates
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 4
-			}
-			order_by = hearsay_belief_martial
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 1
-				hearsay_cert < 4
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			order_by = hearsay_belief_martial
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 4
-			}
-			order_by = hearsay_belief_martial_asc
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 1
-				hearsay_cert < 4
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			order_by = hearsay_belief_martial_asc
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-	}
-}
-
-hearsay_picker_sort_stewardship = {
-	scope = character
-
-	effect = {
-		clear_variable_list = hearsay_picker_desc
-		clear_variable_list = hearsay_picker_asc
-		every_living_character = {
-			limit = { has_variable = hearsay_picker_place }
-			add_to_list = hearsay_candidates
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 4
-			}
-			order_by = hearsay_belief_stewardship
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 1
-				hearsay_cert < 4
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			order_by = hearsay_belief_stewardship
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 4
-			}
-			order_by = hearsay_belief_stewardship_asc
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 1
-				hearsay_cert < 4
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			order_by = hearsay_belief_stewardship_asc
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-	}
-}
-
-hearsay_picker_sort_intrigue = {
-	scope = character
-
-	effect = {
-		clear_variable_list = hearsay_picker_desc
-		clear_variable_list = hearsay_picker_asc
-		every_living_character = {
-			limit = { has_variable = hearsay_picker_place }
-			add_to_list = hearsay_candidates
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 4
-			}
-			order_by = hearsay_belief_intrigue
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 1
-				hearsay_cert < 4
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			order_by = hearsay_belief_intrigue
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 4
-			}
-			order_by = hearsay_belief_intrigue_asc
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 1
-				hearsay_cert < 4
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			order_by = hearsay_belief_intrigue_asc
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-	}
-}
-
-hearsay_picker_sort_learning = {
-	scope = character
-
-	effect = {
-		clear_variable_list = hearsay_picker_desc
-		clear_variable_list = hearsay_picker_asc
-		every_living_character = {
-			limit = { has_variable = hearsay_picker_place }
-			add_to_list = hearsay_candidates
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 4
-			}
-			order_by = hearsay_belief_learning
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 1
-				hearsay_cert < 4
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			order_by = hearsay_belief_learning
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 4
-			}
-			order_by = hearsay_belief_learning_asc
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 1
-				hearsay_cert < 4
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			order_by = hearsay_belief_learning_asc
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-	}
-}
-
-hearsay_picker_sort_prowess = {
-	scope = character
-
-	effect = {
-		clear_variable_list = hearsay_picker_desc
-		clear_variable_list = hearsay_picker_asc
-		every_living_character = {
-			limit = { has_variable = hearsay_picker_place }
-			add_to_list = hearsay_candidates
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 4
-			}
-			order_by = hearsay_belief_prowess
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 1
-				hearsay_cert < 4
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			order_by = hearsay_belief_prowess
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_desc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 4
-			}
-			order_by = hearsay_belief_prowess_asc
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		ordered_in_list = {
-			list = hearsay_candidates
-			limit = {
-				hearsay_cert >= 1
-				hearsay_cert < 4
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			order_by = hearsay_belief_prowess_asc
-			max = 100000
-			check_range_bounds = no
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-		every_in_list = {
-			list = hearsay_candidates
-			limit = {
-				is_alive = yes
-				hearsay_cert < 1
-				hearsay_cert >= root.var:hearsay_picker_cert
-			}
-			save_temporary_scope_as = hearsay_sorted_character
-			root = {
-				add_to_variable_list = {
-					name = hearsay_picker_asc
-					target = scope:hearsay_sorted_character
-				}
-			}
-		}
-	}
-}
-
-# scope:hearsay_candidate = someone dead who passed the finder's filters.
-hearsay_finder_found_dead = {
 	scope = character
 
 	effect = {
 		if = {
 			limit = {
-				scope:hearsay_candidate = { is_alive = no }
+				scope:hearsay_candidate = {
+					is_alive = yes
+					has_variable = hearsay_cert
+					NOT = { has_variable = hearsay_picker_place }
+				}
+			}
+			scope:hearsay_candidate = {
+				set_variable = {
+					name = hearsay_picker_place
+					value = {
+						value = scope:hearsay_place
+						add = root.var:hearsay_picker_from
+					}
+				}
 			}
 			add_to_variable_list = {
-				name = hearsay_finder_dead
+				name = hearsay_picker_known
 				target = scope:hearsay_candidate
+			}
+		}
+	}
+}
+
+# On to the next people in the list.
+hearsay_picker_step = {
+	scope = character
+
+	effect = {
+		change_variable = {
+			name = hearsay_picker_from
+			add = 2000
+		}
+	}
+}
+
+# The order to show them in: the window's own, or by a skill as the player knows it.
+hearsay_picker_sort_none = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_picker_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_picker_rank
+		}
+		set_variable = {
+			name = hearsay_picker_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_picker_count
+			value = 0
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert >= root.var:hearsay_picker_cert
+			}
+			order_by = hearsay_picker_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+			}
+			order_by = hearsay_picker_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_gap
+				value = {
+					value = var:hearsay_picker_place
+					subtract = root.var:hearsay_picker_count
+					add = root.var:hearsay_picker_shown
+				}
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_count
+					add = 1
+				}
+			}
+		}
+	}
+}
+
+hearsay_picker_sort_diplomacy_desc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_picker_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_picker_rank
+		}
+		set_variable = {
+			name = hearsay_picker_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_picker_count
+			value = 0
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert >= 4
+			}
+			order_by = hearsay_belief_diplomacy
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert < 4
+				hearsay_cert >= root.var:hearsay_picker_cert
+			}
+			order_by = hearsay_belief_diplomacy
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+			}
+			order_by = hearsay_picker_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_gap
+				value = {
+					value = var:hearsay_picker_place
+					subtract = root.var:hearsay_picker_count
+					add = root.var:hearsay_picker_shown
+				}
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_count
+					add = 1
+				}
+			}
+		}
+	}
+}
+
+hearsay_picker_sort_diplomacy_asc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_picker_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_picker_rank
+		}
+		set_variable = {
+			name = hearsay_picker_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_picker_count
+			value = 0
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert >= 4
+			}
+			order_by = hearsay_belief_diplomacy_asc
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert < 4
+				hearsay_cert >= root.var:hearsay_picker_cert
+			}
+			order_by = hearsay_belief_diplomacy_asc
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+			}
+			order_by = hearsay_picker_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_gap
+				value = {
+					value = var:hearsay_picker_place
+					subtract = root.var:hearsay_picker_count
+					add = root.var:hearsay_picker_shown
+				}
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_count
+					add = 1
+				}
+			}
+		}
+	}
+}
+
+hearsay_picker_sort_martial_desc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_picker_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_picker_rank
+		}
+		set_variable = {
+			name = hearsay_picker_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_picker_count
+			value = 0
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert >= 4
+			}
+			order_by = hearsay_belief_martial
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert < 4
+				hearsay_cert >= root.var:hearsay_picker_cert
+			}
+			order_by = hearsay_belief_martial
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+			}
+			order_by = hearsay_picker_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_gap
+				value = {
+					value = var:hearsay_picker_place
+					subtract = root.var:hearsay_picker_count
+					add = root.var:hearsay_picker_shown
+				}
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_count
+					add = 1
+				}
+			}
+		}
+	}
+}
+
+hearsay_picker_sort_martial_asc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_picker_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_picker_rank
+		}
+		set_variable = {
+			name = hearsay_picker_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_picker_count
+			value = 0
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert >= 4
+			}
+			order_by = hearsay_belief_martial_asc
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert < 4
+				hearsay_cert >= root.var:hearsay_picker_cert
+			}
+			order_by = hearsay_belief_martial_asc
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+			}
+			order_by = hearsay_picker_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_gap
+				value = {
+					value = var:hearsay_picker_place
+					subtract = root.var:hearsay_picker_count
+					add = root.var:hearsay_picker_shown
+				}
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_count
+					add = 1
+				}
+			}
+		}
+	}
+}
+
+hearsay_picker_sort_stewardship_desc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_picker_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_picker_rank
+		}
+		set_variable = {
+			name = hearsay_picker_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_picker_count
+			value = 0
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert >= 4
+			}
+			order_by = hearsay_belief_stewardship
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert < 4
+				hearsay_cert >= root.var:hearsay_picker_cert
+			}
+			order_by = hearsay_belief_stewardship
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+			}
+			order_by = hearsay_picker_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_gap
+				value = {
+					value = var:hearsay_picker_place
+					subtract = root.var:hearsay_picker_count
+					add = root.var:hearsay_picker_shown
+				}
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_count
+					add = 1
+				}
+			}
+		}
+	}
+}
+
+hearsay_picker_sort_stewardship_asc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_picker_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_picker_rank
+		}
+		set_variable = {
+			name = hearsay_picker_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_picker_count
+			value = 0
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert >= 4
+			}
+			order_by = hearsay_belief_stewardship_asc
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert < 4
+				hearsay_cert >= root.var:hearsay_picker_cert
+			}
+			order_by = hearsay_belief_stewardship_asc
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+			}
+			order_by = hearsay_picker_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_gap
+				value = {
+					value = var:hearsay_picker_place
+					subtract = root.var:hearsay_picker_count
+					add = root.var:hearsay_picker_shown
+				}
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_count
+					add = 1
+				}
+			}
+		}
+	}
+}
+
+hearsay_picker_sort_intrigue_desc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_picker_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_picker_rank
+		}
+		set_variable = {
+			name = hearsay_picker_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_picker_count
+			value = 0
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert >= 4
+			}
+			order_by = hearsay_belief_intrigue
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert < 4
+				hearsay_cert >= root.var:hearsay_picker_cert
+			}
+			order_by = hearsay_belief_intrigue
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+			}
+			order_by = hearsay_picker_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_gap
+				value = {
+					value = var:hearsay_picker_place
+					subtract = root.var:hearsay_picker_count
+					add = root.var:hearsay_picker_shown
+				}
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_count
+					add = 1
+				}
+			}
+		}
+	}
+}
+
+hearsay_picker_sort_intrigue_asc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_picker_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_picker_rank
+		}
+		set_variable = {
+			name = hearsay_picker_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_picker_count
+			value = 0
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert >= 4
+			}
+			order_by = hearsay_belief_intrigue_asc
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert < 4
+				hearsay_cert >= root.var:hearsay_picker_cert
+			}
+			order_by = hearsay_belief_intrigue_asc
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+			}
+			order_by = hearsay_picker_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_gap
+				value = {
+					value = var:hearsay_picker_place
+					subtract = root.var:hearsay_picker_count
+					add = root.var:hearsay_picker_shown
+				}
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_count
+					add = 1
+				}
+			}
+		}
+	}
+}
+
+hearsay_picker_sort_learning_desc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_picker_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_picker_rank
+		}
+		set_variable = {
+			name = hearsay_picker_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_picker_count
+			value = 0
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert >= 4
+			}
+			order_by = hearsay_belief_learning
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert < 4
+				hearsay_cert >= root.var:hearsay_picker_cert
+			}
+			order_by = hearsay_belief_learning
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+			}
+			order_by = hearsay_picker_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_gap
+				value = {
+					value = var:hearsay_picker_place
+					subtract = root.var:hearsay_picker_count
+					add = root.var:hearsay_picker_shown
+				}
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_count
+					add = 1
+				}
+			}
+		}
+	}
+}
+
+hearsay_picker_sort_learning_asc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_picker_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_picker_rank
+		}
+		set_variable = {
+			name = hearsay_picker_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_picker_count
+			value = 0
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert >= 4
+			}
+			order_by = hearsay_belief_learning_asc
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_cert < 4
+				hearsay_cert >= root.var:hearsay_picker_cert
+			}
+			order_by = hearsay_belief_learning_asc
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+			}
+			order_by = hearsay_picker_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_gap
+				value = {
+					value = var:hearsay_picker_place
+					subtract = root.var:hearsay_picker_count
+					add = root.var:hearsay_picker_shown
+				}
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_count
+					add = 1
+				}
 			}
 		}
 	}

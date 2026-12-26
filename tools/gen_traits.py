@@ -148,38 +148,6 @@ def patch_list_row(name: str, text: str) -> str:
         + f'\n\t\t\tblock "hearsay_sort_known" {{\n\t\t\t\tvisible = "[Not( {STRANGER} )]"\n\t\t\t}}'))
 
 
-def _row_name(visible: str, key: str) -> str:
-    return (f'\ttext_single = {{\n\t\tvisible = "[{visible}]"\n\t\tusing = Font_Size_Medium\n\t\talign = nobaseline\n'
-            f'\t\ttext = "{key}"\n\t\tfontsize_min = 14\n\t\tmax_width = 300\n\t}}\n')
-
-
-RELATED = "And( Character.HasRelationTo( GetPlayer ), Not( Character.IsPlayer ) )"
-ROW_NAME = ("\nhbox = {\n\tmargin_left = 3\n\tlayoutpolicy_horizontal = expanding\n"
-            + _row_name(RELATED, "CHARACTER_FINDER_NAME_RELATION") + _row_name(f"Not( {RELATED} )", "CHARACTER_FINDER_NAME")
-            + "\texpand = {}\n}\n")
-
-
-def patch_finder_row(text: str) -> str:
-    """The veiled row, and a copy of it for our own sorted lists, whose items are plain characters."""
-    name = "widget_character_list_item_finder"
-    own = text
-    for regex, count, repl in (
-        (rf"type {name} =", 1, "type hearsay_known_list_item ="),
-        (r"\[CharacterListItem\.GetCharacter\]", 2, "[Scope.GetCharacter]"),
-        (r"\[CharacterListItem\.GetTraits\]", 1, "[Character.GetTraitsForCharacter]"),
-        (r"hbox_skills_grid = \{\}", 1, "hbox_skills_grid_character_model = {}"),
-        (r"widget_list_claims = \{\}", 1, ""),
-    ):
-        own = _sub(name, own, regex, count, repl)
-    # The finder's narrower name (it overrides this block in its own window); else long names push the row too wide.
-    own = _sub(name, own, r'block "character_name_relationship" \{.*?\n(\t+)hbox = \{\s*using = character_age', 1,
-               lambda m: f'block "character_name_relationship" {{{ROW_NAME}}}\n{m.group(1)}hbox = {{\n'
-                         f"{m.group(1)}\tusing = character_age")
-    if "CharacterListItem" in own:
-        raise PatchError(f"{name}: still needs a CharacterListItem")
-    return patch_list_row(name, text) + f"\n# Copy of {name} for characters in a script list\n" + own
-
-
 def patch_sort_dropdown(text: str) -> str:
     """Lets a list leave out sort options (the character finder does)."""
     name = "dropdown_sort_characterlist"
@@ -190,7 +158,7 @@ def patch_sort_dropdown(text: str) -> str:
 TYPES = {
     "dropdown_sort_characterlist": patch_sort_dropdown,
     "widget_character_list_item": lambda t: patch_list_row("widget_character_list_item", t),
-    "widget_character_list_item_finder": patch_finder_row,
+    "widget_character_list_item_finder": lambda t: patch_list_row("widget_character_list_item_finder", t),
     "icon_trait": patch_icon_trait,
     "hbox_character_relation_and_ai": lambda t: _patch_personality("hbox_character_relation_and_ai", t),
     "window_character_filter": patch_character_filter,

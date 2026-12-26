@@ -7,7 +7,7 @@ AnchorError naming the file and the anchor, and nothing is written.
 import pathlib
 import re
 
-from gen_sort import SKILLS, lists, place
+from gen_sort import CHUNK, SKILLS, SORTED
 
 
 class AnchorError(Exception):
@@ -181,6 +181,8 @@ SORT_OPTIONS = ('blockoverride "sort_dropdown" {\n\tdropdown_sort_characterlist 
                 + ' ) )]"\n\t\t}\n\t}\n}\n')
 
 PEOPLE = "CharacterSelectionList.GetList"
+# The engine numbers its sorts, skills first. There are fewer than this.
+OTHER_SORTS = 40
 
 
 def count_text(visible: str, key: str) -> str:
@@ -188,19 +190,33 @@ def count_text(visible: str, key: str) -> str:
             '\t\t\talign = center|nobaseline\n\t\t\tdefault_format = "#low"\n\t\t}\n')
 
 
+def var(name: str) -> str:
+    """A number kept on the player by the scripted GUIs."""
+    return f"FixedPointToInt( GetPlayer.MakeScope.Var('{name}').GetValue )"
+
+
+SIZE = f"GetDataModelSize( {PEOPLE} )"
+
+
 class Search:
-    """Search by trait and sort by skill as the player knows them, for the windows of one kind (gen_sort.KINDS)."""
+    """Search by trait and sort by skill as the player knows them, for the windows of one kind (gen_sort.KINDS).
+
+    Costs nothing per stranger but one empty widget, once: the engine's list can hold tens of thousands.
+    """
 
     def __init__(self, kind: str):
         self.kind = kind
-        self.lists = lists(kind)
-        self.ready, self.trait, self.found = (f"hearsay_{kind}_{n}" for n in ("ready", "trait", "found"))
+        self.ready, self.trait, self.found, self.skill, self.at = (
+            f"hearsay_{kind}_{n}" for n in ("ready", "trait", "found", "skill", "at"))
+        self.shown, self.start = var(f"hearsay_{kind}_shown"), var(f"hearsay_{kind}_from")
         self.restart = [f"GetVariableSystem.Clear( '{n}' )" for n in (self.ready, self.found)]
-        # Our own list replaces the engine's while a hidden trait is searched for or a skill sorts it.
-        self.ours = f"Or( {SKILL_SORT}, {flag(self.trait)} )"
-        self.ascending = f"And( {SKILL_SORT}, CharacterSelectionList.GetSortOrder )"
-        self.empty = (f"And3( {self.ours}, {flag(self.found)}, "
-                      f"IsDataModelEmpty( GetPlayer.MakeScope.GetList('{self.lists['desc']}') ) )")
+        # Our own grid replaces the engine's once the list is ready; never a glimpse of who has a hidden trait.
+        self.ours = f"Or( {flag(self.skill)}, {flag(self.trait)} )"
+        self.engines = f"Not( Or( {flag(self.trait)}, And( {flag(self.skill)}, {flag(self.found)} ) ) )"
+        self.empty = f"And3( {flag(self.trait)}, {flag(self.found)}, EqualTo_int32( {self.shown}, '(int32)0' ) )"
+
+    def sorting(self, skill: str, direction: str) -> str:
+        return f"GetVariableSystem.HasValue( '{self.skill}', '{skill}_{direction}' )"
 
     def _changed(self, name: str, value: str) -> str:
         """Start over when `value` is not what it was."""
@@ -210,24 +226,29 @@ class Search:
 
     def steps(self) -> str:
         kind, ready, trait, found = self.kind, self.ready, self.trait, self.found
-        collect = f"And4( Not( {BUILDING} ), {flag(ready)}, Not( {flag(found)} ), {self.ours} )"
+        walking = f"And4( Not( {BUILDING} ), {flag(ready)}, Not( {flag(found)} ), {self.ours} )"
+        at = f"IntToString( {self.start} )"
+        looked = f"GetVariableSystem.HasValue( '{self.at}', {at} )"
+        more = f"LessThan_int32( {self.start}, {SIZE} )"
+        start = f"Min_int32( {self.start}, {SIZE} )"
+        chunk = f"DataModelSubSpan( {PEOPLE}, {start}, Min_int32( Subtract_int32( {SIZE}, {start} ), '(int32){CHUNK}' ) )"
         spot = ".AddScope( 'hearsay_place', MakeScopeValue( IntToFixedPoint( PdxGuiWidget.GetIndexInDataModel ) ) )"
         who = "UIntToString( CharacterListItem.GetCharacter.GetID )"
         return "".join((
             "# Hearsay: search by trait and sort by skill as the player knows them (tools/gui_patches.py)\n",
             # 1. Start over whenever the engine's list may have changed: its size, its order or its ends.
             watcher(BUILDING, *self.restart),
-            self._changed("count", SHOWN),
-            each("", f"DataModelFirst( {PEOPLE}, Min_int32( '(int32)1', GetDataModelSize( {PEOPLE} ) ) )",
-                 self._changed("first", who)),
-            each("", f"DataModelLast( {PEOPLE}, Min_int32( '(int32)1', GetDataModelSize( {PEOPLE} ) ) )",
-                 self._changed("last", who)),
+            self._changed("size", SHOWN),
+            each("", f"DataModelFirst( {PEOPLE}, Min_int32( '(int32)1', {SIZE} ) )", self._changed("first", who)),
+            each("", f"DataModelLast( {PEOPLE}, Min_int32( '(int32)1', {SIZE} ) )", self._changed("last", who)),
             watcher("CharacterSelectionList.GetSortOrder", *self.restart),
             watcher("Not( CharacterSelectionList.GetSortOrder )", *self.restart),
-            *(watcher(f"CharacterSelectionList.IsSortingBySkill('(int32){i}')", *self.restart) for i in range(len(SKILLS))),
-            watcher(f"Not( {SKILL_SORT} )", *self.restart),
+            # Another sort picked from the menu ends the one by skill.
+            *(watcher(f"CharacterSelectionList.IsSortingBySkill('(int32){i}')",
+                      f"GetVariableSystem.Clear( '{self.skill}' )", *self.restart) for i in range(OTHER_SORTS)),
             watcher(f"And( Not( {BUILDING} ), Not( {flag(ready)} ) )", run(f"hearsay_{kind}_begin"), wait=0.04,
-                    finish=(f"GetVariableSystem.Clear( '{trait}' )", f"GetVariableSystem.Set( '{ready}', 'yes' )")),
+                    finish=(f"GetVariableSystem.Clear( '{trait}' )", f"GetVariableSystem.Clear( '{self.at}' )",
+                            f"GetVariableSystem.Set( '{ready}', 'yes' )")),
             # 2. Which hidden traits are searched for?
             # On the item itself, with the flag in its own condition: an unselected trait must never count.
             each("", "CharacterSelectionList.GetMatchedPatterns", watcher(
@@ -236,30 +257,60 @@ class Search:
                 "PatternItem.GetTrait.MakeScope ).Custom('HearsayTraitSearch') ), "
                 f"'hearsay_open_trait', '{trait}' ), 'yes' )",
                 run(f"hearsay_{kind}_trait", ".AddScope( 'trait', PatternItem.GetTrait.MakeScope )"))),
-            # 3. Collect everyone who passed the filters.
-            each(collect, PEOPLE, watcher(
-                "Character.IsValid", run(f"hearsay_{kind}_found", ".AddScope( 'hearsay_candidate', Character.MakeScope )" + spot),
-                context="CharacterListItem.GetCharacter", also=f"hearsay_{kind}_collect",
-                also_run=(run("hearsay_finder_found_dead", ".AddScope( 'hearsay_candidate', Character.MakeScope )"),)
-                if kind == "finder" else ())),
-            watcher(collect, wait=0.2, midway=f"PdxGuiTriggerAllAnimations('hearsay_{kind}_collect')",
-                    finish=(f"GetVariableSystem.Set( '{found}', 'yes' )",)),
-            # 4. Make the list to show.
-            watcher(f"And( {flag(found)}, Not( {SKILL_SORT} ) )", run(f"hearsay_{kind}_sort_none")),
-            *(watcher(f"And( {flag(found)}, CharacterSelectionList.IsSortingBySkill('(int32){i}') )",
-                      run(f"hearsay_{kind}_sort_{skill}")) for i, skill in enumerate(SKILLS)),
+            # 3. Find those heard of among the people who passed the filters, some at a time so that nothing freezes.
+            # Only they run a script. The next step waits until the last has moved on.
+            each(walking, chunk, watcher(
+                "Character.MakeScope.Var('hearsay_cert').IsSet",
+                run(f"hearsay_{kind}_found", ".AddScope( 'hearsay_candidate', Character.MakeScope )" + spot),
+                context="CharacterListItem.GetCharacter", also=f"hearsay_{kind}_collect")),
+            watcher(f"And3( {walking}, {more}, Not( {looked} ) )", wait=0.02,
+                    midway=f"PdxGuiTriggerAllAnimations('hearsay_{kind}_collect')",
+                    finish=(f"GetVariableSystem.Set( '{self.at}', {at} )",)),
+            watcher(f"And3( {walking}, {more}, {looked} )", run(f"hearsay_{kind}_step")),
+            watcher(f"And( {walking}, Not( {more} ) )", f"GetVariableSystem.Set( '{found}', 'yes' )"),
+            # 4. Sort them. Another skill needs only this step.
+            watcher(f"And( {flag(found)}, Not( {flag(self.skill)} ) )", run(f"hearsay_{kind}_sort_none")),
+            *(watcher(f"And( {flag(found)}, {self.sorting(skill, direction)} )", run(f"hearsay_{kind}_sort_{skill}_{direction}"))
+              for skill in SORTED for direction in ("desc", "asc")),
         ))
 
-    def grids(self, cell: tuple[int, int], item: str) -> str:
-        return "".join(
-            f'fixedgridbox = {{\n\tname = "{name}"\n\taddcolumn = {cell[0]}\n\taddrow = {cell[1]}\n'
-            f"\tdatamodel_reuse_widgets = yes\n\tdatamodel = \"[GetPlayer.MakeScope.GetList('{name}')]\"\n"
-            f'\tvisible = "[And3( {self.ours}, {flag(self.found)}, {order} )]"\n\titem = {{\n{item}\t}}\n}}\n'
-            for name, order in ((self.lists["desc"], f"Not( {self.ascending} )"), (self.lists["asc"], self.ascending)))
+    def grid(self, cell: tuple[int, int], row: str) -> str:
+        """As many rows as the engine's grid, each with the engine's own item, as only that can be clicked.
+
+        Without datamodel_reuse_widgets: whether a row used again learns its new number is not known.
+        """
+        number = "MakeScopeValue( IntToFixedPoint( PdxGuiWidget.GetIndexInDataModel ) )"
+        spot = f"FixedPointToInt( {PLAYER}.AddScope( 'hearsay_row', {number} ).ScriptValue( 'hearsay_{self.kind}_row' ) )"
+        spot = f"Min_int32( {spot}, Subtract_int32( {SIZE}, '(int32)1' ) )"
+        rows = f"Select_int32( {flag(self.trait)}, Min_int32( {self.shown}, {SIZE} ), {SIZE} )"
+        return (f'fixedgridbox = {{\n\tname = "hearsay_{self.kind}_grid"\n\taddcolumn = {cell[0]}\n\taddrow = {cell[1]}\n'
+                f'\tdatamodel = "[DataModelFirst( {PEOPLE}, {rows} )]"\n'
+                f'\tvisible = "[And3( Not( {BUILDING} ), {self.ours}, {flag(self.found)} )]"\n'
+                f'\titem = {{\n\t\twidget = {{\n\t\t\tsize = {{ {cell[0]} {cell[1]} }}\n\t\t\tvbox = {{\n'
+                f"\t\t\t\tdatamodel = \"[DataModelSubSpan( {PEOPLE}, {spot}, '(int32)1' )]\"\n"
+                f"\t\t\t\titem = {{\n{row}\t\t\t\t}}\n\t\t\t}}\n\t\t}}\n\t}}\n}}\n")
+
+    def buttons(self) -> str:
+        """The skill buttons: best first, worst first, then back to the sort of the menu. The engine never sorts by skill."""
+        out = 'blockoverride "skill_sort_buttons" {\n\thbox = {\n'
+        for frame, skill in enumerate(SORTED, 1):
+            down, up = self.sorting(skill, "desc"), self.sorting(skill, "asc")
+            out += f"\t\twidget = {{\n\t\t\tsize = {{ 32 32 }}\n"
+            for visible, click, arrow in (
+                    (f"Not( Or( {down}, {up} ) )", f"GetVariableSystem.Set( '{self.skill}', '{skill}_desc' )", 0),
+                    (down, f"GetVariableSystem.Set( '{self.skill}', '{skill}_asc' )", 1),
+                    (up, f"GetVariableSystem.Clear( '{self.skill}' )", 2)):
+                out += (f'\t\t\tbutton_standard_hover = {{\n\t\t\t\tsize = {{ 32 32 }}\n\t\t\t\tvisible = "[{visible}]"\n'
+                        '\t\t\t\ticon = {\n\t\t\t\t\ttexture = "gfx/interface/icons/icon_skills.dds"\n\t\t\t\t\tsize = { 32 32 }\n'
+                        f"\t\t\t\t\tframesize = {{ 60 60 }}\n\t\t\t\t\tframe = {frame}\n\t\t\t\t}}\n"
+                        f'\t\t\t\tonclick = "[{click}]"\n\t\t\t\ttooltip = "SORT_BY_{skill.upper()}"\n\t\t\t\tusing = tooltip_ne\n'
+                        + (f"\t\t\t\tskillitem_sort_icon = {{ frame = {arrow} }}\n" if arrow else "") + "\t\t\t}\n")
+            out += "\t\t}\n"
+        return out + "\t}\n}\n"
 
     def note(self) -> str:
         return (f'\ttext_single = {{\n\t\tvisible = "[{self.ours}]"\n'
-                f"\t\ttext = \"[SelectLocalization( {SKILL_SORT}, 'hearsay_sort_note', 'hearsay_search_note' )]\"\n"
+                f"\t\ttext = \"[SelectLocalization( {flag(self.trait)}, 'hearsay_search_note', 'hearsay_sort_note' )]\"\n"
                 '\t\tdefault_format = "#low"\n\t}\n')
 
     def count(self) -> str:
@@ -268,8 +319,8 @@ class Search:
                 "\t\twidget = {\n\t\t\tsize = { 20 15 }\n\t\t\twarning_icon = {\n\t\t\t\tsize = { 25 25 }\n"
                 '\t\t\t\tvisible = "[Not( CharacterSelectionList.IsAllDefault )]"\n\t\t\t\ttooltip = "CHARACTER_FINDER_FILTER_SET"\n'
                 "\t\t\t\tposition = { -3 -5 }\n\t\t\t}\n\t\t}\n"
-                + count_text(f"Not( {self.ours} )", "CHARACTER_FINDER_COUNT")
-                + count_text(self.ours, f"hearsay_{self.kind}_count") + "\t}\n}\n")
+                + count_text(f"Not( {flag(self.trait)} )", "CHARACTER_FINDER_COUNT")
+                + count_text(flag(self.trait), f"hearsay_{self.kind}_people") + "\t}\n}\n")
 
     def trait_search(self) -> str:
         """Hidden traits may be searched for here: a click starts the search over at once."""
@@ -278,7 +329,7 @@ class Search:
                 '\ttext = "[PatternItem.GetType]"\n}\nblockoverride "hearsay_trait_search_click" {\n'
                 + "".join(f'\tonclick = "[{s}]"\n' for s in clicks) + "}\n")
 
-    def patches(self, context: str, cell: tuple[int, int], item: str) -> list:
+    def patches(self, context: str, cell: tuple[int, int], row: str) -> list:
         """What every window needs. `context` = its CharacterSelectionList, when the window itself has none."""
         steps = self.steps()
         if context:
@@ -286,19 +337,34 @@ class Search:
         end = f'\n\t\ton_start = "[{run(f"hearsay_{self.kind}_begin")}]"'
         return [
             (r"(name = _show\s*\n\s*using = Animation_FadeIn_Quick)", 1,
-             lambda m: m.group(1) + "".join(f'\n\t\ton_start = "[{s}]"' for s in self.restart)),
+             lambda m: m.group(1) + "".join(
+                 f'\n\t\ton_start = "[{s}]"' for s in (f"GetVariableSystem.Clear( '{self.skill}' )", *self.restart))),
             (r"(name = _hide\s*\n\s*using = Animation_FadeOut_Quick)", 1, lambda m: m.group(1) + end),
             (r"\n\tvbox = \{\s*\n\s*using = Window_Margins", 1, lambda m: "\n" + steps + m.group(0)),
             (r'visible = "\[Not\(CharacterSelectionList\.IsBuildingList\)\]"', 1,
-             f'visible = "[And( Not( {BUILDING} ), Not( {self.ours} ) )]"'),
+             f'visible = "[And( Not( {BUILDING} ), {self.engines} )]"'),
             (r'blockoverride "container_implementation" \{', 1, lambda m:
-             self.count() + SORT_OPTIONS + m.group(0) + "\n" + self.grids(cell, item)),
+             self.count() + SORT_OPTIONS + self.buttons() + m.group(0) + "\n" + self.grid(cell, row)),
             (r"\n\twindow_character_filter = \{", 1, lambda m: m.group(0) + "\n" + self.trait_search()),
         ]
 
 
+# The finder's narrower name: it overrides this block in its own window.
+def _row_name(visible: str, key: str) -> str:
+    return (f'\ttext_single = {{\n\t\tvisible = "[{visible}]"\n\t\tusing = Font_Size_Medium\n\t\talign = nobaseline\n'
+            f'\t\ttext = "{key}"\n\t\tfontsize_min = 14\n\t\tmax_width = 300\n\t}}\n')
+
+
+RELATED = "And( Character.HasRelationTo( GetPlayer ), Not( Character.IsPlayer ) )"
+ROW_NAME = ("\nhbox = {\n\tmargin_left = 3\n\tlayoutpolicy_horizontal = expanding\n"
+            + _row_name(RELATED, "CHARACTER_FINDER_NAME_RELATION") + _row_name(f"Not( {RELATED} )", "CHARACTER_FINDER_NAME")
+            + "\texpand = {}\n}\n")
+
+
+FINDER_ROW = ("\t\t\t\t\twidget_character_list_item_finder = {\n\t\t\t\t\t\tsize = { 630 94 }\n"
+              f'\t\t\t\t\t\tblockoverride "character_name_relationship" {{{ROW_NAME}}}\n\t\t\t\t\t}}\n')
 FINDER_SEARCH = Search("finder")
-FINDER = FINDER_SEARCH.patches("", (630, 92), "\t\thearsay_known_list_item = {\n\t\t\tsize = { 630 94 }\n\t\t}\n") + [
+FINDER = FINDER_SEARCH.patches("", (630, 92), FINDER_ROW) + [
     (r'visible = "\[Not\( CharacterSelectionList\.HasItems \)\]"', 1,
      f'visible = "[Or( Not( CharacterSelectionList.HasItems ), {FINDER_SEARCH.empty} )]"'),
     (r'blockoverride "character_count" \{', 1, lambda m:
@@ -311,21 +377,7 @@ UNVEILED = 'blockoverride "hearsay_sort_stranger" { visible = no } blockoverride
 
 
 def picker_row(size: tuple[int, int]) -> str:
-    """The engine's own row for someone in our list, taken from their place in the engine's list.
-
-    Only such a row can be clicked. Should the place be out of date, the row stays empty rather than show another.
-    """
-    spot = f"FixedPointToInt( Scope.GetCharacter.MakeScope.Var('{place('picker')}').GetValue )"
-    size_of = f"GetDataModelSize( {PEOPLE} )"
-    model = (f"DataModelSkipFirst( DataModelFirst( {PEOPLE}, Min_int32( Add_int32( {spot}, '(int32)1' ), {size_of} ) ), "
-             f"Min_int32( {spot}, {size_of} ) )")
-    return (f'\t\twidget = {{\n\t\t\tsize = {{ {size[0]} {size[1]} }}\n\t\t\tvbox = {{\n\t\t\t\tdatamodel = "[{model}]"\n'
-            "\t\t\t\titem = {\n\t\t\t\t\twidget_character_list_item = {\n"
-            f"\t\t\t\t\t\tsize = {{ {size[0]} {size[1]} }}\n"
-            '\t\t\t\t\t\tvisible = "[ObjectsEqual( Scope.GetCharacter, CharacterListItem.GetCharacter )]"\n'
-            # Strangers stand last in no telling order, so there is nothing to veil.
-            f"\t\t\t\t\t\t{UNVEILED}\n"
-            "\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n")
+    return f"\t\t\t\t\twidget_character_list_item = {{\n\t\t\t\t\t\tsize = {{ {size[0]} {size[1]} }}\n\t\t\t\t\t}}\n"
 
 
 # The chosen character is shown above the list with the same row type and must never be veiled.
