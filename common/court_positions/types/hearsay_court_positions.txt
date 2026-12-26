@@ -95,7 +95,14 @@ hearsay_foreign_agent_court_position = {
 		}
 	}
 
-	custom_employer_modifier_description = hearsay_foreign_agent_effect_desc
+	custom_scaling_employer_modifier_description = {
+		terrible = hearsay_foreign_agent_discovery_terrible
+		poor = hearsay_foreign_agent_discovery_poor
+		average = hearsay_foreign_agent_discovery_average
+		good = hearsay_foreign_agent_discovery_good
+		excellent = hearsay_foreign_agent_discovery_excellent
+		range = hearsay_foreign_agent_discovery_range
+	}
 
 	on_court_position_received = {
 		basic_gained_court_position_effect = yes

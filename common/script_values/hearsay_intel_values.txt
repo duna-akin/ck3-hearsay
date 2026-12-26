@@ -13,46 +13,26 @@ hearsay_intel_target_spymaster_intrigue = {
 	}
 }
 
-# Monthly progress of the task (a step is 100). 0 while the network lies low after a discovery.
-hearsay_intel_monthly_progress = {
-	value = 0
-	if = {
-		limit = { NOT = { scope:councillor_liege = { has_variable = hearsay_intel_lying_low } } }
-		add = 15
-		add = scope:councillor.intrigue
-		subtract = {
-			value = hearsay_intel_target_spymaster_intrigue
-			divide = 2
-		}
-		min = 5
-	}
-}
-
-# Root = the player. Intrigue of an available Foreign Agent, 0 if none.
-hearsay_intel_agent_intrigue = {
+# Root = the player. How much an available Foreign Agent cuts the discovery chance: 1 + their
+# aptitude level (0 terrible .. 4 excellent), so 1-5. 0 with no available agent.
+hearsay_intel_agent_cut = {
 	value = 0
 	every_court_position_holder = {
 		type = hearsay_foreign_agent_court_position
 		limit = { is_available_adult = yes }
-		add = intrigue
+		add = 1
+		add = aptitude:hearsay_foreign_agent_court_position
 	}
 }
 
 # Root = the player, with scope:county. Monthly discovery chance in percent.
 hearsay_intel_catch_pct = {
-	value = 3
+	value = 5
 	add = {
 		value = hearsay_intel_target_spymaster_intrigue
 		divide = 5
 	}
-	subtract = {
-		value = hearsay_intel_agent_intrigue
-		divide = 5
-	}
-	if = {
-		limit = { hearsay_intel_has_agent_trigger = no }
-		add = 2
-	}
+	subtract = hearsay_intel_agent_cut
 	min = 1
 	max = 8
 }

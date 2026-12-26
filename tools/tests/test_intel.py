@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import lint  # noqa: E402
 from hearsay_intel import (  # noqa: E402
-    CATCH_MAX, CATCH_MIN, CATCH_NO_AGENT, MAIN_VASSALS, PROGRESS_BASE, PROGRESS_MIN,
+    AGENT_CUTS, CATCH_BASE, CATCH_MAX, CATCH_MIN, MAIN_VASSALS, PROGRESS_BASE, PROGRESS_MIN,
     catch_pct, monthly_progress, months_per_step,
 )
 
@@ -54,15 +54,20 @@ class TestIntel(unittest.TestCase):
         self.assertEqual(monthly_progress(0, 40, False), PROGRESS_MIN)
 
     def test_catch_chance(self):
-        self.assertEqual(catch_pct(10, 10), 3)
-        self.assertEqual(catch_pct(20, 5), 1)
-        self.assertEqual(catch_pct(None, 10), 7)
-        self.assertEqual(catch_pct(None, 30), 8)
+        self.assertEqual(catch_pct(None, 10), 7)   # nameless informants
+        self.assertEqual(catch_pct(2, 10), 4)      # average agent
+        self.assertEqual(catch_pct(4, 10), 2)      # excellent agent
+        self.assertEqual(catch_pct(4, 0), 1)       # floor
+        self.assertEqual(catch_pct(None, 30), 8)   # cap
+        self.assertEqual(AGENT_CUTS, (1, 2, 3, 4, 5))
 
     def test_script_values_match_mirror(self):
         body = values()
-        self.assertIn(f"add = {PROGRESS_BASE}", body["hearsay_intel_monthly_progress"])
-        self.assertIn(f"min = {PROGRESS_MIN}", body["hearsay_intel_monthly_progress"])
+        t = tasks()["task_hearsay_gather_intel"]
+        self.assertIn(f"value = {PROGRESS_BASE}", t)
+        self.assertIn(f"min = {PROGRESS_MIN}", t)
+        self.assertIn(f"value = {CATCH_BASE}", body["hearsay_intel_catch_pct"])
+        self.assertIn("add = aptitude:hearsay_foreign_agent_court_position", body["hearsay_intel_agent_cut"])
         self.assertIn(f"min = {CATCH_MIN}", body["hearsay_intel_catch_pct"])
         self.assertIn(f"max = {CATCH_MAX}", body["hearsay_intel_catch_pct"])
 
@@ -120,8 +125,11 @@ class TestIntel(unittest.TestCase):
 
     def test_progress_uses_value_and_lying_low(self):
         t = tasks()["task_hearsay_gather_intel"]
-        self.assertIn("hearsay_intel_monthly_progress", t)
-        self.assertIn("has_variable = hearsay_intel_lying_low", values()["hearsay_intel_monthly_progress"])
+        self.assertIn("has_variable = hearsay_intel_lying_low", t)
+        for key in ("hearsay_intel_progress_base", "SCALED_COUNCILLOR_INTRIGUE_VALUE",
+                    "hearsay_intel_progress_theirs", "hearsay_intel_progress_lying_low"):
+            self.assertIn(f"desc = {key}", t)
+        self.assertNotIn("hearsay_intel_monthly_progress", values())
 
     def test_task_ends_when_done(self):
         t = tasks()["task_hearsay_gather_intel"]
@@ -221,11 +229,20 @@ class TestIntel(unittest.TestCase):
         p = positions()["hearsay_foreign_agent_court_position"]
         for n in (2, 4, 6, 8, 10):
             self.assertIn(f"enemy_hostile_scheme_success_chance_add = -{n}", p)
-        self.assertIn("custom_employer_modifier_description = hearsay_foreign_agent_effect_desc", p)
+        self.assertIn("custom_scaling_employer_modifier_description = {", p)
+        self.assertNotIn("custom_employer_modifier_description", p)
         yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
-        self.assertIn(" hearsay_foreign_agent_effect_desc:", yml)
-        # the shown numbers must match the formula
-        self.assertIn(f"{CATCH_NO_AGENT}%", yml.split(" hearsay_foreign_agent_effect_desc:")[1].splitlines()[0])
+        for level, cut in zip(("terrible", "poor", "average", "good", "excellent"), AGENT_CUTS):
+            self.assertIn(f"hearsay_foreign_agent_discovery_{level}", p)
+            line = yml.split(f" hearsay_foreign_agent_discovery_{level}:")[1].splitlines()[0]
+            self.assertIn(f"-{cut}%", line)
+        self.assertIn(f"-{AGENT_CUTS[0]}% to -{AGENT_CUTS[-1]}%", yml.split(" hearsay_foreign_agent_discovery_range:")[1].splitlines()[0])
+
+    def test_task_flavor_text(self):
+        yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
+        desc = yml.split(" task_hearsay_gather_intel_desc:")[1].splitlines()[0]
+        self.assertGreater(len(desc), 200)
+        self.assertNotIn("Never gives certainty", yml)
 
     def test_agent_icon_is_sealed_letters(self):
         G = pathlib.Path.home() / ".local/share/Steam/steamapps/common/Crusader Kings III/game/gfx/interface/icons/court_position_types"

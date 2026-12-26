@@ -74,11 +74,31 @@ task_hearsay_gather_intel = {
 		}
 	}
 
+	# Monthly progress (a report is 100). Mirrored by tools/hearsay_intel.py monthly_progress.
 	progress = {
 		value = 0
-		add = {
-			value = hearsay_intel_monthly_progress
-			desc = hearsay_intel_progress_desc
+		if = {
+			limit = { scope:councillor_liege = { has_variable = hearsay_intel_lying_low } }
+			add = {
+				value = 0
+				desc = hearsay_intel_progress_lying_low
+			}
+		}
+		else = {
+			add = {
+				value = 15
+				desc = hearsay_intel_progress_base
+			}
+			add = {
+				value = scope:councillor.intrigue
+				desc = SCALED_COUNCILLOR_INTRIGUE_VALUE
+			}
+			add = {
+				value = hearsay_intel_target_spymaster_intrigue
+				multiply = -0.5
+				desc = hearsay_intel_progress_theirs
+			}
+			min = 5
 		}
 	}
 
