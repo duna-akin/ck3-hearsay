@@ -14,7 +14,7 @@ behind each feature.
 | 1.2.0 | Gather Intelligence spymaster task, Foreign Agent position, side effects | on `main`, pushed |
 | 1.2.1 | Battles teach about every enemy ruler, side totals in K | on `main`, pushed |
 | 1.3.0 | Hidden traits and personalities, revealed in layers | on `main`, pushed |
-| 1.3.1 | Character search and skill sorting cannot reveal what is hidden | on `feat/finder-filter`, not yet seen in game |
+| 1.3.1 | Character search and skill sorting cannot reveal what is hidden | on `feat/finder-filter`; first try failed in game (filters ignored, rows too wide), redone, not yet seen |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`. Work is on `main`; feature branches were merged and deleted.
@@ -144,23 +144,26 @@ knowledge:
 - The "?" is drawn beneath the real icon, so a failed condition looks like the unmodded game.
 - `tools/hearsay_traits.py` holds one line of hearsay per personality trait. A rumor taking certainty from 2 to 3
   tells one of them.
-- Character search: traits of any layer cannot be searched for (`HearsayTraitSearch`), and the sexuality filter is
-  hidden. The search widget is shared, so this also applies to lists of the player's own people.
-- Sorting by skill (`tools/gen_sort.py`): the engine sorts by true skill and scripts cannot change that.
-  - The finder shows its own lists instead (`hearsay_sorted_desc`/`_asc` on the player), built by the
-    `hearsay_sort_<skill>` scripted GUIs when a skill sort starts: people with certainty 1+, ordered by the middle
-    of the range shown. The finder's filters do not apply to them.
+- Searching by a trait and sorting by a skill: the engine uses the truth and scripts cannot change that.
+  - The character finder shows its own list while a hidden trait is searched for or a skill sorts it (`OURS` in
+    `tools/gui_patches.py`). The engine still applies every filter; invisible widgets then hand each result that is
+    not a stranger to scripted GUIs (`tools/gen_sort.py`), which keep those known well enough for every trait
+    searched for (`hearsay_search_cert`) and order them by the middle of the range shown.
+  - The steps run on GUI variables: `hearsay_ready` (list settled), `hearsay_trait` (a hidden trait is searched for),
+    `hearsay_found` (results collected). Any change of the engine's list clears the first and last and starts over.
+  - Other windows using the search widget cannot search for hidden traits (`HearsayTraitSearch`). The sexuality
+    filter is hidden everywhere.
   - Other lists using the shared rows keep the engine's order and veil strangers while sorted by a skill. The
     chosen character above the list is exempt (`CHOSEN_ROW`).
   - `CHARACTER_<SKILL>` texts show the grade too (vanilla printed the true skill in the title window).
-- Accepted leaks: presets saved earlier with a trait, skill sorting in windows with their own row layout, the vassal stance filter, interaction acceptance reasons, event text.
+- Accepted leaks: presets with a trait outside the finder, skill sorting in windows with their own row layout, the vassal stance filter, interaction acceptance reasons, event text.
 - Seen in game on 2026-12-26 with no Hearsay errors in `error.log`: character window, "?" tooltip, finder list. The
   finder was a bit slow; the veil now checks the layer before the certainty (speed not yet re-checked).
 
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 135 tests
+cd tools && python3 -m unittest discover -s tests   # 138 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)

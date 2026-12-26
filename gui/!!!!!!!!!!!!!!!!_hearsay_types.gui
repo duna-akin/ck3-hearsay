@@ -672,47 +672,28 @@ type hearsay_known_list_item = widget {
 							}
 
 							block "character_name_relationship" {
-								hbox = {
-									margin_left = 3
-									layoutpolicy_horizontal = expanding
-									maximumsize = { 338 -1 }
-
-									text_single = {
-										using = Font_Size_Medium
-										align = nobaseline
-										text = "[Character.GetUINameNoTooltip|U]"
-										fontsize_min = 14
-										block "character_name_width" {
-											max_width = 300
-										}
-									}
-
-									block "character_relation"
-									{
-										hbox = {
-											visible = "[And(Character.HasRelationTo( GetPlayer ), Not(Character.IsPlayer))]"
-
-											text_single = {
-												raw_text = "•"
-												align = nobaseline
-												margin = { 5 0 }
-											}
-
-											text_single = {
-												name = "character_relation"
-												text = "[Character.GetRelationToString( GetPlayer )]"
-												tooltip = "EXTENDED_RELATIONS_TOOLTIP"
-												default_format = "#low"
-												align = nobaseline
-												fontsize_min = 14
-												max_width = 180
-											}
-										}
-									}
-
-									expand = {}
-								}
-							}
+hbox = {
+	margin_left = 3
+	layoutpolicy_horizontal = expanding
+	text_single = {
+		visible = "[And( Character.HasRelationTo( GetPlayer ), Not( Character.IsPlayer ) )]"
+		using = Font_Size_Medium
+		align = nobaseline
+		text = "CHARACTER_FINDER_NAME_RELATION"
+		fontsize_min = 14
+		max_width = 300
+	}
+	text_single = {
+		visible = "[Not( And( Character.HasRelationTo( GetPlayer ), Not( Character.IsPlayer ) ) )]"
+		using = Font_Size_Medium
+		align = nobaseline
+		text = "CHARACTER_FINDER_NAME"
+		fontsize_min = 14
+		max_width = 300
+	}
+	expand = {}
+}
+}
 							hbox = {
 								using = character_age_or_death_text
 							}
@@ -895,7 +876,7 @@ type icon_trait = container
 
 		container = {
 	name = "hearsay_unknown_trait"
-	visible = "[Not( StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitVeil') ) )]"
+	block "hearsay_trait_unknown" { visible = "[Not( StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitVeil') ) )]" }
 	alwaystransparent = yes
 	tooltip = "[GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitVeil')]"
 	block "tooltip_placement"
@@ -912,7 +893,7 @@ type icon_trait = container
 }
 container = {
 	name = "hearsay_known_trait"
-	visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitVeil') )]"
+	block "hearsay_trait_known" { visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitVeil') )]" }
 trait_icon_base = {
 			name = "normal_trait"
 			visible = "[Not( Or( Or( Or( Trait.IsGenetic, Trait.IsInheritable ), Rite.IsTraitVirtue( Trait.Self ) ), Rite.IsTraitSin( Trait.Self ) ) )]"
@@ -1234,8 +1215,11 @@ type window_character_filter = window {
 											size = { 0 52 }
 
 											default_format = "#low"
-											enabled = "[Or3( PatternItem.IsSelected, Not( PatternItem.IsTrait ), StringIsEmpty( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'trait', PatternItem.GetTrait.MakeScope ).Custom('HearsayTraitSearch') ) )]"
+											block "hearsay_trait_search" {
+enabled = "[Or3( PatternItem.IsSelected, Not( PatternItem.IsTrait ), StringIsEmpty( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'trait', PatternItem.GetTrait.MakeScope ).Custom('HearsayTraitSearch') ) )]"
+}
 onclick = "[PatternItem.OnClick]"
+block "hearsay_trait_search_click" {}
 											onclick = "[CharacterSelectionList.ClearPattern]"
 											onclick = "[CharacterSelectionList.ApplyFiltersSort]"
 
@@ -1284,7 +1268,7 @@ onclick = "[PatternItem.OnClick]"
 													margin_left = 5
 													spacing = 5
 
-													icon_trait = {
+													icon_trait = { blockoverride "hearsay_trait_unknown" { visible = no } blockoverride "hearsay_trait_known" {}
 														blockoverride "faith_context"
 														{
 															datacontext = "[GetPlayer.GetFaith]"
@@ -1314,7 +1298,9 @@ onclick = "[PatternItem.OnClick]"
 													}
 
 													text_single = {
-														text = "[Select_CString( StringIsEmpty( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'trait', PatternItem.GetTrait.MakeScope ).Custom('HearsayTraitSearch') ), PatternItem.GetType, Localize('hearsay_trait_search_closed') )]"
+														block "hearsay_trait_search_type" {
+text = "[Select_CString( StringIsEmpty( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'trait', PatternItem.GetTrait.MakeScope ).Custom('HearsayTraitSearch') ), PatternItem.GetType, Localize('hearsay_trait_search_closed') )]"
+}
 														align = nobaseline
 													}
 

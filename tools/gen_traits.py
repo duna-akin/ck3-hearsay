@@ -84,7 +84,7 @@ def patch_icon_trait(text: str) -> str:
     veil = (
         "container = {\n"
         '\tname = "hearsay_unknown_trait"\n'
-        f'\tvisible = "[Not( {TRAIT_KNOWN} )]"\n'
+        f'\tblock "hearsay_trait_unknown" {{ visible = "[Not( {TRAIT_KNOWN} )]" }}\n'
         "\talwaystransparent = yes\n"
         f'\ttooltip = "[{VEIL}]"\n'
         '\tblock "tooltip_placement"\n\t{\n\t\tusing = tooltip_se\n\t}\n'
@@ -92,7 +92,8 @@ def patch_icon_trait(text: str) -> str:
         f'\t\ttexture = "{ICON}"\n\t}}\n'
         "}\n"
     )
-    known = f'container = {{\n\tname = "hearsay_known_trait"\n\tvisible = "[{TRAIT_KNOWN}]"\n'
+    known = (f'container = {{\n\tname = "hearsay_known_trait"\n'
+             f'\tblock "hearsay_trait_known" {{ visible = "[{TRAIT_KNOWN}]" }}\n')
     return text[:at] + veil + known + text[at:].rstrip()[:-1] + "}\n}"
 
 
@@ -110,15 +111,23 @@ SEARCHABLE = ("StringIsEmpty( GuiScope.SetRoot( GetPlayer.MakeScope )"
 
 
 def patch_character_filter(text: str) -> str:
-    """Traits that can be hidden cannot be searched for; one already chosen can still be removed."""
+    """Traits that can be hidden cannot be searched for; one already chosen can still be removed.
+
+    The character finder overrides the blocks: it shows only those known to have the trait (gui_patches.FINDER).
+    """
     name = "window_character_filter"
     text = _sub(name, text, r'onclick = "\[PatternItem\.OnClick\]"', 1,
-                f'enabled = "[Or3( PatternItem.IsSelected, Not( PatternItem.IsTrait ), {SEARCHABLE} )]"\n'
-                r"\g<0>")
+                'block "hearsay_trait_search" {\n'
+                f'enabled = "[Or3( PatternItem.IsSelected, Not( PatternItem.IsTrait ), {SEARCHABLE} )]"\n}}\n'
+                r"\g<0>" '\nblock "hearsay_trait_search_click" {}')
+    # No character here to know the trait of: checking one fills the error log and slows the window.
+    text = _sub(name, text, r"icon_trait = \{", 1,
+                r'\g<0> blockoverride "hearsay_trait_unknown" { visible = no } blockoverride "hearsay_trait_known" {}')
     return _sub(name, text, r'(text = "\[PatternItem\.GetTrait\.GetNameNoTooltip\( Character\.Self \)\]".*?)'
                             r'text = "\[PatternItem\.GetType\]"', 1,
-                lambda m: m.group(1) + f'text = "[Select_CString( {SEARCHABLE}, PatternItem.GetType, '
-                                       "Localize('hearsay_trait_search_closed') )]\"")
+                lambda m: m.group(1) + 'block "hearsay_trait_search_type" {\n'
+                                       f'text = "[Select_CString( {SEARCHABLE}, PatternItem.GetType, '
+                                       "Localize('hearsay_trait_search_closed') )]\"\n}")
 
 
 def patch_filter_item(text: str) -> str:
@@ -139,6 +148,17 @@ def patch_list_row(name: str, text: str) -> str:
         + f'\n\t\t\tblock "hearsay_sort_known" {{\n\t\t\t\tvisible = "[Not( {STRANGER} )]"\n\t\t\t}}'))
 
 
+def _row_name(visible: str, key: str) -> str:
+    return (f'\ttext_single = {{\n\t\tvisible = "[{visible}]"\n\t\tusing = Font_Size_Medium\n\t\talign = nobaseline\n'
+            f'\t\ttext = "{key}"\n\t\tfontsize_min = 14\n\t\tmax_width = 300\n\t}}\n')
+
+
+RELATED = "And( Character.HasRelationTo( GetPlayer ), Not( Character.IsPlayer ) )"
+ROW_NAME = ("\nhbox = {\n\tmargin_left = 3\n\tlayoutpolicy_horizontal = expanding\n"
+            + _row_name(RELATED, "CHARACTER_FINDER_NAME_RELATION") + _row_name(f"Not( {RELATED} )", "CHARACTER_FINDER_NAME")
+            + "\texpand = {}\n}\n")
+
+
 def patch_finder_row(text: str) -> str:
     """The veiled row, and a copy of it for our own sorted lists, whose items are plain characters."""
     name = "widget_character_list_item_finder"
@@ -151,6 +171,10 @@ def patch_finder_row(text: str) -> str:
         (r"widget_list_claims = \{\}", 1, ""),
     ):
         own = _sub(name, own, regex, count, repl)
+    # The finder's narrower name (it overrides this block in its own window); else long names push the row too wide.
+    own = _sub(name, own, r'block "character_name_relationship" \{.*?\n(\t+)hbox = \{\s*using = character_age', 1,
+               lambda m: f'block "character_name_relationship" {{{ROW_NAME}}}\n{m.group(1)}hbox = {{\n'
+                         f"{m.group(1)}\tusing = character_age")
     if "CharacterListItem" in own:
         raise PatchError(f"{name}: still needs a CharacterListItem")
     return patch_list_row(name, text) + f"\n# Copy of {name} for characters in a script list\n" + own

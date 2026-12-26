@@ -84,20 +84,54 @@ class TestSort(unittest.TestCase):
             self.assertEqual(evaluate(f"hearsay_code_{skill}", env),
                              gen_loc.display_code(env["hearsay_state"], frame, v))
 
-    def test_unknown_people_are_never_listed(self):
+    def test_only_people_known_well_enough_are_listed(self):
         guis = lint.top_level_blocks(gen_sort.build_guis())
-        self.assertEqual(list(guis), [f"hearsay_sort_{s}" for s in gen_sort.SKILLS])
-        for body in guis.values():
-            self.assertEqual(len(re.findall(r"limit = \{\s*is_alive = yes\s*hearsay_cert >= 1\s*\}", body)), 2)
+        for name in ["none", *gen_sort.SKILLS]:
+            body = guis[f"hearsay_sort_{name}"]
+            lists = body.count("variable = hearsay_found")
+            self.assertEqual(lists, 1 if name == "none" else 2)
+            self.assertEqual(len(re.findall(
+                r"limit = \{\s*hearsay_cert >= 1\s*hearsay_cert >= root\.var:hearsay_search_cert\s*\}", body)), lists)
 
-    def test_finder_shows_our_lists_while_sorting(self):
+    def test_search_asks_for_the_certainty_that_reveals_the_trait(self):
+        veil = lint.top_level_blocks((ROOT / "common/customizable_localization/hearsay_trait_loc.txt")
+                                     .read_text(encoding="utf-8-sig"))["HearsayTraitVeil"]
+        body = lint.top_level_blocks(gen_sort.build_guis())["hearsay_finder_trait"]
+        rules = re.findall(r"hearsay_trait_(\w+)_trigger = yes\s+hearsay_cert < (\d)", veil)
+        self.assertEqual(len(rules), 3)
+        self.assertEqual(rules, re.findall(r"hearsay_trait_(\w+)_trigger = yes\s+var:hearsay_search_cert < (\d)", body))
+        self.assertEqual([c for _, c in rules], re.findall(r"value = (\d)", body))
+
+    def test_finder_filters_through_the_engine_then_shows_our_list(self):
         text = (ROOT / "gui/window_character_finder.gui").read_text(encoding="utf-8")
-        for i, skill in enumerate(gen_sort.SKILLS):
-            self.assertRegex(text, rf"IsSortingBySkill\('\(int32\){i}'\)\]\"\s*\n\s*state = \{{\s*name = _show\s*"
-                                   rf"on_start = \"\[GetScriptedGui\('hearsay_sort_{skill}'\)")
-        self.assertIn(f"And( Not(CharacterSelectionList.IsBuildingList), Not( {gui_patches.SKILL_SORT} ) )", text)
+        self.assertEqual(text.count("{"), text.count("}"))
+        defined = set(lint.top_level_blocks(gen_sort.build_guis()))
+        self.assertEqual(set(re.findall(r"GetScriptedGui\('(\w+)'\)", text)), defined)
+        self.assertIn(f"And( Not(CharacterSelectionList.IsBuildingList), Not( {gui_patches.OURS} ) )", text)
+        self.assertEqual(text.count('datamodel = "[CharacterSelectionList.GetList]"'), 2)
         for name in gen_sort.LISTS.values():
             self.assertIn(f"GetPlayer.MakeScope.GetList('{name}')", text)
+        self.assertEqual(text.count("name = hearsay_collect\n"), 1)
+        self.assertEqual(text.count("PdxGuiTriggerAllAnimations('hearsay_collect')"), 1)
+        self.assertIn("And3( GetVariableSystem.Exists( 'hearsay_ready' ), PatternItem.IsTrait, PatternItem.IsSelected )", text)
+        # Every flag that is waited for is set somewhere.
+        self.assertEqual(set(re.findall(r"Exists\( '(\w+)' \)", text)),
+                         set(re.findall(r"Set\( '(\w+)', 'yes' \)", text)))
+
+    def test_finder_overrides_blocks_that_exist(self):
+        types = (ROOT / gen_traits.TYPES_FILE).read_text(encoding="utf-8")
+        search = gen_traits.extract_type(types, "window_character_filter")
+        for name in re.findall(r'blockoverride "(\w+)"', gui_patches.TRAIT_SEARCH):
+            self.assertEqual(search.count(f'block "{name}"'), 1, name)
+        icon = gen_traits.extract_type(types, "icon_trait")
+        for name in ("hearsay_trait_unknown", "hearsay_trait_known"):
+            self.assertIn(f'blockoverride "{name}"', search)
+            self.assertEqual(icon.count(f'block "{name}"'), 1)
+
+    def test_own_row_has_the_finders_name(self):
+        row = gen_traits.extract_type((ROOT / gen_traits.TYPES_FILE).read_text(encoding="utf-8"), "hearsay_known_list_item")
+        self.assertIn("CHARACTER_FINDER_NAME_RELATION", row)
+        self.assertNotIn("GetRelationToString", row)
 
     def test_shared_rows_veil_strangers(self):
         text = (ROOT / gen_traits.TYPES_FILE).read_text(encoding="utf-8")
