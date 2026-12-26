@@ -15,7 +15,7 @@ behind each feature.
 | 1.2.1 | Battles teach about every enemy ruler, side totals in K | on `main`, pushed |
 | 1.3.0 | Hidden traits and personalities, revealed in layers | on `main`, pushed |
 | 1.3.1 | Character search and skill sorting cannot reveal what is hidden | merged; seen in game |
-| 1.3.2 | The same for the marriage and concubine windows; sorting by a skill keeps strangers, at the bottom | on `feat/marriage-lists`; marriage window seen in game, finder change not yet |
+| 1.3.2 | The same for the marriage and concubine windows; sorting by a skill keeps strangers, at the bottom; no tooltip or list prints true values | on `feat/marriage-lists`; marriage window seen in game, finder change not yet |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`. Work is on `main`; feature branches were merged and deleted.
@@ -88,7 +88,7 @@ knowledge:
   - `common/script_values/` range values;
   - `common/customizable_localization/hearsay_mil_loc.txt`, the `HearsayMil*` custom loc;
   - `localization/replace/english/zzz_hearsay_mil_lines_l_english.yml`;
-  - six GUI copies under `gui/`, built from the winning base files listed in `tools/gui_bases.json` (SHA-pinned)
+  - the GUI copies under `gui/`, built from the winning base files listed in `tools/gui_bases.json` (SHA-pinned)
     plus anchored regex patches in `tools/gui_patches.py`.
 - Ranges use K format: under 1000 plain, 1000–9999 one decimal K, 10000 and up whole K. War-overview side
   totals use the same format through `HearsayMilAttackers` / `HearsayMilDefenders`.
@@ -168,14 +168,25 @@ knowledge:
   - Other lists using the shared rows keep the engine's order and veil strangers while sorted by a skill. The
     chosen character above the list is exempt (`CHOSEN_ROW`).
   - `CHARACTER_<SKILL>` texts show the grade too (vanilla printed the true skill in the title window).
-- Accepted leaks: true strength of pinned characters in the outliner and in the ledger, presets with a trait outside the finder, skill sorting in windows with their own row layout, the vassal stance filter, interaction acceptance reasons, event text.
+- True values printed by the game or another mod (skills, prowess, personality, strength, and breakdowns that name
+  traits or exact skills) are replaced by the rules in `tools/masks.py`:
+  - in texts: `zzz_hearsay_masked_lines_l_english.yml`, made by `gen_traits.py masked`;
+  - in GUI types: `MASKED` in `gen_traits.py`. A type that uses `@constants` of its file needs the whole file instead;
+  - in whole windows: entries with `masked` in `gui_patches.PATCHES`.
+  - `tools/tests/test_masks.py` scans every live window and text of the playset. After a mod update, a failure there
+    names the new leak. Windows that only show people the player always knows are listed in `OWN_PEOPLE`.
+  - An opinion line names a trait only when `HearsayTraitSeen` says that they have it and the player knows it.
+- Accepted leaks: strength totals of houses, faiths and confederations, a commander's advantage number, a commander's
+  traits on the army tooltip, presets with a trait outside the finder, skill sorting in windows with their own row
+  layout, the vassal stance filter, interaction acceptance reasons, conditions such as "has the trait", event text that
+  names a trait.
 - Seen in game on 2026-12-26 with no Hearsay errors in `error.log`: character window, "?" tooltip, finder list. The
   finder was a bit slow; the veil now checks the layer before the certainty (speed not yet re-checked).
 
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 148 tests
+cd tools && python3 -m unittest discover -s tests   # 155 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)
