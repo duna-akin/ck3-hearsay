@@ -10,8 +10,23 @@ HearsayMilStrength = {
 		localization_key = hearsay_mil_unknown
 	}
 	text = {
+		trigger = { hearsay_mil_high >= 10000 }
+		localization_key = hearsay_mil_range_k0
+	}
+	text = {
+		trigger = { hearsay_mil_high >= 1000 }
+		localization_key = hearsay_mil_range_k1
+	}
+	text = {
 		fallback = yes
 		localization_key = hearsay_mil_range
+	}
+}
+HearsayMilIntelLine = {
+	type = character
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_intel_line
 	}
 }
 HearsayMilLevelName = {

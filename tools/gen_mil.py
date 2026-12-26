@@ -143,6 +143,13 @@ def build_values() -> str:
         "hearsay_mil_high_raw = {\n\tvalue = hearsay_mil_s\n\tmultiply = hearsay_mil_high_factor\n}",
         _rounded_block("hearsay_mil_low", "hearsay_mil_low_raw", "floor", "hearsay_mil_s"),
         _rounded_block("hearsay_mil_high", "hearsay_mil_high_raw", "ceiling", "hearsay_mil_s"),
+        "# Bounds in thousands for the K display (see hearsay_mil.fmt_range): low down, high up.",
+        "hearsay_mil_k_low = {\n\tvalue = hearsay_mil_low\n"
+        "\tif = { limit = { hearsay_mil_high >= 10000 } divide = 1000 floor = yes }\n"
+        "\telse = { divide = 100 floor = yes divide = 10 }\n}",
+        "hearsay_mil_k_high = {\n\tvalue = hearsay_mil_high\n"
+        "\tif = { limit = { hearsay_mil_high >= 10000 } divide = 1000 ceiling = yes }\n"
+        "\telse = { divide = 100 ceiling = yes divide = 10 }\n}",
         "# War sides (root = war): sums of members' bounds; exact only if every member is exact.",
     ]
     for side, it in (("attackers", "every_war_attacker"), ("defenders", "every_war_defender")):
@@ -264,14 +271,21 @@ def build_loc() -> tuple[str, dict[str, str]]:
         "hearsay_mil_exact": "[ROOT.Char.GetMilitaryStrengthText]",
         "hearsay_mil_unknown": "#weak ?#!",
         "hearsay_mil_range": SV.format("hearsay_mil_low") + "-" + SV.format("hearsay_mil_high"),
+        "hearsay_mil_range_k1": SV.format("hearsay_mil_k_low").replace("|0]", "|1]") + "-"
+        + SV.format("hearsay_mil_k_high").replace("|0]", "|1]") + "K",
+        "hearsay_mil_range_k0": SV.format("hearsay_mil_k_low") + "-" + SV.format("hearsay_mil_k_high") + "K",
+        "hearsay_mil_intel_line": "#S Intelligence:#! [ROOT.Char.Custom('HearsayMilLevelName')]",
         "hearsay_mil_quality_unknown": "Nothing is known of their forces.",
     }
     blocks = [
         _custom("HearsayMilStrength", "character", [
             ("hearsay_mil_level >= 4", "hearsay_mil_exact"),
             ("hearsay_mil_level <= 0", "hearsay_mil_unknown"),
+            ("hearsay_mil_high >= 10000", "hearsay_mil_range_k0"),
+            ("hearsay_mil_high >= 1000", "hearsay_mil_range_k1"),
             ("", "hearsay_mil_range"),
         ]),
+        _custom("HearsayMilIntelLine", "character", [("", "hearsay_mil_intel_line")]),
     ]
     names = []
     for level, words in LEVEL_NAMES.items():

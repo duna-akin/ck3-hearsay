@@ -98,13 +98,22 @@ class TestGui(unittest.TestCase):
             width = int(re.search(r"max_width = (\d+)", est).group(1))
             self.assertLessEqual(20 + 3 + width, 72, rel)
 
-    def test_declare_war_hides_enemy_box_for_estimates(self):
+    def test_declare_war_estimate_mirrors_our_box(self):
         text = (ROOT / "gui/interaction_declare_war.gui").read_text(encoding="utf-8")
+        exact = gui_patches.lvl(gui_patches.DEF)
         box = text[text.index('name = "enemy_army"'):][:200]
-        self.assertIn(f'visible = "[{gui_patches.lvl(gui_patches.DEF)}]"', box)
-        self.assertNotIn(f"text = \"[{gui_patches.DEF}.Custom('HearsayMilStrength')]\"", text)
-        cmp = text[text.index('name = "comparison_text"'):][:2500]
-        self.assertIn(f"tooltip = \"[{gui_patches.DEF}.Custom('HearsayMilQuality')]\"", cmp)
+        self.assertNotIn("visible", box)  # the box stays; its content switches
+        est = text[text.index('name = "hearsay_enemy_estimate"'):][:900]
+        self.assertIn(f'visible = "[Not( {exact} )]"', est)
+        self.assertIn("size = { 30 30 }", est)
+        self.assertIn("using = Font_Size_Medium", est)
+        self.assertIn(f"{gui_patches.DEF}.Custom('HearsayMilStrength')", est)
+        self.assertIn(f"{gui_patches.DEF}.Custom('HearsayMilQuality')", est)
+        spacer = text[text.index('name = "hearsay_balance_spacer"'):][:300]
+        self.assertIn(f'visible = "[Not( {gui_patches.DW_EXACT} )]"', spacer)
+        self.assertIn("size = { 60 60 }", spacer)
+        self.assertIn(f"{gui_patches.DEF}.Custom('HearsayMilIntelLine')", gui_patches.COMPARE)
+        self.assertNotIn("'Their strength", gui_patches.COMPARE)
 
     def test_exact_check_uses_custom_loc(self):
         # In game, a GUI ScriptValue('hearsay_mil_level') read 4 for unknown rulers while the
@@ -125,7 +134,7 @@ class TestGui(unittest.TestCase):
         # the whole condition fail (shown by default). The top-liege test lives in custom loc.
         self.assertEqual(gui_patches.DW_EXACT,
                          "Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilDwExactFlag') ) )")
-        self.assertIn("HearsayMilLevelName", gui_patches.COMPARE)
+        self.assertIn("HearsayMilIntelLine", gui_patches.COMPARE)  # carries HearsayMilLevelName
 
     def test_lint_allows_only_recorded_gui(self):
         self.assertEqual([p for p in lint.lint() if "gui" in p], [])

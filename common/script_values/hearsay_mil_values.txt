@@ -127,6 +127,17 @@ hearsay_mil_high = {
 	else_if = { limit = { hearsay_mil_s >= 100 } divide = 10 ceiling = yes multiply = 10 }
 	else = { ceiling = yes }
 }
+# Bounds in thousands for the K display (see hearsay_mil.fmt_range): low down, high up.
+hearsay_mil_k_low = {
+	value = hearsay_mil_low
+	if = { limit = { hearsay_mil_high >= 10000 } divide = 1000 floor = yes }
+	else = { divide = 100 floor = yes divide = 10 }
+}
+hearsay_mil_k_high = {
+	value = hearsay_mil_high
+	if = { limit = { hearsay_mil_high >= 10000 } divide = 1000 ceiling = yes }
+	else = { divide = 100 ceiling = yes divide = 10 }
+}
 # War sides (root = war): sums of members' bounds; exact only if every member is exact.
 hearsay_mil_attackers_low = {
 	value = 0

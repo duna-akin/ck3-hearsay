@@ -73,10 +73,23 @@ LEFT_RANGE = f"Select_CString( {LEFT_IS_ATT}, {side_range(WO, 'attackers')}, {si
 RIGHT_RANGE = f"Select_CString( {LEFT_IS_ATT}, {side_range(WO, 'defenders')}, {side_range(WO, 'attackers')} )"
 WP = "WarParticipantItem.GetCharacter"
 WD = "WarDeclaredOverviewWindow.GetWar"
-COMPARE = (f"Select_CString( {DW_EXACT}, DeclareWarInteractionWindow.GetMilitaryStrength, "
-           f"Concatenate( 'Their strength (', Concatenate( {DEF}.Custom('HearsayMilLevelName'), "
-           f"Concatenate( '): ', Concatenate( {DEF}.Custom('HearsayMilStrength'), "
-           f"Concatenate( ', ours: ', {ATT}.GetMilitaryStrengthText ) ) ) ) ) )")
+COMPARE = f"Select_CString( {DW_EXACT}, DeclareWarInteractionWindow.GetMilitaryStrength, {DEF}.Custom('HearsayMilIntelLine') )"
+# Defender box content for an estimate, styled like hbox_soldiers_and_quality_small (our side).
+DW_ESTIMATE = (
+    'hbox = {\n\tname = "hearsay_enemy_estimate"\n'
+    f'\tvisible = "[Not( {lvl(DEF)} )]"\n'
+    f'\ttooltip = "[{DEF}.Custom(\'HearsayMilQuality\')]"\n'
+    '\tspacing = 3\n\tlayoutpolicy_vertical = expanding\n'
+    '\ticon = {\n\t\ttexture = "gfx/interface/icons/icon_soldier.dds"\n\t\tsize = { 30 30 }\n\t}\n'
+    f'\ttext_single = {{\n\t\ttext = "[{DEF}.Custom(\'HearsayMilStrength\')]"\n'
+    '\t\tdefault_format = "#high"\n\t\talign = left|nobaseline\n\t\tusing = Font_Size_Medium\n\t}\n'
+    '\texpand = {}\n}\n'
+)
+# Keeps the gap of the hidden balance icon so the two boxes stay apart.
+DW_SPACER = (
+    'widget = {\n\tname = "hearsay_balance_spacer"\n'
+    f'\tvisible = "[Not( {DW_EXACT} )]"\n\tsize = {{ 60 60 }}\n}}\n'
+)
 
 # The strength cell is 72 wide. An estimate gets a 20px icon and a text that shrinks to fit;
 # exact numbers keep the vanilla 30px icon and text.
@@ -115,10 +128,8 @@ PATCHES = {
          + lvl("Character") + ", CharacterListItem.GetMilitaryStrengthTooltip, Character.Custom('HearsayMilQuality') )]\""),
     ],
     "gui/interaction_declare_war.gui": [
-        # Estimates: hide the whole enemy box (it only fits the soldier breakdown); the comparison
-        # line below gives the estimate, with the quality report as its tooltip.
-        add_visible(r'name = "enemy_army"', lvl(DEF)),
-        guard_box(r"DeclareWarInteractionWindow\.GetDefenderCharacter", lvl(DEF), ""),
+        guard_box(r"DeclareWarInteractionWindow\.GetDefenderCharacter", lvl(DEF), DW_ESTIMATE),
+        (r'frame = "\[GuiMilitaryStrength\.GetFrame\]"\s*\n\s*\}', 1, lambda m: m.group(0) + "\n" + DW_SPACER),
         guard_box(r"DeclareWarInteractionWindow\.GetDefenderTopLiegeCharacter", f"Or( Not( {MIGHT_JOIN} ), {lvl(TOP)} )",
                   estimate_text(f"And( {MIGHT_JOIN}, Not( {lvl(TOP)} ) )", f"{TOP}.Custom('HearsayMilStrength')", f"{TOP}.Custom('HearsayMilQuality')")),
         (r'(name = "miv_defender_(?:answering|withheld|betraying)"\s*\n\s*visible = "\[)(.*?)(\]")', 3,

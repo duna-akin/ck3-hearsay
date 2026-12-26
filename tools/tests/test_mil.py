@@ -112,6 +112,28 @@ class TestMilRanges(unittest.TestCase):
         yml = (ROOT / "localization/english/hearsay_mil_l_english.yml").read_text(encoding="utf-8")
         self.assertIn('hearsay_mil_exact: "[ROOT.Char.GetMilitaryStrengthText]"', yml)
         self.assertIn("[ROOT.Char.MakeScope.ScriptValue('hearsay_mil_low')|0]-[ROOT.Char.MakeScope.ScriptValue('hearsay_mil_high')|0]", yml)
+        self.assertIn("[ROOT.Char.MakeScope.ScriptValue('hearsay_mil_k_low')|1]-[ROOT.Char.MakeScope.ScriptValue('hearsay_mil_k_high')|1]K", yml)
+        self.assertIn("[ROOT.Char.MakeScope.ScriptValue('hearsay_mil_k_low')|0]-[ROOT.Char.MakeScope.ScriptValue('hearsay_mil_k_high')|0]K", yml)
+        cl = (ROOT / "common/customizable_localization/hearsay_mil_loc.txt").read_text(encoding="utf-8")
+        block = cl[cl.index("HearsayMilStrength = {"):cl.index("HearsayMilLevelName = {")]
+        self.assertLess(block.index("hearsay_mil_high >= 10000"), block.index("hearsay_mil_high >= 1000 "))
+
+    def test_k_format(self):
+        from hearsay_mil import fmt_range
+        self.assertEqual(fmt_range(360, 900), "360-900")
+        self.assertEqual(fmt_range(1700, 4400), "1.7-4.4K")
+        self.assertEqual(fmt_range(390, 2450), "0.3-2.5K")
+        self.assertEqual(fmt_range(4100, 10500), "4-11K")
+        self.assertEqual(fmt_range(120000, 150000), "120-150K")
+        # Always true: the shown low never exceeds the real low, the shown high never falls short.
+        for lo, hi in ((390, 2450), (4150, 10450), (999, 1001), (12345, 54321)):
+            a, b = fmt_range(lo, hi).rstrip("K").split("-")
+            scale = 1000 if fmt_range(lo, hi).endswith("K") else 1
+            self.assertLessEqual(float(a) * scale, lo)
+            self.assertGreaterEqual(float(b) * scale, hi)
+        body = lint.top_level_blocks(VALUES.read_text(encoding="utf-8"))
+        self.assertIn("floor = yes", body["hearsay_mil_k_low"])
+        self.assertIn("ceiling = yes", body["hearsay_mil_k_high"])
 
     # --- army quality (Task 5) ---
     def test_base_types_from_files(self):

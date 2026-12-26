@@ -204,10 +204,15 @@ window = {
                                 framesize = { 60 60 }
                                 frame = "[GuiMilitaryStrength.GetFrame]"
                             }
+widget = {
+	name = "hearsay_balance_spacer"
+	visible = "[Not( Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilDwExactFlag') ) ) )]"
+	size = { 60 60 }
+}
+
 
                             hbox = {
                                 name = "enemy_army"
-	visible = "[Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilExactFlag') ) )]"
                                 margin_top = 6
                                 margin_bottom = 6
                                 margin_left = 4
@@ -218,7 +223,25 @@ window = {
                                 }
 
                                 vbox = {
-                                    hbox_soldiers_and_quality_small = {
+                                    hbox = {
+	name = "hearsay_enemy_estimate"
+	visible = "[Not( Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilExactFlag') ) ) )]"
+	tooltip = "[DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilQuality')]"
+	spacing = 3
+	layoutpolicy_vertical = expanding
+	icon = {
+		texture = "gfx/interface/icons/icon_soldier.dds"
+		size = { 30 30 }
+	}
+	text_single = {
+		text = "[DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilStrength')]"
+		default_format = "#high"
+		align = left|nobaseline
+		using = Font_Size_Medium
+	}
+	expand = {}
+}
+hbox_soldiers_and_quality_small = {
 	visible = "[Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilExactFlag') ) )]"
                                         datacontext = "[DeclareWarInteractionWindow.GetDefenderCharacter]"
                                         datacontext = "[CharacterItem.GetComposition]"
@@ -337,7 +360,7 @@ window = {
                         text_multi = {
                             name = "comparison_text"
                             visible = "[Not( And( GetGlobalVariable( 'AGOT_is_loaded' ).IsSet, Or( EqualTo_string( SelectLocalization( GetGlobalVariable( 'AGOT_is_loaded' ).IsSet, 'RESCUE_WAR_NAME', '' ), DeclareWarInteractionWindow.GetSelectedCasusBelliItem.GetLabel ), EqualTo_string( SelectLocalization( GetGlobalVariable( 'AGOT_is_loaded' ).IsSet, 'REVENGE_WAR_NAME', '' ), DeclareWarInteractionWindow.GetSelectedCasusBelliItem.GetLabel ) ) ) )]"
-                            text = "[Select_CString( Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilDwExactFlag') ) ), DeclareWarInteractionWindow.GetMilitaryStrength, Concatenate( 'Their strength (', Concatenate( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilLevelName'), Concatenate( '): ', Concatenate( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilStrength'), Concatenate( ', ours: ', DeclareWarInteractionWindow.GetAttackerCharacter.GetCharacter.GetMilitaryStrengthText ) ) ) ) ) )]"
+                            text = "[Select_CString( Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilDwExactFlag') ) ), DeclareWarInteractionWindow.GetMilitaryStrength, DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilIntelLine') )]"
 	tooltip = "[DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilQuality')]"
                             autoresize = yes
                             max_width = 200

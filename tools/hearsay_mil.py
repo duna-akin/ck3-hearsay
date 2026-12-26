@@ -52,6 +52,18 @@ def fmt_short(n: int) -> str:
     return str(int(n))
 
 
+def fmt_range(low: int, high: int) -> str:
+    """Display form of a range, mirrored by HearsayMilStrength: plain below 1000; else one shared K,
+    0.1K steps below 10K, 1K steps above. Low rounds down and high up, so the range stays true."""
+    if high < 1000:
+        return f"{int(low)}-{int(high)}"
+    if high >= 10000:
+        return f"{math.floor(low / 1000)}-{math.ceil(round(high / 1000, 9))}K"
+    a = math.floor(round(low / 100, 9)) / 10
+    b = math.ceil(round(high / 100, 9)) / 10
+    return f"{a:g}-{b:g}K"
+
+
 # Army quality thresholds (shared with the generated script values and custom localization).
 MIX_LOW = 15  # men-at-arms share below this: "mostly levies"
 MIX_HIGH = 40  # up to this: "a mix"; above: "known for their trained soldiers"
