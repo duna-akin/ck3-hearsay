@@ -14,7 +14,7 @@ behind each feature.
 | 1.2.0 | Gather Intelligence spymaster task, Foreign Agent position, side effects | on `main`, pushed |
 | 1.2.1 | Battles teach about every enemy ruler, side totals in K | on `main`, pushed |
 | 1.3.0 | Hidden traits and personalities, revealed in layers | on `main`, pushed |
-| 1.3.1 | Character search and skill sorting cannot reveal what is hidden | on `feat/finder-filter`; trait search, filters and row width seen working; new skill order not yet seen |
+| 1.3.1 | Character search and skill sorting cannot reveal what is hidden | merged; seen in game |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`. Work is on `main`; feature branches were merged and deleted.
