@@ -1,0 +1,233 @@
+# Hearsay — Handover
+
+Hearsay is a Crusader Kings III mod that gives the player imperfect knowledge of other characters. Skills show as
+letter-grade ranges, and foreign army strength shows as estimates. Knowledge improves through rumors, contact,
+war and a spymaster task. Read this file first, then the specs in `docs/superpowers/specs/` for the reasoning
+behind each feature.
+
+## Status (2026-12-26)
+
+| Version | What | State |
+|---|---|---|
+| 1.0.0 | Skills as letter-grade ranges (certainty system) | on `main`, pushed |
+| 1.1.0 | Military intelligence (strength estimates, K format, declare-war UI) | on `main`, pushed |
+| 1.2.0 | Gather Intelligence spymaster task, Foreign Agent position, side effects | on `main`, pushed |
+
+- Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
+  `git@github.com:duna-akin/ck3-hearsay.git`. Work is on `main`; feature branches were merged and deleted.
+- The player tested 1.2.0 in game and approved it ("Ok now it is good"). The last session's `error.log` had no
+  Hearsay errors. All 113 tests pass and lint is OK.
+- The launcher descriptor `../hearsay.mod` (outside the repo) is already at `version="1.2.0"`.
+
+## Environment
+
+- Game: CK3 1.21.2 (All Under Heaven DLC), Linux, Steam.
+  - Vanilla files: `~/.local/share/Steam/steamapps/common/Crusader Kings III/game/`
+  - Workshop: `~/.local/share/Steam/steamapps/workshop/content/1158310/<id>/`
+  - Logs: `~/.local/share/Paradox Interactive/Crusader Kings III/logs/error.log`
+- Playset: "IHC " (note the trailing space), 161 mods, read from the launcher DB by `tools/playset.py`.
+  - IHC - Mega Compatch (3828582426) is at position 158. Hearsay is last, at 160.
+  - More Interactive Vassals (2712590542) supplies the base of our declare-war GUI.
+- Player's game: Wáng Shí Xiāng, ruler of the celestial realm Guó of Shí. He is independent, not a Tang vassal.
+  - The celestial spymaster is called the Grand Censor (key `councillor_spymaster`).
+  - Clean save to test from: `Wang_Shi_Xiang_of_Shi_919_11_24.ck3`.
+  - Do **not** use autosaves from the spike period. They reference a deleted council task, which breaks the
+    spymaster seat on load (see engine lessons).
+- Never edit Workshop files. Override them by copying into this mod.
+
+## How knowledge works (the core model)
+
+Both scales are stored on the observed character as variables and read through script values. The player is
+`global_var:hearsay_player`. If that variable is missing, every value reads as fully known, so the mod fails safe.
+
+**Skill certainty:** `var:hearsay_cert`, read through the value `hearsay_cert`.
+- Levels: 0 Unknown, 1 Faint rumor, 2 Rumored, 3 Reliable account, 4 Known.
+- Range width per level is in `tools/hearsay_ranges.py`, using grades F, D, C, B, A, S.
+- Only `hearsay_set_cert_at_least_effect = { LEVEL = N }` (raise-only) and `hearsay_downgrade_known_effect` may
+  write it. `tools/lint.py` enforces this through `CERT_WRITERS`.
+
+**Military level:** `var:hearsay_mil`, read through the value `hearsay_mil_level`.
+- Levels: 0 Unknown, 1 a faint estimate, 2 an estimate, 3 good intelligence, 4 exact.
+- 4 is never stored. It comes from `hearsay_mil_auto_exact_trigger`: true for the player, the player's
+  vassals-or-below, and the player's lieges.
+- Range ratios and the per-character offset `var:hearsay_mil_u` are in `tools/hearsay_mil.py`.
+- Writers are limited to `MIL_WRITERS`: `hearsay_set_mil_at_least_effect` (caps at 3),
+  `hearsay_mil_inherit_effect`, and `hearsay_mil_baseline_migrate_effect` (the one-time v1.2 lowering).
+
+**Baseline:** `hearsay_refresh_effect` in `common/scripted_effects/hearsay_effects.txt` sets the starting
+knowledge:
+
+| Who | Skill certainty | Military |
+|---|---|---|
+| Rulers in the same top realm | 2 | 2 (was 3 before v1.2) |
+| Neighbouring top lieges | 1 | 1 |
+| Own top liege | 1 | — |
+
+**Hooks** (`common/on_action/hearsay_on_actions.txt`):
+- `hearsay_start_effect` runs on game start, on the player's quarterly pulse and on player change. It runs the
+  refresh and the guarded one-time migration (`global_var:hearsay_v12_migrated`), and starts the weekly ticker
+  event `hearsay.9000`.
+- Other hooks: death, leaving court, and combat end (battles raise military knowledge of the enemy).
+
+## Features and where they live
+
+**Skills (v1)**
+- `localization/replace/english/hearsay_skill_l_english.yml` (about 3000 lines) is **generated** by
+  `tools/gen_loc.py`. It overrides the shared skill loc keys so every skill number goes through the certainty
+  ranges.
+- Rumor events: `hearsay.0001`–`0003` in `events/hearsay_rumor_events.txt`.
+
+**Military (v1.1)**
+- `tools/gen_mil.py` generates:
+  - `common/script_values/` range values;
+  - `common/customizable_localization/hearsay_mil_loc.txt`, the `HearsayMil*` custom loc;
+  - `localization/replace/english/zzz_hearsay_mil_lines_l_english.yml`;
+  - six GUI copies under `gui/`, built from the winning base files listed in `tools/gui_bases.json` (SHA-pinned)
+    plus anchored regex patches in `tools/gui_patches.py`.
+- Ranges use K format: under 1000 plain, 1000–9999 one decimal K, 10000 and up whole K. War-overview side
+  totals stay plain integers.
+- Report events: `hearsay.0011`–`0013`.
+
+**Gather Intelligence (v1.2)**
+- Council task `task_hearsay_gather_intel` (`common/council_tasks/hearsay_council_tasks.txt`):
+  - a spymaster county task aimed at the county's holder (including fellow vassals);
+  - the player only (`is_shown` liege `is_ai = no`, `ai_will_do = 0`).
+- Five reports, each skipped if it would teach nothing. Steps done are stored on the target as
+  `var:hearsay_intel_step`.
+  1. Military → 2
+  2. Ruler skills → 3
+  3. Councillors and primary heir → 3
+  4. Up to 5 strongest landed vassals still below 3 → 3
+  5. Military → 3
+- When nothing is left, the task switches the spymaster to Disrupt Schemes, from either the bar finish or the
+  monthly check.
+- Pace: 15 + spymaster intrigue − ½ × target spymaster intrigue per month, minimum 5, out of 100 per report.
+  The progress tooltip breaks this into Base, the councillor's intrigue, and their spymaster's intrigue halved.
+- Discovery: a monthly roll of 5 + target spymaster intrigue/5 − agent cut, clamped 1–8%. The agent cut is
+  1 + aptitude level (1–5).
+  - The live percentage shows in the task tooltip through `SCOPE.ScriptValue('hearsay_intel_catch_pct')`.
+  - When caught: −25 opinion (`hearsay_caught_spying_opinion`, decays over 5 years) and the network lies low
+    for 3 months (`var:hearsay_intel_lying_low` on the player; no progress and no rolls).
+  - No agent → `hearsay.0021`.
+  - Target is sadistic, callous, paranoid, vengeful or wrathful (`hearsay_intel_cruel_target_trigger`) → the
+    agent is imprisoned, `hearsay.0022`.
+  - Otherwise the agent is sent home with `hearsay_disgraced_agent_modifier` (−2 intrigue, 5 years),
+    `hearsay.0023`.
+  - The tooltip only says "Our Foreign Agent is caught". That was the player's choice: the outcome is not
+    revealed in advance.
+- Side effects, the vanilla way:
+  - Each month, `random_events` rolls with `chance_to_happen = 10`, and there is a 365-day cooldown
+    (`var:hearsay_intel_side_effect_cd`).
+  - Good, for intrigue > `mediocre_skill_rating` (8): `hearsay.0031` Uncover a Secret; `hearsay.0032` Learn of
+    Their Family (spouses and children → certainty 3).
+  - Bad, for intrigue < `high_skill_rating` (15): `hearsay.0033` Wasted Bribes.
+  - Each is weighted with `compare_modifier`, exactly like vanilla chancellor and spymaster tasks.
+- Foreign Agent court position (`common/court_positions/types/hearsay_court_positions.txt`):
+  - player only;
+  - uses the vanilla validity trigger and hooks, and vanilla candidate scoring;
+  - Translator's sealed-letters icon, copied under our key;
+  - shows "Initial Enemy Hostile Scheme Success Chance −2…−10%" and "Chance of discovery while gathering
+    intelligence −1…−5%" per aptitude level, through `custom_scaling_employer_modifier_description`.
+- Formulas are mirrored in `tools/hearsay_intel.py`, and the tests check script against mirror.
+
+## Workflow
+
+```bash
+cd tools && python3 -m unittest discover -s tests   # 113 tests
+python3 tools/lint.py                               # BOMs, writer whitelists, structure
+python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
+python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)
+python3 tools/gen_loc.py                            # regenerate the skill loc replace file
+```
+
+- Every `common/` and `events/` file needs exactly one UTF-8 BOM. Loc files start with BOM + `l_english:`.
+- Generated files are committed. Never hand-edit them; change the generator and regenerate.
+- After a game or mod update, run `check_gui_bases.py`. If it fails, run `gen_mil.py gui`, review the diff, then
+  commit.
+- Every in-game check costs the player a restart. Batch changes, ask for specific screenshots, then read
+  `error.log` yourself (filter out the `ME_GetNomadicCouncilName` noise from another mod).
+- Development docs: specs, plans, and spike results (in the v1.2 plan) are in `docs/superpowers/`.
+
+## Engine lessons learned (hard-won; trust these)
+
+1. **GUI `MakeScope.ScriptValue` can disagree with loc.** For unknown rulers, `hearsay_mil_level` read 4 through
+   GUI `MakeScope.ScriptValue` while the custom loc path read 0. All GUI exact-checks now use custom loc flags:
+   `Not( StringIsEmpty( X.Custom('HearsayMilExactFlag') ) )`. In loc, `SCOPE.ScriptValue` inside a council
+   task's `effect_desc` works and carries the task scopes, as vanilla Find Secrets does.
+2. **GUI `And`/`Or` do not short-circuit.** Touching a missing scope (for example the top liege of an
+   independent ruler) makes the whole expression fail, and a failed `visible` shows the widget. Move such logic
+   into a custom loc with a script trigger (`HearsayMilDwExactFlag`).
+3. **Localization replace order.** Replace files are ordered by their path inside the mod, then by mod. The
+   last one wins. MIV's `localization/replace/english/interactive_replace_*` beat our file until we renamed it
+   to `zzz_hearsay_mil_lines_*`. `tools/playset.py` (`loc_index`) models this order.
+4. **Council tasks.** These facts were confirmed in a spike:
+   - A county task (`task_type_county`, `county_target = all`) works on foreign counties.
+   - In `monthly_on_action`, root = the liege and `scope:county` and `scope:councillor` exist.
+   - `on_finish_task_county` has `scope:county.holder`, and `restart_on_finish` works.
+   - `scope:councillor = { set_council_task = { task_type = task_disrupt_schemes } }` ends our task cleanly.
+   - Vanilla guards `scope:county` in `progress`, because progress is evaluated before a county is picked.
+     Always add `exists = scope:county`.
+   - There is no effect to change task progress.
+   - Only `potential_county` stops a running task. `valid_county` is checked only when the player picks a
+     county.
+5. **Removing a council task key breaks saves.** A save where a councillor was on that task fails with
+   "Failed to read key reference" and the council seat is lost. Never ship and then remove task keys.
+6. **Court positions.**
+   - The icon is `gfx/interface/icons/court_position_types/<position_key>.dds`.
+   - `aptitude:<position>` on the holder gives a level from 0 to 4.
+   - `ai_candidate_score` has no plain character root, so use `court_position_candidate_score_base_value` and
+     `court_position_candidate_aptitude_value`.
+   - Use `base_court_position_validity_trigger = { EMPLOYER = scope:liege }` plus the `basic_*_court_position_effect`
+     hooks.
+7. **Vanilla side-effect pattern.** In the task's `monthly_on_action`:
+   - `random_events` with `chance_to_happen` and a `0` weight entry;
+   - the events gate on `skill > mediocre_skill_rating` (good) or `< high_skill_rating` (bad);
+   - weights use `compare_modifier` with offset `inverted_*_skill_rating`;
+   - a cooldown variable is set in `immediate`;
+   - the tooltip lists the same gates as `triggered_desc` lines under `council_task_possible_side_effects`.
+8. **Script values.**
+   - Inside `every_x = { }` within a script value, `add` counts toward the total.
+   - Use `every_`, not `random_`.
+   - `scope:x.some_value` evaluates the value with that scope as root.
+   - `min`/`max` act as running clamps.
+9. **Celestial government** keeps `councillor_spymaster`, renamed through desc keys. The ministry seats are
+   extra.
+10. **UI sizes.** The character window strength cell is 72px wide. Long ranges overflow, so we use a small icon,
+    shrink-to-fit text and K format.
+
+## Player's preferences (design feedback received)
+
+- Match vanilla presentation exactly:
+  - Court positions show what the current holder gives at their aptitude, not formulas.
+  - Council task tooltips follow the Find Secrets / Bestow Royal Favor layout: "At 100%", a chance line, and
+    possible side effects in green and red by skill.
+  - Read the vanilla code before designing anything similar.
+- Flavor matters, but tooltips must be short and informative. Put flavor in event text and letters.
+- Use non-violent icons for non-violent roles (no daggers).
+- The declare-war screen must look balanced: mirror the player's box rather than shrinking the enemy's.
+- Text must never overflow its cell. Use K for big numbers.
+- Never reveal hidden values through UI side channels (ratios, scales, exact breakdowns).
+- Main purposes: planning wars, then marriages.
+- Commits: Conventional Commits, subject line only, no body or trailers. Prefer several small commits. Merge or
+  push only when the player says so.
+
+## Open items
+
+**Deferred minor findings**
+- Military: `.gen_gui_tmp` is left behind if generation fails.
+- Military: rounding above 100k is unverified in game.
+- Military: `base_types` assumes tab indentation.
+- Military: the battle hook only covers the primary participant.
+- Military: `maa_share` multiplies before dividing.
+- Military: `top_n` is re-evaluated.
+- Military: possible text clipping in some languages.
+- Intel: the step 3 and 4 bodies in `hearsay_intel_effects.txt` are over-indented (cosmetic).
+
+**Offered to the player but not requested**
+- Show the war-overview side totals in K.
+
+**Other projects in the same playset (not Hearsay)**
+- Tang retaliation fix.
+- Estate-move patch.
+- Celestial title-cost mod.
+- Remove the `debug_log` lines from the Unified Send Gift mod.
