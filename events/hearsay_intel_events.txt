@@ -1,0 +1,80 @@
+﻿namespace = hearsay
+
+# Gather Intelligence discoveries, from hearsay_intel_discovered_effect.
+# scope:hearsay_intel_target = the ruler we spied on; scope:hearsay_intel_agent = our Foreign Agent.
+
+# No agent: nameless informants caught.
+hearsay.0021 = {
+	type = character_event
+	title = hearsay.0021.t
+	desc = hearsay.0021.desc
+	theme = intrigue
+	left_portrait = {
+		character = scope:hearsay_intel_target
+		animation = anger
+	}
+	option = {
+		name = hearsay.0021.a
+		custom_tooltip = hearsay_intel_lying_low_tt
+	}
+}
+
+# Agent caught by a cruel or suspicious ruler: imprisoned.
+hearsay.0022 = {
+	type = character_event
+	title = hearsay.0022.t
+	desc = hearsay.0022.desc
+	theme = intrigue
+	left_portrait = {
+		character = scope:hearsay_intel_target
+		animation = anger
+	}
+	right_portrait = {
+		character = scope:hearsay_intel_agent
+		animation = fear
+	}
+	immediate = {
+		revoke_court_position = {
+			recipient = scope:hearsay_intel_agent
+			court_position = hearsay_foreign_agent_court_position
+		}
+		scope:hearsay_intel_target = {
+			imprison = {
+				target = scope:hearsay_intel_agent
+				type = dungeon
+			}
+		}
+	}
+	option = {
+		name = hearsay.0022.a
+		custom_tooltip = hearsay_intel_lying_low_tt
+	}
+}
+
+# Agent caught by anyone else: sent home in disgrace.
+hearsay.0023 = {
+	type = character_event
+	title = hearsay.0023.t
+	desc = hearsay.0023.desc
+	theme = intrigue
+	left_portrait = {
+		character = scope:hearsay_intel_target
+		animation = disapproval
+	}
+	right_portrait = {
+		character = scope:hearsay_intel_agent
+		animation = shame
+	}
+	immediate = {
+		scope:hearsay_intel_agent = {
+			add_character_modifier = {
+				modifier = hearsay_disgraced_agent_modifier
+				years = 5
+			}
+		}
+	}
+	option = {
+		name = hearsay.0023.a
+		custom_tooltip = hearsay_intel_lying_low_tt
+	}
+}

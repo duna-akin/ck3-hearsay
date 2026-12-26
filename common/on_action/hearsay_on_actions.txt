@@ -120,3 +120,17 @@ hearsay_on_combat_end = {
 		enemy_side.side_primary_participant = { hearsay_set_mil_at_least_effect = { LEVEL = 3 } }
 	}
 }
+
+# Gather Intelligence task (monthly_on_action). Root = the player; scope:councillor, scope:county.
+hearsay_intel_monthly = {
+	trigger = {
+		exists = scope:county
+		NOT = { has_variable = hearsay_intel_lying_low }
+	}
+	effect = {
+		random = {
+			chance = hearsay_intel_catch_pct
+			hearsay_intel_discovered_effect = yes
+		}
+	}
+}

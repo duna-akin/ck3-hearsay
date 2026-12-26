@@ -33,6 +33,14 @@ def tasks():
     return _blocks("common/council_tasks/hearsay_council_tasks.txt")
 
 
+def positions():
+    return _blocks("common/court_positions/types/hearsay_court_positions.txt")
+
+
+def on_actions():
+    return _blocks("common/on_action/hearsay_on_actions.txt")
+
+
 def values():
     return lint.top_level_blocks(VALUES.read_text(encoding="utf-8"))
 
@@ -124,3 +132,44 @@ class TestIntel(unittest.TestCase):
         for key in ("task_hearsay_gather_intel", "task_hearsay_gather_intel_desc", "task_hearsay_gather_intel_effect_desc",
                     "hearsay_intel_nothing_left"):
             self.assertIn(f" {key}:", yml)
+
+    # --- Task 4: Foreign Agent and discovery ---
+    def test_position_player_only(self):
+        p = positions()["hearsay_foreign_agent_court_position"]
+        self.assertIn("max_available_positions = 1", p)
+        self.assertIn("skill = intrigue", p)
+        self.assertIn("is_ai = no", p)
+
+    def test_position_icon_and_loc(self):
+        self.assertTrue((ROOT / "gfx/interface/icons/court_position_types/hearsay_foreign_agent_court_position.dds").is_file())
+        yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
+        self.assertIn(" hearsay_foreign_agent_court_position:", yml)
+        self.assertIn(" hearsay_foreign_agent_court_position_desc:", yml)
+
+    def test_agent_must_be_available(self):
+        self.assertIn("is_available_adult = yes", triggers()["hearsay_intel_has_agent_trigger"])
+
+    def test_monthly_roll(self):
+        oa = on_actions()["hearsay_intel_monthly"]
+        self.assertIn("NOT = { has_variable = hearsay_intel_lying_low }", oa)
+        self.assertIn("hearsay_intel_catch_pct", oa)
+        self.assertIn("hearsay_intel_discovered_effect = yes", oa)
+
+    def test_discovery_consequences(self):
+        eff = effects()["hearsay_intel_discovered_effect"]
+        self.assertIn("hearsay_caught_spying_opinion", eff)
+        self.assertRegex(eff, r"name = hearsay_intel_lying_low\s+value = yes\s+months = 3")
+        for trait in ("sadistic", "callous", "paranoid", "vengeful", "wrathful"):
+            self.assertIn(f"has_trait = {trait}", eff)
+        for ev in ("hearsay.0021", "hearsay.0022", "hearsay.0023"):
+            self.assertIn(ev, eff)
+        ev22 = _blocks("events/hearsay_intel_events.txt")["hearsay.0022"]
+        self.assertIn("imprison", ev22)
+        self.assertIn("revoke_court_position", ev22)
+
+    def test_opinion_and_modifier(self):
+        op = _blocks("common/opinion_modifiers/hearsay_opinion_modifiers.txt")["hearsay_caught_spying_opinion"]
+        self.assertIn("opinion = -25", op)
+        self.assertIn("years = 5", op)
+        mod = _blocks("common/modifiers/hearsay_modifiers.txt")["hearsay_disgraced_agent_modifier"]
+        self.assertIn("intrigue = -2", mod)

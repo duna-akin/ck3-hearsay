@@ -1,0 +1,93 @@
+﻿# Foreign Agent: works the player's Gather Intelligence task abroad. Only effect: lowers the
+# monthly chance of being discovered (see hearsay_intel_catch_pct). Player courts only.
+hearsay_foreign_agent_court_position = {
+	sort_order = 249
+	max_available_positions = 1
+	minimum_rank = county
+	skill = intrigue
+	court_position_asset = {
+		animation = assassin
+		background = "gfx/interface/illustrations/event_scenes/fp2_corridor_night.dds"
+	}
+
+	opinion = {
+		value = regular_court_position_opinion
+	}
+
+	aptitude_level_breakpoints = { 20 40 60 80 }
+
+	aptitude = {
+		value = 1
+		add = {
+			value = intrigue
+			multiply = 2.5
+			max = 99
+			desc = court_position_skill_intrigue
+		}
+	}
+
+	is_shown = {
+		is_ai = no
+	}
+
+	valid_position = { }
+
+	is_shown_character = {
+		scope:employee = {
+			court_position_employee_shown_trigger = yes
+		}
+	}
+
+	valid_character = {
+		scope:employee = {
+			is_adult = yes
+		}
+	}
+
+	revoke_cost = {
+		prestige = {
+			value = minor_court_position_prestige_revoke_cost
+		}
+	}
+
+	salary = {
+		gold = {
+			value = 0
+			if = {
+				limit = { scope:liege = { has_treasury = no } }
+				add = tiny_court_position_salary
+			}
+		}
+		treasury = {
+			value = 0
+			if = {
+				limit = { scope:liege = { has_treasury = yes } }
+				add = tiny_court_position_salary
+			}
+		}
+		round = no
+	}
+
+	received_salary = {
+		gold = {
+			value = tiny_court_position_salary
+		}
+		round = no
+	}
+
+	scaling_employer_modifiers = {
+		terrible = { }
+		poor = { }
+		average = { }
+		good = { }
+		excellent = { }
+	}
+
+	ai_position_score = {
+		value = 0
+	}
+
+	ai_candidate_score = {
+		value = intrigue
+	}
+}

@@ -77,3 +77,47 @@ hearsay_intel_apply_step_effect = {
 		}
 	}
 }
+
+# Root = the player, with scope:county. Our network in the county holder's court was discovered.
+hearsay_intel_discovered_effect = {
+	scope:county.holder = { save_scope_as = hearsay_intel_target }
+	scope:hearsay_intel_target = {
+		add_opinion = {
+			target = root
+			modifier = hearsay_caught_spying_opinion
+		}
+	}
+	set_variable = {
+		name = hearsay_intel_lying_low
+		value = yes
+		months = 3
+	}
+	if = {
+		limit = { hearsay_intel_has_agent_trigger = no }
+		trigger_event = hearsay.0021
+	}
+	else = {
+		random_court_position_holder = {
+			type = hearsay_foreign_agent_court_position
+			limit = { is_available_adult = yes }
+			save_scope_as = hearsay_intel_agent
+		}
+		if = {
+			limit = {
+				scope:hearsay_intel_target = {
+					OR = {
+						has_trait = sadistic
+						has_trait = callous
+						has_trait = paranoid
+						has_trait = vengeful
+						has_trait = wrathful
+					}
+				}
+			}
+			trigger_event = hearsay.0022
+		}
+		else = {
+			trigger_event = hearsay.0023
+		}
+	}
+}

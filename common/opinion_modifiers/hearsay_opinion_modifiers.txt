@@ -1,0 +1,5 @@
+﻿hearsay_caught_spying_opinion = {
+	opinion = -25
+	decaying = yes
+	years = 5
+}

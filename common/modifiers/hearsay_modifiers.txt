@@ -1,0 +1,4 @@
+﻿hearsay_disgraced_agent_modifier = {
+	icon = intrigue_negative
+	intrigue = -2
+}
