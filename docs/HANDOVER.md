@@ -12,8 +12,8 @@ behind each feature.
 | 1.0.0 | Skills as letter-grade ranges (certainty system) | on `main`, pushed |
 | 1.1.0 | Military intelligence (strength estimates, K format, declare-war UI) | on `main`, pushed |
 | 1.2.0 | Gather Intelligence spymaster task, Foreign Agent position, side effects | on `main`, pushed |
-| 1.2.1 | Battles teach about every enemy ruler, side totals in K | on `main`, pushed, not yet seen in game |
-| 1.3.0 | Hidden traits and personalities, revealed in layers | on `feat/hidden-traits`, not merged, seen working in game |
+| 1.2.1 | Battles teach about every enemy ruler, side totals in K | on `main`, pushed |
+| 1.3.0 | Hidden traits and personalities, revealed in layers | on `main`, pushed |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`. Work is on `main`; feature branches were merged and deleted.
