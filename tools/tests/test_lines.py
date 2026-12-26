@@ -124,6 +124,19 @@ class TestLines(unittest.TestCase):
         self.assertIn("HearsayMilAttackers = {\n\ttype = war", cl)
         self.assertIn("HearsayMilDefenders = {\n\ttype = war", cl)
 
+    def test_side_totals_use_k(self):
+        custom, keys = gen_mil.build_loc()
+        body = lint.top_level_blocks(custom)
+        for side, name, short in (("attackers", "HearsayMilAttackers", "att"), ("defenders", "HearsayMilDefenders", "def")):
+            self.assertLess(body[name].index("_exact"), body[name].index(f"hearsay_mil_{side}_high >= 10000"))
+            self.assertLess(body[name].index(f"hearsay_mil_{side}_high >= 10000"),
+                            body[name].index(f"hearsay_mil_{side}_high >= 1000 "))
+            self.assertIn(f"hearsay_mil_{side}_k_low')|0]", keys[f"hearsay_mil_{short}_range_k0"])
+            self.assertIn(f"hearsay_mil_{side}_k_high')|1]K", keys[f"hearsay_mil_{short}_range_k1"])
+        gui = (ROOT / "gui/window_war_overview.gui").read_text(encoding="utf-8")
+        for name in ("HearsayMilAttackers", "HearsayMilDefenders"):
+            self.assertIn(f"WarOverviewWindow.GetWar.Custom('{name}')", gui)
+
     def test_unknown_member_counts_as_faint(self):
         body = lint.top_level_blocks(
             (ROOT / "common/script_values/hearsay_mil_values.txt").read_text(encoding="utf-8"))

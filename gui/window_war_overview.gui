@@ -473,7 +473,7 @@ window = {
 
 									text_single = {
 	visible = "[Not( Or( And( WarOverviewWindow.IsLeftSideAttacker, GreaterThanOrEqualTo_int32( FixedPointToInt( WarOverviewWindow.GetWar.MakeScope.ScriptValue( 'hearsay_mil_attackers_exact' ) ), '(int32)1' ) ), And( Not( WarOverviewWindow.IsLeftSideAttacker ), GreaterThanOrEqualTo_int32( FixedPointToInt( WarOverviewWindow.GetWar.MakeScope.ScriptValue( 'hearsay_mil_defenders_exact' ) ), '(int32)1' ) ) ) )]"
-	text = "[Select_CString( WarOverviewWindow.IsLeftSideAttacker, Concatenate( IntToString( FixedPointToInt( WarOverviewWindow.GetWar.MakeScope.ScriptValue( 'hearsay_mil_attackers_low' ) ) ), Concatenate( '-', IntToString( FixedPointToInt( WarOverviewWindow.GetWar.MakeScope.ScriptValue( 'hearsay_mil_attackers_high' ) ) ) ) ), Concatenate( IntToString( FixedPointToInt( WarOverviewWindow.GetWar.MakeScope.ScriptValue( 'hearsay_mil_defenders_low' ) ) ), Concatenate( '-', IntToString( FixedPointToInt( WarOverviewWindow.GetWar.MakeScope.ScriptValue( 'hearsay_mil_defenders_high' ) ) ) ) ) )]"
+	text = "[Select_CString( WarOverviewWindow.IsLeftSideAttacker, WarOverviewWindow.GetWar.Custom('HearsayMilAttackers'), WarOverviewWindow.GetWar.Custom('HearsayMilDefenders') )]"
 	default_format = "#high"
 	align = center|nobaseline
 	layoutpolicy_vertical = expanding
@@ -923,7 +923,7 @@ hbox_soldiers_and_quality_small = {
 
 										text_single = {
 	visible = "[Not( Or( And( WarOverviewWindow.IsLeftSideAttacker, GreaterThanOrEqualTo_int32( FixedPointToInt( WarOverviewWindow.GetWar.MakeScope.ScriptValue( 'hearsay_mil_defenders_exact' ) ), '(int32)1' ) ), And( Not( WarOverviewWindow.IsLeftSideAttacker ), GreaterThanOrEqualTo_int32( FixedPointToInt( WarOverviewWindow.GetWar.MakeScope.ScriptValue( 'hearsay_mil_attackers_exact' ) ), '(int32)1' ) ) ) )]"
-	text = "[Select_CString( WarOverviewWindow.IsLeftSideAttacker, Concatenate( IntToString( FixedPointToInt( WarOverviewWindow.GetWar.MakeScope.ScriptValue( 'hearsay_mil_defenders_low' ) ) ), Concatenate( '-', IntToString( FixedPointToInt( WarOverviewWindow.GetWar.MakeScope.ScriptValue( 'hearsay_mil_defenders_high' ) ) ) ) ), Concatenate( IntToString( FixedPointToInt( WarOverviewWindow.GetWar.MakeScope.ScriptValue( 'hearsay_mil_attackers_low' ) ) ), Concatenate( '-', IntToString( FixedPointToInt( WarOverviewWindow.GetWar.MakeScope.ScriptValue( 'hearsay_mil_attackers_high' ) ) ) ) ) )]"
+	text = "[Select_CString( WarOverviewWindow.IsLeftSideAttacker, WarOverviewWindow.GetWar.Custom('HearsayMilDefenders'), WarOverviewWindow.GetWar.Custom('HearsayMilAttackers') )]"
 	default_format = "#high"
 	align = center|nobaseline
 	layoutpolicy_vertical = expanding

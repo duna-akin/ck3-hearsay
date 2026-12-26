@@ -155,6 +155,16 @@ hearsay_mil_attackers_exact = {
 	value = 1
 	if = { limit = { any_war_attacker = { hearsay_mil_level < 4 } } value = 0 }
 }
+hearsay_mil_attackers_k_low = {
+	value = hearsay_mil_attackers_low
+	if = { limit = { hearsay_mil_attackers_high >= 10000 } divide = 1000 floor = yes }
+	else = { divide = 100 floor = yes divide = 10 }
+}
+hearsay_mil_attackers_k_high = {
+	value = hearsay_mil_attackers_high
+	if = { limit = { hearsay_mil_attackers_high >= 10000 } divide = 1000 ceiling = yes }
+	else = { divide = 100 ceiling = yes divide = 10 }
+}
 hearsay_mil_defenders_low = {
 	value = 0
 	every_war_defender = { add = hearsay_mil_low }
@@ -170,4 +180,14 @@ hearsay_mil_defenders_s = {
 hearsay_mil_defenders_exact = {
 	value = 1
 	if = { limit = { any_war_defender = { hearsay_mil_level < 4 } } value = 0 }
+}
+hearsay_mil_defenders_k_low = {
+	value = hearsay_mil_defenders_low
+	if = { limit = { hearsay_mil_defenders_high >= 10000 } divide = 1000 floor = yes }
+	else = { divide = 100 floor = yes divide = 10 }
+}
+hearsay_mil_defenders_k_high = {
+	value = hearsay_mil_defenders_high
+	if = { limit = { hearsay_mil_defenders_high >= 10000 } divide = 1000 ceiling = yes }
+	else = { divide = 100 ceiling = yes divide = 10 }
 }

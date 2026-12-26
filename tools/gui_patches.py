@@ -24,8 +24,7 @@ def side_exact(war: str, side: str) -> str:
 
 
 def side_range(war: str, side: str) -> str:
-    v = lambda part: f"IntToString( FixedPointToInt( {war}.MakeScope.ScriptValue( 'hearsay_mil_{side}_{part}' ) ) )"
-    return f"Concatenate( {v('low')}, Concatenate( '-', {v('high')} ) )"
+    return f"{war}.Custom('HearsayMil{side.capitalize()}')"
 
 
 def estimate_text(visible: str, text: str, tooltip: str = "") -> str:

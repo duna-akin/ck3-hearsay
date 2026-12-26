@@ -128,6 +128,16 @@ def build_quality_values() -> str:
     return "\n".join(parts) + "\n"
 
 
+def _k_blocks(prefix: str) -> list[str]:
+    """Bounds of prefix_low/prefix_high in thousands (see hearsay_mil.fmt_range): low down, high up."""
+    return [
+        f"{prefix}_k_{part} = {{\n\tvalue = {prefix}_{part}\n"
+        f"\tif = {{ limit = {{ {prefix}_high >= 10000 }} divide = 1000 {op} = yes }}\n"
+        f"\telse = {{ divide = 100 {op} = yes divide = 10 }}\n}}"
+        for part, op in (("low", "floor"), ("high", "ceiling"))
+    ]
+
+
 def build_values() -> str:
     parts = [
         HEADER.rstrip("\n"),
@@ -144,12 +154,7 @@ def build_values() -> str:
         _rounded_block("hearsay_mil_low", "hearsay_mil_low_raw", "floor", "hearsay_mil_s"),
         _rounded_block("hearsay_mil_high", "hearsay_mil_high_raw", "ceiling", "hearsay_mil_s"),
         "# Bounds in thousands for the K display (see hearsay_mil.fmt_range): low down, high up.",
-        "hearsay_mil_k_low = {\n\tvalue = hearsay_mil_low\n"
-        "\tif = { limit = { hearsay_mil_high >= 10000 } divide = 1000 floor = yes }\n"
-        "\telse = { divide = 100 floor = yes divide = 10 }\n}",
-        "hearsay_mil_k_high = {\n\tvalue = hearsay_mil_high\n"
-        "\tif = { limit = { hearsay_mil_high >= 10000 } divide = 1000 ceiling = yes }\n"
-        "\telse = { divide = 100 ceiling = yes divide = 10 }\n}",
+        *_k_blocks("hearsay_mil"),
         "# War sides (root = war): sums of members' bounds; exact only if every member is exact.",
     ]
     for side, it in (("attackers", "every_war_attacker"), ("defenders", "every_war_defender")):
@@ -159,6 +164,7 @@ def build_values() -> str:
         parts.append(
             f"hearsay_mil_{side}_exact = {{\n\tvalue = 1\n\tif = {{ limit = {{ {any_it} = {{ hearsay_mil_level < 4 }} }} value = 0 }}\n}}"
         )
+        parts += _k_blocks(f"hearsay_mil_{side}")
     return "\n".join(parts) + "\n"
 
 
@@ -297,8 +303,13 @@ def build_loc() -> tuple[str, dict[str, str]]:
     for side, name, short in (("attackers", "HearsayMilAttackers", "att"), ("defenders", "HearsayMilDefenders", "def")):
         keys[f"hearsay_mil_{short}_exact"] = wsv.format(f"hearsay_mil_{side}_s")
         keys[f"hearsay_mil_{short}_range"] = wsv.format(f"hearsay_mil_{side}_low") + "-" + wsv.format(f"hearsay_mil_{side}_high")
+        k = wsv.format(f"hearsay_mil_{side}_k_low") + "-" + wsv.format(f"hearsay_mil_{side}_k_high") + "K"
+        keys[f"hearsay_mil_{short}_range_k1"] = k.replace("|0]", "|1]")
+        keys[f"hearsay_mil_{short}_range_k0"] = k
         blocks.append(_custom(name, "war", [
             (f"hearsay_mil_{side}_exact = 1", f"hearsay_mil_{short}_exact"),
+            (f"hearsay_mil_{side}_high >= 10000", f"hearsay_mil_{short}_range_k0"),
+            (f"hearsay_mil_{side}_high >= 1000", f"hearsay_mil_{short}_range_k1"),
             ("", f"hearsay_mil_{short}_range"),
         ]))
     blocks += _quality_blocks(keys)

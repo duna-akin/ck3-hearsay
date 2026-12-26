@@ -11,6 +11,7 @@ from hearsay_mil import (  # noqa: E402
     U_STEPS,
     factor_high,
     factor_low,
+    fmt_range,
     fmt_short,
     mil_range,
     round_down_2sf,
@@ -30,6 +31,17 @@ class TestMilRanges(unittest.TestCase):
                     low, high = mil_range(s, level, u)
                     self.assertLessEqual(low, s, (s, level, u))
                     self.assertGreaterEqual(high, s, (s, level, u))
+
+    def test_display_above_100k(self):
+        for s in (100000, 100001, 149999, 250000, 999999, 1234567):
+            for level in RATIOS:
+                for u in range(U_STEPS):
+                    low, high = mil_range(s, level, u)
+                    self.assertEqual((low % 10000, high % 10000), (0, 0), (s, level, u))
+                    shown = fmt_range(low, high)
+                    self.assertEqual(shown, f"{low // 1000}-{high // 1000}K")
+        body = lint.top_level_blocks(VALUES.read_text(encoding="utf-8"))["hearsay_mil_high"]
+        self.assertIn("if = { limit = { hearsay_mil_s >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }", body)
 
     def test_nested(self):
         for s in SAMPLES:

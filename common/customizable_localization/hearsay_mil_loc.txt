@@ -59,6 +59,14 @@ HearsayMilAttackers = {
 		localization_key = hearsay_mil_att_exact
 	}
 	text = {
+		trigger = { hearsay_mil_attackers_high >= 10000 }
+		localization_key = hearsay_mil_att_range_k0
+	}
+	text = {
+		trigger = { hearsay_mil_attackers_high >= 1000 }
+		localization_key = hearsay_mil_att_range_k1
+	}
+	text = {
 		fallback = yes
 		localization_key = hearsay_mil_att_range
 	}
@@ -68,6 +76,14 @@ HearsayMilDefenders = {
 	text = {
 		trigger = { hearsay_mil_defenders_exact = 1 }
 		localization_key = hearsay_mil_def_exact
+	}
+	text = {
+		trigger = { hearsay_mil_defenders_high >= 10000 }
+		localization_key = hearsay_mil_def_range_k0
+	}
+	text = {
+		trigger = { hearsay_mil_defenders_high >= 1000 }
+		localization_key = hearsay_mil_def_range_k1
 	}
 	text = {
 		fallback = yes
