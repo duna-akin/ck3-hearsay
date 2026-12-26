@@ -139,17 +139,33 @@ hearsay_mil_k_high = {
 	else = { divide = 100 ceiling = yes divide = 10 }
 }
 # War sides (root = war): sums of members' bounds; exact only if every member is exact.
-hearsay_mil_attackers_low = {
+hearsay_mil_attackers_low_sum = {
 	value = 0
 	every_war_attacker = { add = hearsay_mil_low }
 }
-hearsay_mil_attackers_high = {
+hearsay_mil_attackers_high_sum = {
 	value = 0
 	every_war_attacker = { add = hearsay_mil_high }
 }
 hearsay_mil_attackers_s = {
 	value = 0
 	every_war_attacker = { add = hearsay_mil_s }
+}
+hearsay_mil_attackers_low = {
+	value = hearsay_mil_attackers_low_sum
+	if = { limit = { hearsay_mil_attackers_s >= 100000 } divide = 10000 floor = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_attackers_s >= 10000 } divide = 1000 floor = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_attackers_s >= 1000 } divide = 100 floor = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_attackers_s >= 100 } divide = 10 floor = yes multiply = 10 }
+	else = { floor = yes }
+}
+hearsay_mil_attackers_high = {
+	value = hearsay_mil_attackers_high_sum
+	if = { limit = { hearsay_mil_attackers_s >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_attackers_s >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_attackers_s >= 1000 } divide = 100 ceiling = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_attackers_s >= 100 } divide = 10 ceiling = yes multiply = 10 }
+	else = { ceiling = yes }
 }
 hearsay_mil_attackers_exact = {
 	value = 1
@@ -165,17 +181,33 @@ hearsay_mil_attackers_k_high = {
 	if = { limit = { hearsay_mil_attackers_high >= 10000 } divide = 1000 ceiling = yes }
 	else = { divide = 100 ceiling = yes divide = 10 }
 }
-hearsay_mil_defenders_low = {
+hearsay_mil_defenders_low_sum = {
 	value = 0
 	every_war_defender = { add = hearsay_mil_low }
 }
-hearsay_mil_defenders_high = {
+hearsay_mil_defenders_high_sum = {
 	value = 0
 	every_war_defender = { add = hearsay_mil_high }
 }
 hearsay_mil_defenders_s = {
 	value = 0
 	every_war_defender = { add = hearsay_mil_s }
+}
+hearsay_mil_defenders_low = {
+	value = hearsay_mil_defenders_low_sum
+	if = { limit = { hearsay_mil_defenders_s >= 100000 } divide = 10000 floor = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_defenders_s >= 10000 } divide = 1000 floor = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_defenders_s >= 1000 } divide = 100 floor = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_defenders_s >= 100 } divide = 10 floor = yes multiply = 10 }
+	else = { floor = yes }
+}
+hearsay_mil_defenders_high = {
+	value = hearsay_mil_defenders_high_sum
+	if = { limit = { hearsay_mil_defenders_s >= 100000 } divide = 10000 ceiling = yes multiply = 10000 }
+	else_if = { limit = { hearsay_mil_defenders_s >= 10000 } divide = 1000 ceiling = yes multiply = 1000 }
+	else_if = { limit = { hearsay_mil_defenders_s >= 1000 } divide = 100 ceiling = yes multiply = 100 }
+	else_if = { limit = { hearsay_mil_defenders_s >= 100 } divide = 10 ceiling = yes multiply = 10 }
+	else = { ceiling = yes }
 }
 hearsay_mil_defenders_exact = {
 	value = 1

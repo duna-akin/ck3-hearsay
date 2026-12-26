@@ -5377,7 +5377,6 @@ types LedgerTypes {
 	text = "[War.Custom('HearsayMilAttackers')]"
 	default_format = "#high"
 	align = center|nobaseline
-	layoutpolicy_vertical = expanding
 }
 hbox_soldiers_and_quality_ledger = {
 	visible = "[GreaterThanOrEqualTo_int32( FixedPointToInt( War.MakeScope.ScriptValue( 'hearsay_mil_attackers_exact' ) ), '(int32)1' )]"
@@ -5432,7 +5431,6 @@ hbox_soldiers_and_quality_ledger = {
 	text = "[War.Custom('HearsayMilDefenders')]"
 	default_format = "#high"
 	align = center|nobaseline
-	layoutpolicy_vertical = expanding
 }
 hbox_soldiers_and_quality_ledger = {
 	visible = "[GreaterThanOrEqualTo_int32( FixedPointToInt( War.MakeScope.ScriptValue( 'hearsay_mil_defenders_exact' ) ), '(int32)1' )]"

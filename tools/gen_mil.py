@@ -159,8 +159,11 @@ def build_values() -> str:
     ]
     for side, it in (("attackers", "every_war_attacker"), ("defenders", "every_war_defender")):
         any_it = it.replace("every_", "any_")
-        for part in ("low", "high", "s"):
-            parts.append(f"hearsay_mil_{side}_{part} = {{\n\tvalue = 0\n\t{it} = {{ add = hearsay_mil_{part} }}\n}}")
+        for part, name in (("low", "low_sum"), ("high", "high_sum"), ("s", "s")):
+            parts.append(f"hearsay_mil_{side}_{name} = {{\n\tvalue = 0\n\t{it} = {{ add = hearsay_mil_{part} }}\n}}")
+        # Small members are rounded finely, so the sum is rounded again: "300-790", never "301-783".
+        for part, op in (("low", "floor"), ("high", "ceiling")):
+            parts.append(_rounded_block(f"hearsay_mil_{side}_{part}", f"hearsay_mil_{side}_{part}_sum", op, f"hearsay_mil_{side}_s"))
         parts.append(
             f"hearsay_mil_{side}_exact = {{\n\tvalue = 1\n\tif = {{ limit = {{ {any_it} = {{ hearsay_mil_level < 4 }} }} value = 0 }}\n}}"
         )

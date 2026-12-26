@@ -116,8 +116,12 @@ class TestLines(unittest.TestCase):
         body = lint.top_level_blocks(
             (ROOT / "common/script_values/hearsay_mil_values.txt").read_text(encoding="utf-8"))
         for side, it in (("attackers", "every_war_attacker"), ("defenders", "every_war_defender")):
-            self.assertIn(f"{it} = {{ add = hearsay_mil_low }}", body[f"hearsay_mil_{side}_low"])
-            self.assertIn(f"{it} = {{ add = hearsay_mil_high }}", body[f"hearsay_mil_{side}_high"])
+            self.assertIn(f"{it} = {{ add = hearsay_mil_low }}", body[f"hearsay_mil_{side}_low_sum"])
+            self.assertIn(f"value = hearsay_mil_{side}_low_sum", body[f"hearsay_mil_{side}_low"])
+            self.assertIn("floor = yes", body[f"hearsay_mil_{side}_low"])
+            self.assertIn(f"{it} = {{ add = hearsay_mil_high }}", body[f"hearsay_mil_{side}_high_sum"])
+            self.assertIn(f"value = hearsay_mil_{side}_high_sum", body[f"hearsay_mil_{side}_high"])
+            self.assertIn("ceiling = yes", body[f"hearsay_mil_{side}_high"])
             self.assertIn(f"{it} = {{ add = hearsay_mil_s }}", body[f"hearsay_mil_{side}_s"])
             self.assertIn("hearsay_mil_level < 4", body[f"hearsay_mil_{side}_exact"])
         cl = (ROOT / "common/customizable_localization/hearsay_mil_loc.txt").read_text(encoding="utf-8")

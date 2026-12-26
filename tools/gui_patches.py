@@ -439,7 +439,7 @@ PATCHES = {
     "gui/window_combat.gui": [masked],
     "gui/window_ledger.gui": [masked] + [
         (rf'hbox_soldiers_and_quality_ledger = \{{(?=\s*\n\s*datacontext = "\[LedgerWarItem\.Get{side.title()}Composition\]")', 1,
-         estimate_text(f"Not( {side_exact('War', side)} )", side_range("War", side))
+         estimate_text(f"Not( {side_exact('War', side)} )", side_range("War", side)).replace("\tlayoutpolicy_vertical = expanding\n", "")  # level with the shield
          + f'\\g<0>\n\tvisible = "[{side_exact("War", side)}]"')
         for side in ("attackers", "defenders")
     ],
