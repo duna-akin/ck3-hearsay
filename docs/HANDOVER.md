@@ -13,7 +13,7 @@ behind each feature.
 | 1.1.0 | Military intelligence (strength estimates, K format, declare-war UI) | on `main`, pushed |
 | 1.2.0 | Gather Intelligence spymaster task, Foreign Agent position, side effects | on `main`, pushed |
 | 1.2.1 | Battles teach about every enemy ruler, side totals in K | on `main`, pushed, not yet seen in game |
-| 1.3.0 | Hidden traits and personalities, revealed in layers | on `feat/hidden-traits`, not merged, not yet seen in game |
+| 1.3.0 | Hidden traits and personalities, revealed in layers | on `feat/hidden-traits`, not merged, seen working in game |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`. Work is on `main`; feature branches were merged and deleted.
@@ -144,8 +144,8 @@ knowledge:
 - `tools/hearsay_traits.py` holds one line of hearsay per personality trait. A rumor taking certainty from 2 to 3
   tells one of them.
 - Accepted leaks: the finder's trait filter, interaction acceptance reasons, event text.
-- Still to confirm in game: `Trait.MakeScope` with `Custom`, windows without a character (finder filter, ruler
-  designer) logging no errors, and long lists staying fast.
+- Seen in game on 2026-12-26 with no Hearsay errors in `error.log`: character window, "?" tooltip, finder list. The
+  finder was a bit slow; the veil now checks the layer before the certainty (speed not yet re-checked).
 
 ## Workflow
 

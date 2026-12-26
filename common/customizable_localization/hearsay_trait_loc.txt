@@ -2,14 +2,15 @@
 
 # Root = character, scope:trait = one of their traits. Tooltip of the hidden trait; empty when it is known.
 # The first check covers windows that show a trait with no character.
+# Layer before certainty: a trait is in one layer at most, so the costly certainty check runs once at most.
 HearsayTraitVeil = {
 	type = character
 	text = {
 		trigger = {
 			exists = this
 			exists = scope:trait
-			hearsay_cert < 3
 			hearsay_trait_nature_trigger = yes
+			hearsay_cert < 3
 		}
 		localization_key = hearsay_veil_nature
 	}
@@ -17,8 +18,8 @@ HearsayTraitVeil = {
 		trigger = {
 			exists = this
 			exists = scope:trait
-			hearsay_cert < 2
 			hearsay_trait_upbringing_trigger = yes
+			hearsay_cert < 2
 		}
 		localization_key = hearsay_veil_upbringing
 	}
@@ -26,8 +27,8 @@ HearsayTraitVeil = {
 		trigger = {
 			exists = this
 			exists = scope:trait
-			hearsay_cert < 1
 			hearsay_trait_renown_trigger = yes
+			hearsay_cert < 1
 		}
 		localization_key = hearsay_veil_renown
 	}

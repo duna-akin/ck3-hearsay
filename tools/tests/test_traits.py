@@ -66,8 +66,8 @@ class TestTraits(unittest.TestCase):
     def test_veil_rules(self):
         body = blocks("common/customizable_localization/hearsay_trait_loc.txt")["HearsayTraitVeil"]
         for layer, need in (("nature", 3), ("upbringing", 2), ("renown", 1)):
-            self.assertRegex(body, rf"exists = this\s+exists = scope:trait\s+hearsay_cert < {need}\s+"
-                                   rf"hearsay_trait_{layer}_trigger = yes\s*\}}\s*localization_key = hearsay_veil_{layer}\b")
+            self.assertRegex(body, rf"exists = this\s+exists = scope:trait\s+hearsay_trait_{layer}_trigger = yes\s+"
+                                   rf"hearsay_cert < {need}\s*\}}\s*localization_key = hearsay_veil_{layer}\b")
         self.assertRegex(body, r"fallback = yes\s+localization_key = hearsay_veil_none")
         self.assertIn(' hearsay_veil_none: ""', read("localization/english/hearsay_traits_l_english.yml"))
 
