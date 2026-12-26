@@ -1,0 +1,121 @@
+﻿# Hidden traits: what the interface shows instead (rules in hearsay_triggers.txt).
+
+# Root = character, scope:trait = one of their traits. Tooltip of the hidden trait; empty when it is known.
+# The first check covers windows that show a trait with no character.
+HearsayTraitVeil = {
+	type = character
+	text = {
+		trigger = {
+			exists = this
+			exists = scope:trait
+			hearsay_cert < 3
+			hearsay_trait_nature_trigger = yes
+		}
+		localization_key = hearsay_veil_nature
+	}
+	text = {
+		trigger = {
+			exists = this
+			exists = scope:trait
+			hearsay_cert < 2
+			hearsay_trait_upbringing_trigger = yes
+		}
+		localization_key = hearsay_veil_upbringing
+	}
+	text = {
+		trigger = {
+			exists = this
+			exists = scope:trait
+			hearsay_cert < 1
+			hearsay_trait_renown_trigger = yes
+		}
+		localization_key = hearsay_veil_renown
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_veil_none
+	}
+}
+
+# Root = character. Not empty while their personality is unknown.
+HearsayNatureVeil = {
+	type = character
+	text = {
+		trigger = {
+			exists = this
+			hearsay_cert < 3
+		}
+		localization_key = hearsay_veil_flag
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_veil_none
+	}
+}
+
+# Root = character. The personality summary, or how well we know them.
+HearsayPersonality = {
+	type = character
+	text = {
+		trigger = {
+			exists = this
+			hearsay_cert < 1
+		}
+		localization_key = hearsay_personality_0
+	}
+	text = {
+		trigger = {
+			exists = this
+			hearsay_cert < 2
+		}
+		localization_key = hearsay_personality_1
+	}
+	text = {
+		trigger = {
+			exists = this
+			hearsay_cert < 3
+		}
+		localization_key = hearsay_personality_2
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_personality_known
+	}
+}
+
+# Root = character. Who thinks so, in scheme reasons: their personality, or just their name.
+HearsayPersonalityLink = {
+	type = character
+	text = {
+		trigger = {
+			exists = this
+			hearsay_cert < 3
+		}
+		localization_key = hearsay_personality_link_unknown
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_personality_link_known
+	}
+}
+
+# Root = the subject of a rumor. What the next step of certainty will reveal.
+HearsayLearned = {
+	type = character
+	text = {
+		trigger = {
+			hearsay_cert < 1
+		}
+		localization_key = hearsay_learned_renown
+	}
+	text = {
+		trigger = {
+			hearsay_cert < 2
+		}
+		localization_key = hearsay_learned_upbringing
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_learned_nature
+	}
+}
