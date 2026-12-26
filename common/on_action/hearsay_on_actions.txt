@@ -144,4 +144,12 @@ hearsay_intel_monthly = {
 			}
 		}
 	}
+	# Skill-based side effects, as vanilla council tasks do (events check the skill gates).
+	random_events = {
+		chance_to_happen = 10
+		100 = 0
+		100 = hearsay.0031 # Good: uncover a secret
+		100 = hearsay.0032 # Good: learn of their family
+		100 = hearsay.0033 # Bad: wasted bribes
+	}
 }

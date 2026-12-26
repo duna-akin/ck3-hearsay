@@ -52,6 +52,24 @@ task_hearsay_gather_intel = {
 		}
 		desc = {
 			desc = council_task_possible_side_effects
+			triggered_desc = {
+				trigger = {
+					scope:councillor.intrigue > mediocre_skill_rating
+				}
+				desc = hearsay_intel_side_secret
+			}
+			triggered_desc = {
+				trigger = {
+					scope:councillor.intrigue > mediocre_skill_rating
+				}
+				desc = hearsay_intel_side_family
+			}
+			triggered_desc = {
+				trigger = {
+					scope:councillor.intrigue < high_skill_rating
+				}
+				desc = hearsay_intel_side_bribes
+			}
 			desc = hearsay_intel_side_opinion
 			desc = hearsay_intel_side_pause
 			triggered_desc = {

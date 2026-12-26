@@ -78,3 +78,156 @@ hearsay.0023 = {
 		custom_tooltip = hearsay_intel_lying_low_tt
 	}
 }
+
+# --- Side effects of Gather Intelligence (from hearsay_intel_monthly's random_events). ---
+# Root = the player; scope:councillor = our spymaster, scope:county = the target county.
+
+# Good (intrigue above mediocre): one of the target's secrets.
+hearsay.0031 = {
+	type = letter_event
+	opening = {
+		desc = hearsay.0031.opening
+	}
+	desc = hearsay.0031.desc
+	sender = scope:hearsay_intel_spymaster
+	trigger = {
+		NOT = { has_variable = hearsay_intel_side_effect_cd }
+		NOT = { has_variable = hearsay_intel_lying_low }
+		exists = scope:county.holder
+		scope:county.holder = { hearsay_intel_target_trigger = yes }
+		scope:councillor = { intrigue > mediocre_skill_rating }
+		scope:county.holder = {
+			any_secret = { NOT = { is_known_by = root } }
+		}
+	}
+	weight_multiplier = {
+		base = 1
+		compare_modifier = {
+			target = scope:councillor
+			value = intrigue
+			multiplier = 0.2
+			offset = inverted_mediocre_skill_rating
+		}
+	}
+	immediate = {
+		set_variable = {
+			name = hearsay_intel_side_effect_cd
+			value = yes
+			days = 365
+		}
+		scope:county.holder = { save_scope_as = hearsay_intel_target }
+		scope:councillor = { save_scope_as = hearsay_intel_spymaster }
+		scope:hearsay_intel_target = {
+			random_secret = {
+				limit = { NOT = { is_known_by = root } }
+				save_scope_as = hearsay_intel_secret
+			}
+		}
+	}
+	option = {
+		name = hearsay.0031.a
+		scope:hearsay_intel_secret = { reveal_to = root }
+	}
+}
+
+# Good (intrigue above mediocre): a reliable account of the target's spouses and children.
+hearsay.0032 = {
+	type = letter_event
+	opening = {
+		desc = hearsay.0032.opening
+	}
+	desc = hearsay.0032.desc
+	sender = scope:hearsay_intel_spymaster
+	trigger = {
+		NOT = { has_variable = hearsay_intel_side_effect_cd }
+		NOT = { has_variable = hearsay_intel_lying_low }
+		exists = scope:county.holder
+		scope:county.holder = { hearsay_intel_target_trigger = yes }
+		scope:councillor = { intrigue > mediocre_skill_rating }
+		scope:county.holder = {
+			OR = {
+				any_spouse = { hearsay_cert < 3 }
+				any_child = {
+					is_alive = yes
+					hearsay_cert < 3
+				}
+			}
+		}
+	}
+	weight_multiplier = {
+		base = 1
+		compare_modifier = {
+			target = scope:councillor
+			value = intrigue
+			multiplier = 0.2
+			offset = inverted_mediocre_skill_rating
+		}
+	}
+	immediate = {
+		set_variable = {
+			name = hearsay_intel_side_effect_cd
+			value = yes
+			days = 365
+		}
+		scope:county.holder = { save_scope_as = hearsay_intel_target }
+		scope:councillor = { save_scope_as = hearsay_intel_spymaster }
+	}
+	option = {
+		name = hearsay.0032.a
+		custom_tooltip = hearsay_intel_family_tt
+		hidden_effect = {
+			scope:hearsay_intel_target = {
+				every_spouse = {
+					limit = { hearsay_cert < 3 }
+					hearsay_set_cert_at_least_effect = { LEVEL = 3 }
+				}
+				every_child = {
+					limit = {
+						is_alive = yes
+						hearsay_cert < 3
+					}
+					hearsay_set_cert_at_least_effect = { LEVEL = 3 }
+				}
+			}
+		}
+	}
+}
+
+# Bad (intrigue below high): bribes paid to people who had nothing to sell.
+hearsay.0033 = {
+	type = letter_event
+	opening = {
+		desc = hearsay.0033.opening
+	}
+	desc = hearsay.0033.desc
+	sender = scope:hearsay_intel_spymaster
+	trigger = {
+		NOT = { has_variable = hearsay_intel_side_effect_cd }
+		NOT = { has_variable = hearsay_intel_lying_low }
+		exists = scope:county.holder
+		scope:county.holder = { hearsay_intel_target_trigger = yes }
+		scope:councillor = { intrigue < high_skill_rating }
+	}
+	weight_multiplier = {
+		base = 1
+		compare_modifier = {
+			target = scope:councillor
+			value = intrigue
+			multiplier = -0.2
+			offset = inverted_high_skill_rating
+		}
+	}
+	immediate = {
+		set_variable = {
+			name = hearsay_intel_side_effect_cd
+			value = yes
+			days = 365
+		}
+		scope:county.holder = { save_scope_as = hearsay_intel_target }
+		scope:councillor = { save_scope_as = hearsay_intel_spymaster }
+	}
+	option = {
+		name = hearsay.0033.a
+		remove_short_term_gold = minor_gold_value
+	}
+}
