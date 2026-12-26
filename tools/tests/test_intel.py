@@ -210,3 +210,8 @@ class TestIntel(unittest.TestCase):
         for hook in ("basic_gained_court_position_effect", "basic_revoked_court_position_effect",
                      "basic_invalidated_court_position_effect"):
             self.assertIn(f"{hook} = yes", p)
+
+    def test_candidate_score_uses_vanilla_values(self):
+        p = positions()["hearsay_foreign_agent_court_position"]
+        self.assertIn("add = court_position_candidate_aptitude_value", p)
+        self.assertNotRegex(p, r"ai_candidate_score = \{\s*value = intrigue")
