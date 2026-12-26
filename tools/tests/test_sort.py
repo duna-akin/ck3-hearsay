@@ -14,6 +14,11 @@ import lint  # noqa: E402
 from hearsay_ranges import effective_offsets, grade_of, grade_range  # noqa: E402
 
 ROOT = lint.ROOT
+WINDOWS = {
+    "gui/window_character_finder.gui": gui_patches.FINDER_SEARCH,
+    "gui/interaction_marriage.gui": gui_patches.PICKER_SEARCH,
+    "gui/interaction_concubine.gui": gui_patches.PICKER_SEARCH,
+}
 VALUES = lint.top_level_blocks(gen_sort.build_values())
 
 
@@ -85,58 +90,86 @@ class TestSort(unittest.TestCase):
                              gen_loc.display_code(env["hearsay_state"], frame, v))
 
     def test_only_people_known_well_enough_are_listed(self):
-        body = lint.top_level_blocks(gen_sort.build_guis())["hearsay_sort_none"]
-        self.assertRegex(body, r"limit = \{\s*hearsay_cert >= 1\s*hearsay_cert >= root\.var:hearsay_search_cert\s*\}")
+        guis = lint.top_level_blocks(gen_sort.build_guis())
+        for kind in gen_sort.KINDS:
+            self.assertRegex(guis[f"hearsay_{kind}_sort_none"],
+                             rf"limit = \{{\s*hearsay_cert >= 1\s*hearsay_cert >= root\.var:hearsay_{kind}_cert\s*\}}")
 
     def test_order_by_skill_never_follows_the_truth(self):
         guis = lint.top_level_blocks(gen_sort.build_guis())
-        for skill in gen_sort.SKILLS:
-            parts = re.split(r"(?=ordered_in_\w+ = \{)", guis[f"hearsay_sort_{skill}"])[1:]
-            self.assertEqual(len(parts), 4)
-            for known, heard in (parts[:2], parts[2:]):
-                # The engine's (true) order is only the source for people known exactly.
-                self.assertRegex(known, r"variable = hearsay_found\s*limit = \{ hearsay_cert >= 4 \}")
-                self.assertIn("variable = hearsay_tracked", heard)
-                self.assertRegex(heard, r"hearsay_cert >= 1\s*hearsay_cert < 4\s*hearsay_cert >= root\.var:hearsay_search_cert")
+        for kind in gen_sort.KINDS:
+            for skill in gen_sort.SKILLS:
+                parts = re.split(r"(?=ordered_in_\w+ = \{)", guis[f"hearsay_{kind}_sort_{skill}"])[1:]
+                self.assertEqual(len(parts), 4)
+                for known, heard in (parts[:2], parts[2:]):
+                    # The engine's (true) order is only the source for people known exactly.
+                    self.assertRegex(known, rf"variable = hearsay_{kind}_found\s*limit = \{{ hearsay_cert >= 4 \}}")
+                    self.assertIn("variable = hearsay_tracked", heard)
+                    self.assertRegex(heard, r"hearsay_cert >= 1\s*hearsay_cert < 4\s*"
+                                            rf"hearsay_cert >= root\.var:hearsay_{kind}_cert")
 
-    def test_finder_offers_no_sort_by_hidden_values(self):
-        text = (ROOT / "gui/window_character_finder.gui").read_text(encoding="utf-8")
+    def test_kinds_share_nothing(self):
+        guis = lint.top_level_blocks(gen_sort.build_guis())
+        for kind, other in itertools.permutations(gen_sort.KINDS):
+            for name, body in guis.items():
+                if name.startswith(f"hearsay_{kind}_"):
+                    self.assertNotIn(f"hearsay_{other}_", body, name)
+
+    def test_places_are_kept_and_forgotten(self):
+        guis = lint.top_level_blocks(gen_sort.build_guis())
+        self.assertRegex(guis["hearsay_picker_found"], r"name = hearsay_place\s*value = scope:hearsay_place")
+        begin = guis["hearsay_picker_begin"]
+        self.assertLess(begin.index("remove_variable = hearsay_place"), begin.index("clear_variable_list"))
+        self.assertNotIn("hearsay_place", guis["hearsay_finder_found"])
+
+    def test_windows_offer_no_sort_by_hidden_values(self):
         index = gen_traits.playset.loc_index(gen_traits.playset.game_and_mod_dirs())
-        for key in gui_patches.CLOSED_SORTS:
-            self.assertIn(key, index)
-            self.assertIn(f"Localize('{key}')", text)
+        for rel in WINDOWS:
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            for key in gui_patches.CLOSED_SORTS:
+                self.assertIn(key, index)
+                self.assertIn(f"Localize('{key}')", text)
         types = (ROOT / gen_traits.TYPES_FILE).read_text(encoding="utf-8")
         self.assertEqual(gen_traits.extract_type(types, "dropdown_sort_characterlist").count('block "hearsay_sort_option"'), 1)
 
     def test_search_asks_for_the_certainty_that_reveals_the_trait(self):
         veil = lint.top_level_blocks((ROOT / "common/customizable_localization/hearsay_trait_loc.txt")
                                      .read_text(encoding="utf-8-sig"))["HearsayTraitVeil"]
-        body = lint.top_level_blocks(gen_sort.build_guis())["hearsay_finder_trait"]
+        body = lint.top_level_blocks(gen_sort.build_guis())["hearsay_picker_trait"]
         rules = re.findall(r"hearsay_trait_(\w+)_trigger = yes\s+hearsay_cert < (\d)", veil)
         self.assertEqual(len(rules), 3)
-        self.assertEqual(rules, re.findall(r"hearsay_trait_(\w+)_trigger = yes\s+var:hearsay_search_cert < (\d)", body))
+        self.assertEqual(rules, re.findall(r"hearsay_trait_(\w+)_trigger = yes\s+var:hearsay_picker_cert < (\d)", body))
         self.assertEqual([c for _, c in rules], re.findall(r"value = (\d)", body))
 
-    def test_finder_filters_through_the_engine_then_shows_our_list(self):
-        text = (ROOT / "gui/window_character_finder.gui").read_text(encoding="utf-8")
-        self.assertEqual(text.count("{"), text.count("}"))
+    def test_windows_filter_through_the_engine_then_show_our_list(self):
         defined = set(lint.top_level_blocks(gen_sort.build_guis()))
-        self.assertEqual(set(re.findall(r"GetScriptedGui\('(\w+)'\)", text)), defined)
-        self.assertIn(f"And( Not(CharacterSelectionList.IsBuildingList), Not( {gui_patches.OURS} ) )", text)
-        self.assertEqual(text.count('datamodel = "[CharacterSelectionList.GetList]"'), 2)
-        for name in gen_sort.LISTS.values():
-            self.assertIn(f"GetPlayer.MakeScope.GetList('{name}')", text)
-        self.assertEqual(text.count("name = hearsay_collect\n"), 1)
-        self.assertEqual(text.count("PdxGuiTriggerAllAnimations('hearsay_collect')"), 1)
-        self.assertIn("And3( GetVariableSystem.Exists( 'hearsay_ready' ), PatternItem.IsTrait, PatternItem.IsSelected )", text)
-        # Every flag that is waited for is set somewhere.
-        self.assertEqual(set(re.findall(r"Exists\( '(\w+)' \)", text)),
-                         set(re.findall(r"Set\( '(\w+)', 'yes' \)", text)))
+        for rel, search in WINDOWS.items():
+            text, kind = (ROOT / rel).read_text(encoding="utf-8"), search.kind
+            self.assertEqual(text.count("{"), text.count("}"), rel)
+            self.assertEqual(set(re.findall(r"GetScriptedGui\('(\w+)'\)", text)),
+                             {n for n in defined if n.startswith(f"hearsay_{kind}_")}, rel)
+            self.assertIn(f"And( Not( {gui_patches.BUILDING} ), Not( {search.ours} ) )", text)
+            for name in search.lists.values():
+                self.assertIn(f"GetPlayer.MakeScope.GetList('{name}')", text)
+            self.assertEqual(text.count(f"name = hearsay_{kind}_collect\n"), 1)
+            self.assertEqual(text.count(f"PdxGuiTriggerAllAnimations('hearsay_{kind}_collect')"), 1)
+            self.assertIn(f"And3( {gui_patches.flag(search.ready)}, PatternItem.IsTrait, PatternItem.IsSelected )", text)
+            # Every flag that is waited for is set somewhere.
+            self.assertEqual(set(re.findall(r"Exists\( '(\w+)' \)", text)),
+                             set(re.findall(r"Set\( '(\w+)', 'yes' \)", text)), rel)
+
+    def test_picker_rows_are_the_engines_own(self):
+        for rel, search in WINDOWS.items():
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            picker = search.kind == "picker"
+            self.assertEqual(text.count("ObjectsEqual( Scope.GetCharacter, CharacterListItem.GetCharacter )"), 2 * picker)
+            self.assertEqual(text.count("hearsay_known_list_item = {"), 2 * (not picker))
+            self.assertEqual("PdxGuiWidget.GetIndexInDataModel" in text, picker)
 
     def test_finder_overrides_blocks_that_exist(self):
         types = (ROOT / gen_traits.TYPES_FILE).read_text(encoding="utf-8")
         search = gen_traits.extract_type(types, "window_character_filter")
-        for name in re.findall(r'blockoverride "(\w+)"', gui_patches.TRAIT_SEARCH):
+        for name in re.findall(r'blockoverride "(\w+)"', gui_patches.FINDER_SEARCH.trait_search()):
             self.assertEqual(search.count(f'block "{name}"'), 1, name)
         icon = gen_traits.extract_type(types, "icon_trait")
         for name in ("hearsay_trait_unknown", "hearsay_trait_known"):

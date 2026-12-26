@@ -32,7 +32,7 @@ EXPECTED = {
 }
 # Bindings that reveal exact strength; each must sit right after a Hearsay visibility check.
 RAW = re.compile(
-    r"GetCachedMilitaryStrengthText|Character\.GetCurrentMilitaryStrength\]|InteractionWindow\.GetMilitaryStrength\]"
+    r"GetCachedMilitaryStrengthText|Character\.GetMilitaryStrengthText\]|Character\.GetCurrentMilitaryStrength\]|InteractionWindow\.GetMilitaryStrength\]"
     r"|GetRatioDescription|GetDefenderCharacter\]\"\s*\n\s*datacontext = \"\[CharacterItem\.GetComposition"
     r"|GetDefenderTopLiegeCharacter\]\"\s*\n\s*datacontext = \"\[CharacterItem\.GetComposition"
     r"|SideComposition\]|WarParticipantItem\.GetComposition\]|GuiMilitaryStrength\.GetFrame"

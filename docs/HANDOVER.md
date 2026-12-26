@@ -15,12 +15,13 @@ behind each feature.
 | 1.2.1 | Battles teach about every enemy ruler, side totals in K | on `main`, pushed |
 | 1.3.0 | Hidden traits and personalities, revealed in layers | on `main`, pushed |
 | 1.3.1 | Character search and skill sorting cannot reveal what is hidden | merged; seen in game |
+| 1.3.2 | The same for the marriage and concubine windows | on `feat/marriage-lists`, not yet seen in game |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`. Work is on `main`; feature branches were merged and deleted.
 - The player tested 1.2.0 in game and approved it ("Ok now it is good"). The last session's `error.log` had no
   Hearsay errors. All 135 tests pass and lint is OK.
-- The launcher descriptor `../hearsay.mod` (outside the repo) is already at `version="1.3.1"`.
+- The launcher descriptor `../hearsay.mod` (outside the repo) is already at `version="1.3.2"`.
 
 ## Environment
 
@@ -145,28 +146,32 @@ knowledge:
 - `tools/hearsay_traits.py` holds one line of hearsay per personality trait. A rumor taking certainty from 2 to 3
   tells one of them.
 - Searching by a trait and sorting by a skill: the engine uses the truth and scripts cannot change that.
-  - The character finder shows its own list while a hidden trait is searched for or a skill sorts it (`OURS` in
-    `tools/gui_patches.py`). The engine still applies every filter; invisible widgets then hand each result that is
-    not a stranger to scripted GUIs (`tools/gen_sort.py`), which keep those known well enough for every trait
-    searched for (`hearsay_search_cert`). Sorted by a skill, those known exactly come first, then the rest by the
-    middle of the range shown. The rest are read from `hearsay_tracked`: the engine's results arrive by true skill,
-    which would show between people with the same range.
-  - Sorting by military strength or the sum of all skills is left out of the finder (`CLOSED_SORTS`).
-  - The steps run on GUI variables: `hearsay_ready` (list settled), `hearsay_trait` (a hidden trait is searched for),
-    `hearsay_found` (results collected). Any change of the engine's list clears the first and last and starts over.
+  - The character finder and the marriage and concubine windows show their own list while a hidden trait is searched
+    for or a skill sorts it (class `Search` in `tools/gui_patches.py`). The engine still applies every filter;
+    invisible widgets then hand each result that is not a stranger to scripted GUIs (`tools/gen_sort.py`), which keep
+    those known well enough for every trait searched for. Sorted by a skill, those known exactly come first, then the
+    rest by the middle of the range shown. The rest are read from `hearsay_tracked`: the engine's results arrive by
+    true skill, which would show between people with the same range.
+  - The steps run on GUI variables: `_ready` (list settled), `_trait` (a hidden trait is searched for), `_found`
+    (results collected). A change of the list's size, ends or order clears the first and last and starts over.
+  - Windows are of two kinds with separate lists and variables, as both can be open: `finder` shows characters in
+    Hearsay's row; `picker` must show the engine's own row, as only that can be clicked. It notes each person's place in
+    the engine's list (`hearsay_place`, forgotten when the window closes) and takes that one item from it.
+  - To cover another picking window, give its GUI file `Search("picker").patches(...)`, as `matchmaker()` does.
+  - Sorts by military strength, alliance power or the sum of all skills are left out (`CLOSED_SORTS`).
   - Other windows using the search widget cannot search for hidden traits (`HearsayTraitSearch`). The sexuality
     filter is hidden everywhere.
   - Other lists using the shared rows keep the engine's order and veil strangers while sorted by a skill. The
     chosen character above the list is exempt (`CHOSEN_ROW`).
   - `CHARACTER_<SKILL>` texts show the grade too (vanilla printed the true skill in the title window).
-- Accepted leaks: presets with a trait outside the finder, skill sorting in windows with their own row layout, the vassal stance filter, interaction acceptance reasons, event text.
+- Accepted leaks: true strength of pinned characters in the outliner and in the ledger, presets with a trait outside the finder, skill sorting in windows with their own row layout, the vassal stance filter, interaction acceptance reasons, event text.
 - Seen in game on 2026-12-26 with no Hearsay errors in `error.log`: character window, "?" tooltip, finder list. The
   finder was a bit slow; the veil now checks the layer before the certainty (speed not yet re-checked).
 
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 138 tests
+cd tools && python3 -m unittest discover -s tests   # 143 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)

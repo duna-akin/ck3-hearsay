@@ -20,14 +20,310 @@ window = {
 	state = {
 		name = _show
 		using = Animation_FadeIn_Quick
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_ready' )]"
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_found' )]"
 		using = Sound_WindowShow_Standard
 	}
 
 	state = {
 		name = _hide
 		using = Animation_FadeOut_Quick
+		on_start = "[GetScriptedGui('hearsay_picker_begin').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
 		using = Sound_WindowHide_Standard
 	}
+
+widget = {
+	size = { 0 0 }
+	datacontext = "[MatchmakerInteractionWindow.GetCharacterList]"
+# Hearsay: search by trait and sort by skill as the player knows them (tools/gui_patches.py)
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[CharacterSelectionList.IsBuildingList]"
+	state = {
+		name = _show
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_ready' )]"
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_found' )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[Not( GetVariableSystem.HasValue( 'hearsay_picker_count', IntToString( CharacterSelectionList.NumberOfShownCharacters ) ) )]"
+	state = {
+		name = _show
+		on_start = "[GetVariableSystem.Set( 'hearsay_picker_count', IntToString( CharacterSelectionList.NumberOfShownCharacters ) )]"
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_ready' )]"
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_found' )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	vbox = {
+		datamodel = "[DataModelFirst( CharacterSelectionList.GetList, Min_int32( '(int32)1', GetDataModelSize( CharacterSelectionList.GetList ) ) )]"
+		item = {
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[Not( GetVariableSystem.HasValue( 'hearsay_picker_first', UIntToString( CharacterListItem.GetCharacter.GetID ) ) )]"
+	state = {
+		name = _show
+		on_start = "[GetVariableSystem.Set( 'hearsay_picker_first', UIntToString( CharacterListItem.GetCharacter.GetID ) )]"
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_ready' )]"
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_found' )]"
+	}
+}
+		}
+	}
+}
+widget = {
+	size = { 0 0 }
+	vbox = {
+		datamodel = "[DataModelLast( CharacterSelectionList.GetList, Min_int32( '(int32)1', GetDataModelSize( CharacterSelectionList.GetList ) ) )]"
+		item = {
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[Not( GetVariableSystem.HasValue( 'hearsay_picker_last', UIntToString( CharacterListItem.GetCharacter.GetID ) ) )]"
+	state = {
+		name = _show
+		on_start = "[GetVariableSystem.Set( 'hearsay_picker_last', UIntToString( CharacterListItem.GetCharacter.GetID ) )]"
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_ready' )]"
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_found' )]"
+	}
+}
+		}
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[CharacterSelectionList.GetSortOrder]"
+	state = {
+		name = _show
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_ready' )]"
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_found' )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[Not( CharacterSelectionList.GetSortOrder )]"
+	state = {
+		name = _show
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_ready' )]"
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_found' )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[CharacterSelectionList.IsSortingBySkill('(int32)0')]"
+	state = {
+		name = _show
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_ready' )]"
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_found' )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[CharacterSelectionList.IsSortingBySkill('(int32)1')]"
+	state = {
+		name = _show
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_ready' )]"
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_found' )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[CharacterSelectionList.IsSortingBySkill('(int32)2')]"
+	state = {
+		name = _show
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_ready' )]"
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_found' )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[CharacterSelectionList.IsSortingBySkill('(int32)3')]"
+	state = {
+		name = _show
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_ready' )]"
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_found' )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[CharacterSelectionList.IsSortingBySkill('(int32)4')]"
+	state = {
+		name = _show
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_ready' )]"
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_found' )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[CharacterSelectionList.IsSortingBySkill('(int32)5')]"
+	state = {
+		name = _show
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_ready' )]"
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_found' )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[Not( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ) )]"
+	state = {
+		name = _show
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_ready' )]"
+		on_start = "[GetVariableSystem.Clear( 'hearsay_picker_found' )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[And( Not( CharacterSelectionList.IsBuildingList ), Not( GetVariableSystem.Exists( 'hearsay_picker_ready' ) ) )]"
+	state = {
+		name = _show
+		next = hearsay_wait
+		duration = 0.02
+		on_start = "[GetScriptedGui('hearsay_picker_begin').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+	}
+	state = {
+		name = hearsay_wait
+		duration = 0.02
+		on_finish = "[GetVariableSystem.Clear( 'hearsay_picker_trait' )]"
+		on_finish = "[GetVariableSystem.Set( 'hearsay_picker_ready', 'yes' )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	vbox = {
+		datamodel = "[CharacterSelectionList.GetMatchedPatterns]"
+		item = {
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[And3( GetVariableSystem.Exists( 'hearsay_picker_ready' ), PatternItem.IsTrait, PatternItem.IsSelected )]"
+	state = {
+		name = _show
+		on_start = "[GetVariableSystem.Set( Select_CString( StringIsEmpty( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'trait', PatternItem.GetTrait.MakeScope ).Custom('HearsayTraitSearch') ), 'hearsay_open_trait', 'hearsay_picker_trait' ), 'yes' )]"
+		on_start = "[GetScriptedGui('hearsay_picker_trait').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'trait', PatternItem.GetTrait.MakeScope ).End )]"
+	}
+}
+		}
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[And4( Not( CharacterSelectionList.IsBuildingList ), GetVariableSystem.Exists( 'hearsay_picker_ready' ), Not( GetVariableSystem.Exists( 'hearsay_picker_found' ) ), Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_picker_trait' ) ) )]"
+	vbox = {
+		datamodel = "[CharacterSelectionList.GetList]"
+		item = {
+widget = {
+	size = { 0 0 }
+	datacontext = "[CharacterListItem.GetCharacter]"
+	visible_at_creation = no
+	visible = "[StringIsEmpty( Character.Custom('HearsaySkillVeil') )]"
+	state = {
+		name = _show
+		on_start = "[GetScriptedGui('hearsay_picker_found').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'hearsay_candidate', Character.MakeScope ).AddScope( 'hearsay_place', MakeScopeValue( IntToFixedPoint( PdxGuiWidget.GetIndexInDataModel ) ) ).End )]"
+	}
+	state = {
+		name = hearsay_picker_collect
+		on_start = "[GetScriptedGui('hearsay_picker_found').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'hearsay_candidate', Character.MakeScope ).AddScope( 'hearsay_place', MakeScopeValue( IntToFixedPoint( PdxGuiWidget.GetIndexInDataModel ) ) ).End )]"
+	}
+}
+		}
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[And4( Not( CharacterSelectionList.IsBuildingList ), GetVariableSystem.Exists( 'hearsay_picker_ready' ), Not( GetVariableSystem.Exists( 'hearsay_picker_found' ) ), Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_picker_trait' ) ) )]"
+	state = {
+		name = _show
+		next = hearsay_wait
+		duration = 0.1
+	}
+	state = {
+		name = hearsay_wait
+		duration = 0.1
+		on_start = "[PdxGuiTriggerAllAnimations('hearsay_picker_collect')]"
+		on_finish = "[GetVariableSystem.Set( 'hearsay_picker_found', 'yes' )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[And( GetVariableSystem.Exists( 'hearsay_picker_found' ), Not( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ) ) )]"
+	state = {
+		name = _show
+		on_start = "[GetScriptedGui('hearsay_picker_sort_none').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[And( GetVariableSystem.Exists( 'hearsay_picker_found' ), CharacterSelectionList.IsSortingBySkill('(int32)0') )]"
+	state = {
+		name = _show
+		on_start = "[GetScriptedGui('hearsay_picker_sort_diplomacy').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[And( GetVariableSystem.Exists( 'hearsay_picker_found' ), CharacterSelectionList.IsSortingBySkill('(int32)1') )]"
+	state = {
+		name = _show
+		on_start = "[GetScriptedGui('hearsay_picker_sort_martial').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[And( GetVariableSystem.Exists( 'hearsay_picker_found' ), CharacterSelectionList.IsSortingBySkill('(int32)2') )]"
+	state = {
+		name = _show
+		on_start = "[GetScriptedGui('hearsay_picker_sort_stewardship').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[And( GetVariableSystem.Exists( 'hearsay_picker_found' ), CharacterSelectionList.IsSortingBySkill('(int32)3') )]"
+	state = {
+		name = _show
+		on_start = "[GetScriptedGui('hearsay_picker_sort_intrigue').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[And( GetVariableSystem.Exists( 'hearsay_picker_found' ), CharacterSelectionList.IsSortingBySkill('(int32)4') )]"
+	state = {
+		name = _show
+		on_start = "[GetScriptedGui('hearsay_picker_sort_learning').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[And( GetVariableSystem.Exists( 'hearsay_picker_found' ), CharacterSelectionList.IsSortingBySkill('(int32)5') )]"
+	state = {
+		name = _show
+		on_start = "[GetScriptedGui('hearsay_picker_sort_prowess').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+	}
+}
+}
 
 	vbox = {
 		using = Window_Margins
@@ -196,13 +492,95 @@ window = {
 				layoutpolicy_vertical = expanding
 				layoutpolicy_horizontal = expanding
 
-				blockoverride "container_implementation" {
+				blockoverride "character_count" {
+	hbox = {
+		layoutpolicy_horizontal = growing
+		margin = { 25 5 }
+		margin_bottom = 8
+		spacing = 5
+		expand = {}
+		widget = {
+			size = { 20 15 }
+			warning_icon = {
+				size = { 25 25 }
+				visible = "[Not( CharacterSelectionList.IsAllDefault )]"
+				tooltip = "CHARACTER_FINDER_FILTER_SET"
+				position = { -3 -5 }
+			}
+		}
+		text_single = {
+			visible = "[Not( Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_picker_trait' ) ) )]"
+			text = "CHARACTER_FINDER_COUNT"
+			align = center|nobaseline
+			default_format = "#low"
+		}
+		text_single = {
+			visible = "[Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_picker_trait' ) )]"
+			text = "hearsay_picker_count"
+			align = center|nobaseline
+			default_format = "#low"
+		}
+	}
+}
+blockoverride "sort_dropdown" {
+	dropdown_sort_characterlist = {
+		blockoverride "hearsay_sort_option" {
+			visible = "[Not( Or3( EqualTo_string( CharacterListSortItem.GetName, Localize('SORT_MILITARY_STRENGTH') ), EqualTo_string( CharacterListSortItem.GetName, Localize('CHARACTER_SORT_ALL_SKILLS') ), EqualTo_string( CharacterListSortItem.GetName, Localize('ALLIANCE_POWER_SORT') ) ) )]"
+		}
+	}
+}
+blockoverride "container_implementation" {
+fixedgridbox = {
+	name = "hearsay_picker_desc"
+	addcolumn = 667
+	addrow = 100
+	datamodel_reuse_widgets = yes
+	datamodel = "[GetPlayer.MakeScope.GetList('hearsay_picker_desc')]"
+	visible = "[And3( Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_picker_trait' ) ), GetVariableSystem.Exists( 'hearsay_picker_found' ), Not( And( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), CharacterSelectionList.GetSortOrder ) ) )]"
+	item = {
+		widget = {
+			size = { 640 110 }
+			vbox = {
+				datamodel = "[DataModelSkipFirst( DataModelFirst( CharacterSelectionList.GetList, Min_int32( Add_int32( FixedPointToInt( Scope.GetCharacter.MakeScope.Var('hearsay_place').GetValue ), '(int32)1' ), GetDataModelSize( CharacterSelectionList.GetList ) ) ), Min_int32( FixedPointToInt( Scope.GetCharacter.MakeScope.Var('hearsay_place').GetValue ), GetDataModelSize( CharacterSelectionList.GetList ) ) )]"
+				item = {
+					widget_character_list_item = {
+						size = { 640 110 }
+						visible = "[ObjectsEqual( Scope.GetCharacter, CharacterListItem.GetCharacter )]"
+					}
+				}
+			}
+		}
+	}
+}
+fixedgridbox = {
+	name = "hearsay_picker_asc"
+	addcolumn = 667
+	addrow = 100
+	datamodel_reuse_widgets = yes
+	datamodel = "[GetPlayer.MakeScope.GetList('hearsay_picker_asc')]"
+	visible = "[And3( Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_picker_trait' ) ), GetVariableSystem.Exists( 'hearsay_picker_found' ), And( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), CharacterSelectionList.GetSortOrder ) )]"
+	item = {
+		widget = {
+			size = { 640 110 }
+			vbox = {
+				datamodel = "[DataModelSkipFirst( DataModelFirst( CharacterSelectionList.GetList, Min_int32( Add_int32( FixedPointToInt( Scope.GetCharacter.MakeScope.Var('hearsay_place').GetValue ), '(int32)1' ), GetDataModelSize( CharacterSelectionList.GetList ) ) ), Min_int32( FixedPointToInt( Scope.GetCharacter.MakeScope.Var('hearsay_place').GetValue ), GetDataModelSize( CharacterSelectionList.GetList ) ) )]"
+				item = {
+					widget_character_list_item = {
+						size = { 640 110 }
+						visible = "[ObjectsEqual( Scope.GetCharacter, CharacterListItem.GetCharacter )]"
+					}
+				}
+			}
+		}
+	}
+}
+
 					fixedgridbox = {
 						addcolumn = 667
 						addrow = 100
 						name = "characters_grid"
 						datamodel = "[CharacterSelectionList.GetList]"
-						visible = "[Not(CharacterSelectionList.IsBuildingList)]"
+						visible = "[And( Not( CharacterSelectionList.IsBuildingList ), Not( Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_picker_trait' ) ) ) )]"
 
 						item = {
 							widget_character_list_item = {
@@ -212,7 +590,18 @@ window = {
 					}
 				}
 
-				blockoverride "special_character" {
+				blockoverride "scrollbox_empty_visibility" {
+	layoutpolicy_vertical = expanding
+	visible = "[Or( IsDataModelEmpty( CharacterSelectionList.GetList ), And3( Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_picker_trait' ) ), GetVariableSystem.Exists( 'hearsay_picker_found' ), IsDataModelEmpty( GetPlayer.MakeScope.GetList('hearsay_picker_desc') ) ) )]"
+	text = "NO_CHARACTERS_TO_SELECT"
+}
+blockoverride "special_character" {
+	text_single = {
+		visible = "[Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_picker_trait' ) )]"
+		text = "[SelectLocalization( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), 'hearsay_sort_note', 'hearsay_search_note' )]"
+		default_format = "#low"
+	}
+
 					vbox = {
 						datacontext = "[MatchmakerInteractionWindow.GetTopCharacterItem]"
 						visible = "[MatchmakerInteractionWindow.HasTopCharacterItem]"
@@ -228,6 +617,16 @@ window = {
 	}
 
 	window_character_filter = {
+blockoverride "hearsay_trait_search" {}
+blockoverride "hearsay_trait_search_type" {
+	text = "[PatternItem.GetType]"
+}
+blockoverride "hearsay_trait_search_click" {
+	onclick = "[GetVariableSystem.Set( 'hearsay_picker_trait', 'yes' )]"
+	onclick = "[GetVariableSystem.Clear( 'hearsay_picker_ready' )]"
+	onclick = "[GetVariableSystem.Clear( 'hearsay_picker_found' )]"
+}
+
 		datacontext = "[MatchmakerInteractionWindow.GetCharacterList]"
 		blockoverride "addition_filter" {
 			vbox_filter_group = {

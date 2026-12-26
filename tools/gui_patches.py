@@ -7,7 +7,7 @@ AnchorError naming the file and the anchor, and nothing is written.
 import pathlib
 import re
 
-from gen_sort import LISTS, SKILLS
+from gen_sort import PLACE, SKILLS, lists
 
 
 class AnchorError(Exception):
@@ -135,7 +135,6 @@ SKILL_SORT = f"Or{len(SKILLS)}( " + ", ".join(
 PLAYER = "GuiScope.SetRoot( GetPlayer.MakeScope )"
 BUILDING = "CharacterSelectionList.IsBuildingList"
 SHOWN = "IntToString( CharacterSelectionList.NumberOfShownCharacters )"
-RESTART = ["GetVariableSystem.Clear( 'hearsay_ready' )", "GetVariableSystem.Clear( 'hearsay_found' )"]
 
 
 def flag(name: str) -> str:
@@ -146,14 +145,7 @@ def run(gui: str, scope: str = "") -> str:
     return f"GetScriptedGui('{gui}').Execute( {PLAYER}{scope}.End )"
 
 
-# Our own list replaces the engine's while a hidden trait is searched for or a skill sorts it.
-OURS = f"Or( {SKILL_SORT}, {flag('hearsay_trait')} )"
-
-
-COLLECT = f"And4( Not( {BUILDING} ), {flag('hearsay_ready')}, Not( {flag('hearsay_found')} ), {OURS} )"
-
-
-def watcher(visible: str, *start: str, wait: float = 0, midway: str = "", finish: tuple = (), also: str = "") -> str:
+def watcher(visible: str, *start: str, context: str = "", wait: float = 0, midway: str = "", finish: tuple = (), also: str = "") -> str:
     """An empty widget that acts each time `visible` turns true, or `wait` seconds after.
 
     Without visible_at_creation = no, _show does not run for a widget created visible. The wait has two steps so
@@ -168,7 +160,8 @@ def watcher(visible: str, *start: str, wait: float = 0, midway: str = "", finish
                   f"\tstate = {{\n\t\tname = hearsay_wait\n\t\tduration = {wait / 2}\n{half}{end}\t}}\n")
     else:
         states = "".join(f"\tstate = {{\n\t\tname = {n}\n{lines}\t}}\n" for n in ("_show", also) if n)
-    return (f'widget = {{\n\tsize = {{ 0 0 }}\n\tvisible_at_creation = no\n\tvisible = "[{visible}]"\n{states}}}\n')
+    data = f'\tdatacontext = "[{context}]"\n' if context else ""
+    return (f'widget = {{\n\tsize = {{ 0 0 }}\n{data}\tvisible_at_creation = no\n\tvisible = "[{visible}]"\n{states}}}\n')
 
 
 def each(visible: str, model: str, item: str) -> str:
@@ -178,47 +171,14 @@ def each(visible: str, model: str, item: str) -> str:
             f"\t\titem = {{\n{item}\t\t}}\n\t}}\n}}\n")
 
 
-SEARCH = "".join((
-    "# Hearsay: search by trait and sort by skill as the player knows them (tools/gui_patches.py)\n",
-    # 1. Start over whenever the engine's list may have changed.
-    watcher(BUILDING, *RESTART),
-    watcher(f"Not( GetVariableSystem.HasValue( 'hearsay_count', {SHOWN} ) )",
-            f"GetVariableSystem.Set( 'hearsay_count', {SHOWN} )", *RESTART),
-    watcher("CharacterSelectionList.GetSortOrder", *RESTART),
-    watcher("Not( CharacterSelectionList.GetSortOrder )", *RESTART),
-    watcher(f"And( Not( {BUILDING} ), Not( {flag('hearsay_ready')} ) )", run("hearsay_finder_begin"), wait=0.04,
-            finish=("GetVariableSystem.Clear( 'hearsay_trait' )", "GetVariableSystem.Set( 'hearsay_ready', 'yes' )")),
-    # 2. Which hidden traits are searched for?
-    # On the item itself, with the flag in its own condition: an unselected trait must never count.
-    each("", "CharacterSelectionList.GetMatchedPatterns", watcher(
-        f"And3( {flag('hearsay_ready')}, PatternItem.IsTrait, PatternItem.IsSelected )",
-        "GetVariableSystem.Set( Select_CString( StringIsEmpty( " + PLAYER + ".AddScope( 'trait', "
-        "PatternItem.GetTrait.MakeScope ).Custom('HearsayTraitSearch') ), 'hearsay_open_trait', 'hearsay_trait' ), 'yes' )",
-        run("hearsay_finder_trait", ".AddScope( 'trait', PatternItem.GetTrait.MakeScope )"))),
-    # 3. Collect those who passed the filters and are not strangers.
-    each(COLLECT, "CharacterSelectionList.GetList",
-         'widget = {\n\tsize = { 0 0 }\n\tdatacontext = "[CharacterListItem.GetCharacter]"\n'
-         + watcher("StringIsEmpty( Character.Custom('HearsaySkillVeil') )",
-                   run("hearsay_finder_found", ".AddScope( 'hearsay_candidate', Character.MakeScope )"),
-                   also="hearsay_collect") + "}\n"),
-    watcher(COLLECT, wait=0.2, midway="PdxGuiTriggerAllAnimations('hearsay_collect')",
-            finish=("GetVariableSystem.Set( 'hearsay_found', 'yes' )",)),
-    # 4. Make the list to show.
-    watcher(f"And( {flag('hearsay_found')}, Not( {SKILL_SORT} ) )", run("hearsay_sort_none")),
-    *(watcher(f"And( {flag('hearsay_found')}, CharacterSelectionList.IsSortingBySkill('(int32){i}') )",
-              run(f"hearsay_sort_{skill}")) for i, skill in enumerate(SKILLS)),
-))
+# Sorts that would rank everyone by what is hidden, with no belief of our own to offer instead.
+CLOSED_SORTS = ("SORT_MILITARY_STRENGTH", "CHARACTER_SORT_ALL_SKILLS", "ALLIANCE_POWER_SORT")
+SORT_OPTIONS = ('blockoverride "sort_dropdown" {\n\tdropdown_sort_characterlist = {\n\t\tblockoverride "hearsay_sort_option" {\n'
+                f'\t\t\tvisible = "[Not( Or{len(CLOSED_SORTS)}( '
+                + ", ".join(f"EqualTo_string( CharacterListSortItem.GetName, Localize('{key}') )" for key in CLOSED_SORTS)
+                + ' ) )]"\n\t\t}\n\t}\n}\n')
 
-
-def sorted_grid(name: str, order: str) -> str:
-    return (f'fixedgridbox = {{\n\tname = "{name}"\n\taddcolumn = 630\n\taddrow = 92\n\tdatamodel_reuse_widgets = yes\n'
-            f"\tdatamodel = \"[GetPlayer.MakeScope.GetList('{name}')]\"\n"
-            f'\tvisible = "[And3( {OURS}, {flag("hearsay_found")}, {order} )]"\n'
-            "\titem = {\n\t\thearsay_known_list_item = {\n\t\t\tsize = { 630 94 }\n\t\t}\n\t}\n}\n")
-
-
-ASCENDING = f"And( {SKILL_SORT}, CharacterSelectionList.GetSortOrder )"
-OUR_LIST = f"GetPlayer.MakeScope.GetList('{LISTS['desc']}')"
+PEOPLE = "CharacterSelectionList.GetList"
 
 
 def count_text(visible: str, key: str) -> str:
@@ -226,44 +186,142 @@ def count_text(visible: str, key: str) -> str:
             '\t\t\talign = center|nobaseline\n\t\t\tdefault_format = "#low"\n\t\t}\n')
 
 
-COUNT = ('blockoverride "character_count" {\n\thbox = {\n\t\tlayoutpolicy_horizontal = growing\n\t\tmargin = { 25 5 }\n'
-         "\t\tmargin_bottom = 8\n\t\tspacing = 5\n\t\texpand = {}\n"
-         "\t\twidget = {\n\t\t\tsize = { 20 15 }\n\t\t\twarning_icon = {\n\t\t\t\tsize = { 25 25 }\n"
-         '\t\t\t\tvisible = "[Not( CharacterSelectionList.IsAllDefault )]"\n\t\t\t\ttooltip = "CHARACTER_FINDER_FILTER_SET"\n'
-         "\t\t\t\tposition = { -3 -5 }\n\t\t\t}\n\t\t}\n"
-         + count_text(f"Not( {OURS} )", "CHARACTER_FINDER_COUNT") + count_text(OURS, "hearsay_finder_count") + "\t}\n}\n")
+class Search:
+    """Search by trait and sort by skill as the player knows them, for the windows of one kind (gen_sort.KINDS)."""
 
-# Sorts that would rank everyone by what is hidden, with no belief of our own to offer instead.
-CLOSED_SORTS = ("SORT_MILITARY_STRENGTH", "CHARACTER_SORT_ALL_SKILLS")
-SORT_OPTIONS = ('blockoverride "sort_dropdown" {\n\tdropdown_sort_characterlist = {\n\t\tblockoverride "hearsay_sort_option" {\n'
-                '\t\t\tvisible = "[Not( Or( '
-                + ", ".join(f"EqualTo_string( CharacterListSortItem.GetName, Localize('{key}') )" for key in CLOSED_SORTS)
-                + ' ) )]"\n\t\t}\n\t}\n}\n')
+    def __init__(self, kind: str):
+        self.kind = kind
+        self.lists = lists(kind)
+        self.ready, self.trait, self.found = (f"hearsay_{kind}_{n}" for n in ("ready", "trait", "found"))
+        self.restart = [f"GetVariableSystem.Clear( '{n}' )" for n in (self.ready, self.found)]
+        # Our own list replaces the engine's while a hidden trait is searched for or a skill sorts it.
+        self.ours = f"Or( {SKILL_SORT}, {flag(self.trait)} )"
+        self.ascending = f"And( {SKILL_SORT}, CharacterSelectionList.GetSortOrder )"
+        self.empty = (f"And3( {self.ours}, {flag(self.found)}, "
+                      f"IsDataModelEmpty( GetPlayer.MakeScope.GetList('{self.lists['desc']}') ) )")
 
-# In the finder hidden traits may be searched for: a click starts the search over at once.
-TRAIT_SEARCH = ('blockoverride "hearsay_trait_search" {}\nblockoverride "hearsay_trait_search_type" {\n'
+    def _changed(self, name: str, value: str) -> str:
+        """Start over when `value` is not what it was."""
+        key = f"hearsay_{self.kind}_{name}"
+        return watcher(f"Not( GetVariableSystem.HasValue( '{key}', {value} ) )",
+                       f"GetVariableSystem.Set( '{key}', {value} )", *self.restart)
+
+    def steps(self) -> str:
+        kind, ready, trait, found = self.kind, self.ready, self.trait, self.found
+        collect = f"And4( Not( {BUILDING} ), {flag(ready)}, Not( {flag(found)} ), {self.ours} )"
+        place = f".AddScope( '{PLACE}', MakeScopeValue( IntToFixedPoint( PdxGuiWidget.GetIndexInDataModel ) ) )"
+        who = "UIntToString( CharacterListItem.GetCharacter.GetID )"
+        return "".join((
+            "# Hearsay: search by trait and sort by skill as the player knows them (tools/gui_patches.py)\n",
+            # 1. Start over whenever the engine's list may have changed: its size, its order or its ends.
+            watcher(BUILDING, *self.restart),
+            self._changed("count", SHOWN),
+            each("", f"DataModelFirst( {PEOPLE}, Min_int32( '(int32)1', GetDataModelSize( {PEOPLE} ) ) )",
+                 self._changed("first", who)),
+            each("", f"DataModelLast( {PEOPLE}, Min_int32( '(int32)1', GetDataModelSize( {PEOPLE} ) ) )",
+                 self._changed("last", who)),
+            watcher("CharacterSelectionList.GetSortOrder", *self.restart),
+            watcher("Not( CharacterSelectionList.GetSortOrder )", *self.restart),
+            *(watcher(f"CharacterSelectionList.IsSortingBySkill('(int32){i}')", *self.restart) for i in range(len(SKILLS))),
+            watcher(f"Not( {SKILL_SORT} )", *self.restart),
+            watcher(f"And( Not( {BUILDING} ), Not( {flag(ready)} ) )", run(f"hearsay_{kind}_begin"), wait=0.04,
+                    finish=(f"GetVariableSystem.Clear( '{trait}' )", f"GetVariableSystem.Set( '{ready}', 'yes' )")),
+            # 2. Which hidden traits are searched for?
+            # On the item itself, with the flag in its own condition: an unselected trait must never count.
+            each("", "CharacterSelectionList.GetMatchedPatterns", watcher(
+                f"And3( {flag(ready)}, PatternItem.IsTrait, PatternItem.IsSelected )",
+                "GetVariableSystem.Set( Select_CString( StringIsEmpty( " + PLAYER + ".AddScope( 'trait', "
+                "PatternItem.GetTrait.MakeScope ).Custom('HearsayTraitSearch') ), "
+                f"'hearsay_open_trait', '{trait}' ), 'yes' )",
+                run(f"hearsay_{kind}_trait", ".AddScope( 'trait', PatternItem.GetTrait.MakeScope )"))),
+            # 3. Collect those who passed the filters and are not strangers.
+            each(collect, PEOPLE, watcher(
+                "StringIsEmpty( Character.Custom('HearsaySkillVeil') )",
+                run(f"hearsay_{kind}_found", ".AddScope( 'hearsay_candidate', Character.MakeScope )"
+                    + (place if kind == "picker" else "")),
+                context="CharacterListItem.GetCharacter", also=f"hearsay_{kind}_collect")),
+            watcher(collect, wait=0.2, midway=f"PdxGuiTriggerAllAnimations('hearsay_{kind}_collect')",
+                    finish=(f"GetVariableSystem.Set( '{found}', 'yes' )",)),
+            # 4. Make the list to show.
+            watcher(f"And( {flag(found)}, Not( {SKILL_SORT} ) )", run(f"hearsay_{kind}_sort_none")),
+            *(watcher(f"And( {flag(found)}, CharacterSelectionList.IsSortingBySkill('(int32){i}') )",
+                      run(f"hearsay_{kind}_sort_{skill}")) for i, skill in enumerate(SKILLS)),
+        ))
+
+    def grids(self, cell: tuple[int, int], item: str) -> str:
+        return "".join(
+            f'fixedgridbox = {{\n\tname = "{name}"\n\taddcolumn = {cell[0]}\n\taddrow = {cell[1]}\n'
+            f"\tdatamodel_reuse_widgets = yes\n\tdatamodel = \"[GetPlayer.MakeScope.GetList('{name}')]\"\n"
+            f'\tvisible = "[And3( {self.ours}, {flag(self.found)}, {order} )]"\n\titem = {{\n{item}\t}}\n}}\n'
+            for name, order in ((self.lists["desc"], f"Not( {self.ascending} )"), (self.lists["asc"], self.ascending)))
+
+    def note(self) -> str:
+        return (f'\ttext_single = {{\n\t\tvisible = "[{self.ours}]"\n'
+                f"\t\ttext = \"[SelectLocalization( {SKILL_SORT}, 'hearsay_sort_note', 'hearsay_search_note' )]\"\n"
+                '\t\tdefault_format = "#low"\n\t}\n')
+
+    def count(self) -> str:
+        return ('blockoverride "character_count" {\n\thbox = {\n\t\tlayoutpolicy_horizontal = growing\n\t\tmargin = { 25 5 }\n'
+                "\t\tmargin_bottom = 8\n\t\tspacing = 5\n\t\texpand = {}\n"
+                "\t\twidget = {\n\t\t\tsize = { 20 15 }\n\t\t\twarning_icon = {\n\t\t\t\tsize = { 25 25 }\n"
+                '\t\t\t\tvisible = "[Not( CharacterSelectionList.IsAllDefault )]"\n\t\t\t\ttooltip = "CHARACTER_FINDER_FILTER_SET"\n'
+                "\t\t\t\tposition = { -3 -5 }\n\t\t\t}\n\t\t}\n"
+                + count_text(f"Not( {self.ours} )", "CHARACTER_FINDER_COUNT")
+                + count_text(self.ours, f"hearsay_{self.kind}_count") + "\t}\n}\n")
+
+    def trait_search(self) -> str:
+        """Hidden traits may be searched for here: a click starts the search over at once."""
+        clicks = (f"GetVariableSystem.Set( '{self.trait}', 'yes' )", *self.restart)
+        return ('blockoverride "hearsay_trait_search" {}\nblockoverride "hearsay_trait_search_type" {\n'
                 '\ttext = "[PatternItem.GetType]"\n}\nblockoverride "hearsay_trait_search_click" {\n'
-                + "".join(f'\tonclick = "[{s}]"\n' for s in ("GetVariableSystem.Set( 'hearsay_trait', 'yes' )", *RESTART))
-                + "}\n")
+                + "".join(f'\tonclick = "[{s}]"\n' for s in clicks) + "}\n")
 
-FINDER = [
-    (r'(name = _show\s*\n\s*using = Animation_FadeIn_Quick)', 1,
-     lambda m: m.group(1) + "".join(f'\n\t\ton_start = "[{s}]"' for s in RESTART)),
-    (r'\n\tvbox = \{\s*\n\s*using = Window_Margins', 1, lambda m: "\n" + SEARCH + m.group(0)),
-    (r'visible = "\[Not\(CharacterSelectionList\.IsBuildingList\)\]"', 1,
-     f'visible = "[And( Not(CharacterSelectionList.IsBuildingList), Not( {OURS} ) )]"'),
+    def patches(self, context: str, cell: tuple[int, int], item: str) -> list:
+        """What every window needs. `context` = its CharacterSelectionList, when the window itself has none."""
+        steps = self.steps()
+        if context:
+            steps = f'widget = {{\n\tsize = {{ 0 0 }}\n\tdatacontext = "[{context}]"\n{steps}}}\n'
+        end = f'\n\t\ton_start = "[{run(f"hearsay_{self.kind}_begin")}]"'
+        return [
+            (r"(name = _show\s*\n\s*using = Animation_FadeIn_Quick)", 1,
+             lambda m: m.group(1) + "".join(f'\n\t\ton_start = "[{s}]"' for s in self.restart)),
+            (r"(name = _hide\s*\n\s*using = Animation_FadeOut_Quick)", 1, lambda m: m.group(1) + end),
+            (r"\n\tvbox = \{\s*\n\s*using = Window_Margins", 1, lambda m: "\n" + steps + m.group(0)),
+            (r'visible = "\[Not\(CharacterSelectionList\.IsBuildingList\)\]"', 1,
+             f'visible = "[And( Not( {BUILDING} ), Not( {self.ours} ) )]"'),
+            (r'blockoverride "container_implementation" \{', 1, lambda m:
+             self.count() + SORT_OPTIONS + m.group(0) + "\n" + self.grids(cell, item)),
+            (r"\n\twindow_character_filter = \{", 1, lambda m: m.group(0) + "\n" + self.trait_search()),
+        ]
+
+
+FINDER_SEARCH = Search("finder")
+FINDER = FINDER_SEARCH.patches("", (630, 92), "\t\thearsay_known_list_item = {\n\t\t\tsize = { 630 94 }\n\t\t}\n") + [
     (r'visible = "\[Not\( CharacterSelectionList\.HasItems \)\]"', 1,
-     f'visible = "[Or( Not( CharacterSelectionList.HasItems ), And3( {OURS}, {flag("hearsay_found")}, '
-     f'IsDataModelEmpty( {OUR_LIST} ) ) )]"'),
-    (r'blockoverride "container_implementation" \{', 1, lambda m:
-     COUNT + SORT_OPTIONS + 'blockoverride "special_character" {\n\ttext_single = {\n'
-     f'\t\tvisible = "[{OURS}]"\n'
-     f'\t\ttext = "[SelectLocalization( {SKILL_SORT}, \'hearsay_sort_note\', \'hearsay_search_note\' )]"\n\t\tdefault_format = "#low"\n\t}}\n}}\n'
-     + m.group(0) + "\n"
-     + sorted_grid(LISTS["desc"], f"Not( {ASCENDING} )")
-     + sorted_grid(LISTS["asc"], ASCENDING)),
-    (r'\n\twindow_character_filter = \{', 1, lambda m: m.group(0) + "\n" + TRAIT_SEARCH),
+     f'visible = "[Or( Not( CharacterSelectionList.HasItems ), {FINDER_SEARCH.empty} )]"'),
+    (r'blockoverride "character_count" \{', 1, lambda m:
+     'blockoverride "special_character" {\n' + FINDER_SEARCH.note() + "}\n" + m.group(0)),
 ]
+
+
+PICKER_SEARCH = Search("picker")
+
+
+def picker_row(size: tuple[int, int]) -> str:
+    """The engine's own row for someone in our list, taken from their place in the engine's list.
+
+    Only such a row can be clicked. Should the place be out of date, the row stays empty rather than show another.
+    """
+    place = f"FixedPointToInt( Scope.GetCharacter.MakeScope.Var('{PLACE}').GetValue )"
+    size_of = f"GetDataModelSize( {PEOPLE} )"
+    model = (f"DataModelSkipFirst( DataModelFirst( {PEOPLE}, Min_int32( Add_int32( {place}, '(int32)1' ), {size_of} ) ), "
+             f"Min_int32( {place}, {size_of} ) )")
+    return (f'\t\twidget = {{\n\t\t\tsize = {{ {size[0]} {size[1]} }}\n\t\t\tvbox = {{\n\t\t\t\tdatamodel = "[{model}]"\n'
+            "\t\t\t\titem = {\n\t\t\t\t\twidget_character_list_item = {\n"
+            f"\t\t\t\t\t\tsize = {{ {size[0]} {size[1]} }}\n"
+            '\t\t\t\t\t\tvisible = "[ObjectsEqual( Scope.GetCharacter, CharacterListItem.GetCharacter )]"\n'
+            "\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n")
+
 
 # The chosen character is shown above the list with the same row type and must never be veiled.
 CHOSEN_ROW = [
@@ -272,10 +330,34 @@ CHOSEN_ROW = [
      r'''\1 blockoverride "hearsay_sort_stranger" { visible = no } blockoverride "hearsay_sort_known" {}'''),
 ]
 
+
+
+def matchmaker(cell: tuple[int, int], row: tuple[int, int]) -> list:
+    return CHOSEN_ROW + PICKER_SEARCH.patches("MatchmakerInteractionWindow.GetCharacterList", cell, picker_row(row)) + [
+        (r'blockoverride "special_character" \{', 1, lambda m: m.group(0) + "\n" + PICKER_SEARCH.note()),
+    ]
+
+
+MARRIAGE = matchmaker((630, 110), (630, 110)) + [
+    (r'visible = "\[And\( (IsDataModelEmpty\( CharacterSelectionList\.GetList \)), '
+     r'Not\( MatchmakerInteractionWindow\.HasTopCharacterItem \) \)\]"', 1,
+     lambda m: f'visible = "[Or( And( {m.group(1)}, Not( MatchmakerInteractionWindow.HasTopCharacterItem ) ), '
+               f'{PICKER_SEARCH.empty} )]"'),
+    # The strength of the allies a marriage would bring.
+    (r'text = "\[Character\.GetMilitaryStrengthText\]"', 2, "text = \"[Character.Custom('HearsayMilStrength')]\""),
+    (r"max_width = 75", 1, "max_width = 110\n\t\t\t\tfontsize_min = 12"),
+]
+CONCUBINE = matchmaker((667, 100), (640, 110)) + [
+    (r'blockoverride "special_character" \{', 1, lambda m:
+     'blockoverride "scrollbox_empty_visibility" {\n\tlayoutpolicy_vertical = expanding\n'
+     f'\tvisible = "[Or( IsDataModelEmpty( {PEOPLE} ), {PICKER_SEARCH.empty} )]"\n\ttext = "NO_CHARACTERS_TO_SELECT"\n}}\n'
+     + m.group(0)),
+]
+
 PATCHES = {
     "gui/window_character_finder.gui": FINDER,
-    "gui/interaction_marriage.gui": CHOSEN_ROW,
-    "gui/interaction_concubine.gui": CHOSEN_ROW,
+    "gui/interaction_marriage.gui": MARRIAGE,
+    "gui/interaction_concubine.gui": CONCUBINE,
     "gui/interaction_templates.gui": CHOSEN_ROW,
     # our path: (base mod hint for humans, patches)
     "gui/window_character.gui": CHARACTER_WINDOW + TRAIT_NAMES,
