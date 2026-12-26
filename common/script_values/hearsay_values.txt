@@ -10,7 +10,9 @@ hearsay_cert = {
 		value = 4
 	}
 	else_if = {
+		# The dead hold no variables: they are family or strangers.
 		limit = {
+			is_alive = yes
 			has_variable = hearsay_cert
 			var:hearsay_cert >= 4
 		}
@@ -21,7 +23,10 @@ hearsay_cert = {
 		value = 4
 	}
 	else_if = {
-		limit = { has_variable = hearsay_cert }
+		limit = {
+			is_alive = yes
+			has_variable = hearsay_cert
+		}
 		value = var:hearsay_cert
 	}
 }
@@ -32,14 +37,20 @@ hearsay_state = {
 	value = hearsay_cert
 	multiply = 6
 	if = {
-		limit = { has_variable = hearsay_o3 }
+		limit = {
+			is_alive = yes
+			has_variable = hearsay_o3
+		}
 		add = {
 			value = var:hearsay_o3
 			multiply = 2
 		}
 	}
 	if = {
-		limit = { has_variable = hearsay_b }
+		limit = {
+			is_alive = yes
+			has_variable = hearsay_b
+		}
 		add = var:hearsay_b
 	}
 }
