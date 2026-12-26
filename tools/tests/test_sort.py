@@ -105,9 +105,20 @@ class TestSort(unittest.TestCase):
             for name in ("desc", "asc"):
                 # Known exactly, heard of, strangers: together everyone, each once, strangers in no order by skill.
                 parts = [p for p in re.split(r"(?=(?:ordered|every)_in_list = \{)", body) if f"name = hearsay_{kind}_{name}\n" in p]
+                dead = kind == "finder"
                 self.assertEqual([re.findall(r"hearsay_cert (>=|<) (\d)", p) for p in parts],
-                                 [[(">=", "4")], [(">=", "1"), ("<", "4")], [("<", "1")]])
-                self.assertEqual(["order_by" in p for p in parts], [True, True, False])
+                                 [[(">=", "4")], [(">=", "1"), ("<", "4")], [("<", "1")]] + [[("<", "1")]] * dead)
+                self.assertEqual([re.findall(r"order_by = (\w+)", p) for p in parts[2:]],
+                                 [[]] + [["hearsay_death_order"]] * dead)
+                self.assertEqual([re.findall(r"is_alive = (\w+)", p) for p in parts[2:]], [["yes"]] + [["no"]] * dead)
+
+    def test_the_dead_hold_no_variables(self):
+        guis = lint.top_level_blocks(gen_sort.build_guis())
+        for kind in gen_sort.KINDS:
+            self.assertRegex(guis[f"hearsay_{kind}_found"], r"limit = \{ is_alive = yes \}\s*set_variable")
+        self.assertIn("clear_variable_list = hearsay_finder_dead", guis["hearsay_finder_begin"])
+        text = (ROOT / "gui/window_character_finder.gui").read_text(encoding="utf-8")
+        self.assertEqual(text.count("GetScriptedGui('hearsay_finder_found_dead')"), 1)
 
     def test_kinds_share_nothing(self):
         guis = lint.top_level_blocks(gen_sort.build_guis())

@@ -233,6 +233,7 @@ widget = {
 	state = {
 		name = hearsay_finder_collect
 		on_start = "[GetScriptedGui('hearsay_finder_found').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'hearsay_candidate', Character.MakeScope ).AddScope( 'hearsay_place', MakeScopeValue( IntToFixedPoint( PdxGuiWidget.GetIndexInDataModel ) ) ).End )]"
+		on_start = "[GetScriptedGui('hearsay_finder_found_dead').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'hearsay_candidate', Character.MakeScope ).End )]"
 	}
 }
 		}

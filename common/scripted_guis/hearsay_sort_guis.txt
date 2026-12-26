@@ -12,6 +12,7 @@ hearsay_finder_begin = {
 		}
 		clear_variable_list = hearsay_finder_desc
 		clear_variable_list = hearsay_finder_asc
+		clear_variable_list = hearsay_finder_dead
 		set_variable = {
 			name = hearsay_finder_cert
 			value = 0
@@ -63,9 +64,12 @@ hearsay_finder_found = {
 
 	effect = {
 		scope:hearsay_candidate = {
-			set_variable = {
-				name = hearsay_finder_place
-				value = scope:hearsay_place
+			if = {
+				limit = { is_alive = yes }
+				set_variable = {
+					name = hearsay_finder_place
+					value = scope:hearsay_place
+				}
 			}
 		}
 	}
@@ -80,6 +84,10 @@ hearsay_finder_sort_none = {
 		clear_variable_list = hearsay_finder_asc
 		every_living_character = {
 			limit = { has_variable = hearsay_finder_place }
+			add_to_list = hearsay_candidates
+		}
+		every_in_list = {
+			variable = hearsay_finder_dead
 			add_to_list = hearsay_candidates
 		}
 		ordered_in_list = {
@@ -112,6 +120,10 @@ hearsay_finder_sort_diplomacy = {
 			limit = { has_variable = hearsay_finder_place }
 			add_to_list = hearsay_candidates
 		}
+		every_in_list = {
+			variable = hearsay_finder_dead
+			add_to_list = hearsay_candidates
+		}
 		ordered_in_list = {
 			list = hearsay_candidates
 			limit = {
@@ -149,9 +161,28 @@ hearsay_finder_sort_diplomacy = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_finder_desc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_list = {
+			list = hearsay_candidates
+			limit = {
+				is_alive = no
+				hearsay_cert < 1
+				hearsay_cert >= root.var:hearsay_finder_cert
+			}
+			order_by = hearsay_death_order
+			max = 100000
+			check_range_bounds = no
 			save_temporary_scope_as = hearsay_sorted_character
 			root = {
 				add_to_variable_list = {
@@ -197,9 +228,28 @@ hearsay_finder_sort_diplomacy = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_finder_asc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_list = {
+			list = hearsay_candidates
+			limit = {
+				is_alive = no
+				hearsay_cert < 1
+				hearsay_cert >= root.var:hearsay_finder_cert
+			}
+			order_by = hearsay_death_order
+			max = 100000
+			check_range_bounds = no
 			save_temporary_scope_as = hearsay_sorted_character
 			root = {
 				add_to_variable_list = {
@@ -221,6 +271,10 @@ hearsay_finder_sort_martial = {
 			limit = { has_variable = hearsay_finder_place }
 			add_to_list = hearsay_candidates
 		}
+		every_in_list = {
+			variable = hearsay_finder_dead
+			add_to_list = hearsay_candidates
+		}
 		ordered_in_list = {
 			list = hearsay_candidates
 			limit = {
@@ -258,9 +312,28 @@ hearsay_finder_sort_martial = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_finder_desc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_list = {
+			list = hearsay_candidates
+			limit = {
+				is_alive = no
+				hearsay_cert < 1
+				hearsay_cert >= root.var:hearsay_finder_cert
+			}
+			order_by = hearsay_death_order
+			max = 100000
+			check_range_bounds = no
 			save_temporary_scope_as = hearsay_sorted_character
 			root = {
 				add_to_variable_list = {
@@ -306,9 +379,28 @@ hearsay_finder_sort_martial = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_finder_asc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_list = {
+			list = hearsay_candidates
+			limit = {
+				is_alive = no
+				hearsay_cert < 1
+				hearsay_cert >= root.var:hearsay_finder_cert
+			}
+			order_by = hearsay_death_order
+			max = 100000
+			check_range_bounds = no
 			save_temporary_scope_as = hearsay_sorted_character
 			root = {
 				add_to_variable_list = {
@@ -330,6 +422,10 @@ hearsay_finder_sort_stewardship = {
 			limit = { has_variable = hearsay_finder_place }
 			add_to_list = hearsay_candidates
 		}
+		every_in_list = {
+			variable = hearsay_finder_dead
+			add_to_list = hearsay_candidates
+		}
 		ordered_in_list = {
 			list = hearsay_candidates
 			limit = {
@@ -367,9 +463,28 @@ hearsay_finder_sort_stewardship = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_finder_desc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_list = {
+			list = hearsay_candidates
+			limit = {
+				is_alive = no
+				hearsay_cert < 1
+				hearsay_cert >= root.var:hearsay_finder_cert
+			}
+			order_by = hearsay_death_order
+			max = 100000
+			check_range_bounds = no
 			save_temporary_scope_as = hearsay_sorted_character
 			root = {
 				add_to_variable_list = {
@@ -415,9 +530,28 @@ hearsay_finder_sort_stewardship = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_finder_asc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_list = {
+			list = hearsay_candidates
+			limit = {
+				is_alive = no
+				hearsay_cert < 1
+				hearsay_cert >= root.var:hearsay_finder_cert
+			}
+			order_by = hearsay_death_order
+			max = 100000
+			check_range_bounds = no
 			save_temporary_scope_as = hearsay_sorted_character
 			root = {
 				add_to_variable_list = {
@@ -439,6 +573,10 @@ hearsay_finder_sort_intrigue = {
 			limit = { has_variable = hearsay_finder_place }
 			add_to_list = hearsay_candidates
 		}
+		every_in_list = {
+			variable = hearsay_finder_dead
+			add_to_list = hearsay_candidates
+		}
 		ordered_in_list = {
 			list = hearsay_candidates
 			limit = {
@@ -476,9 +614,28 @@ hearsay_finder_sort_intrigue = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_finder_desc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_list = {
+			list = hearsay_candidates
+			limit = {
+				is_alive = no
+				hearsay_cert < 1
+				hearsay_cert >= root.var:hearsay_finder_cert
+			}
+			order_by = hearsay_death_order
+			max = 100000
+			check_range_bounds = no
 			save_temporary_scope_as = hearsay_sorted_character
 			root = {
 				add_to_variable_list = {
@@ -524,9 +681,28 @@ hearsay_finder_sort_intrigue = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_finder_asc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_list = {
+			list = hearsay_candidates
+			limit = {
+				is_alive = no
+				hearsay_cert < 1
+				hearsay_cert >= root.var:hearsay_finder_cert
+			}
+			order_by = hearsay_death_order
+			max = 100000
+			check_range_bounds = no
 			save_temporary_scope_as = hearsay_sorted_character
 			root = {
 				add_to_variable_list = {
@@ -548,6 +724,10 @@ hearsay_finder_sort_learning = {
 			limit = { has_variable = hearsay_finder_place }
 			add_to_list = hearsay_candidates
 		}
+		every_in_list = {
+			variable = hearsay_finder_dead
+			add_to_list = hearsay_candidates
+		}
 		ordered_in_list = {
 			list = hearsay_candidates
 			limit = {
@@ -585,9 +765,28 @@ hearsay_finder_sort_learning = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_finder_desc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_list = {
+			list = hearsay_candidates
+			limit = {
+				is_alive = no
+				hearsay_cert < 1
+				hearsay_cert >= root.var:hearsay_finder_cert
+			}
+			order_by = hearsay_death_order
+			max = 100000
+			check_range_bounds = no
 			save_temporary_scope_as = hearsay_sorted_character
 			root = {
 				add_to_variable_list = {
@@ -633,9 +832,28 @@ hearsay_finder_sort_learning = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_finder_asc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_list = {
+			list = hearsay_candidates
+			limit = {
+				is_alive = no
+				hearsay_cert < 1
+				hearsay_cert >= root.var:hearsay_finder_cert
+			}
+			order_by = hearsay_death_order
+			max = 100000
+			check_range_bounds = no
 			save_temporary_scope_as = hearsay_sorted_character
 			root = {
 				add_to_variable_list = {
@@ -655,6 +873,10 @@ hearsay_finder_sort_prowess = {
 		clear_variable_list = hearsay_finder_asc
 		every_living_character = {
 			limit = { has_variable = hearsay_finder_place }
+			add_to_list = hearsay_candidates
+		}
+		every_in_list = {
+			variable = hearsay_finder_dead
 			add_to_list = hearsay_candidates
 		}
 		ordered_in_list = {
@@ -694,9 +916,28 @@ hearsay_finder_sort_prowess = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_finder_desc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_list = {
+			list = hearsay_candidates
+			limit = {
+				is_alive = no
+				hearsay_cert < 1
+				hearsay_cert >= root.var:hearsay_finder_cert
+			}
+			order_by = hearsay_death_order
+			max = 100000
+			check_range_bounds = no
 			save_temporary_scope_as = hearsay_sorted_character
 			root = {
 				add_to_variable_list = {
@@ -742,9 +983,28 @@ hearsay_finder_sort_prowess = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_finder_cert
 			}
+			save_temporary_scope_as = hearsay_sorted_character
+			root = {
+				add_to_variable_list = {
+					name = hearsay_finder_asc
+					target = scope:hearsay_sorted_character
+				}
+			}
+		}
+		ordered_in_list = {
+			list = hearsay_candidates
+			limit = {
+				is_alive = no
+				hearsay_cert < 1
+				hearsay_cert >= root.var:hearsay_finder_cert
+			}
+			order_by = hearsay_death_order
+			max = 100000
+			check_range_bounds = no
 			save_temporary_scope_as = hearsay_sorted_character
 			root = {
 				add_to_variable_list = {
@@ -818,9 +1078,12 @@ hearsay_picker_found = {
 
 	effect = {
 		scope:hearsay_candidate = {
-			set_variable = {
-				name = hearsay_picker_place
-				value = scope:hearsay_place
+			if = {
+				limit = { is_alive = yes }
+				set_variable = {
+					name = hearsay_picker_place
+					value = scope:hearsay_place
+				}
 			}
 		}
 	}
@@ -904,6 +1167,7 @@ hearsay_picker_sort_diplomacy = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_picker_cert
 			}
@@ -952,6 +1216,7 @@ hearsay_picker_sort_diplomacy = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_picker_cert
 			}
@@ -1013,6 +1278,7 @@ hearsay_picker_sort_martial = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_picker_cert
 			}
@@ -1061,6 +1327,7 @@ hearsay_picker_sort_martial = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_picker_cert
 			}
@@ -1122,6 +1389,7 @@ hearsay_picker_sort_stewardship = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_picker_cert
 			}
@@ -1170,6 +1438,7 @@ hearsay_picker_sort_stewardship = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_picker_cert
 			}
@@ -1231,6 +1500,7 @@ hearsay_picker_sort_intrigue = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_picker_cert
 			}
@@ -1279,6 +1549,7 @@ hearsay_picker_sort_intrigue = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_picker_cert
 			}
@@ -1340,6 +1611,7 @@ hearsay_picker_sort_learning = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_picker_cert
 			}
@@ -1388,6 +1660,7 @@ hearsay_picker_sort_learning = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_picker_cert
 			}
@@ -1449,6 +1722,7 @@ hearsay_picker_sort_prowess = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_picker_cert
 			}
@@ -1497,6 +1771,7 @@ hearsay_picker_sort_prowess = {
 		every_in_list = {
 			list = hearsay_candidates
 			limit = {
+				is_alive = yes
 				hearsay_cert < 1
 				hearsay_cert >= root.var:hearsay_picker_cert
 			}
@@ -1506,6 +1781,23 @@ hearsay_picker_sort_prowess = {
 					name = hearsay_picker_asc
 					target = scope:hearsay_sorted_character
 				}
+			}
+		}
+	}
+}
+
+# scope:hearsay_candidate = someone dead who passed the finder's filters.
+hearsay_finder_found_dead = {
+	scope = character
+
+	effect = {
+		if = {
+			limit = {
+				scope:hearsay_candidate = { is_alive = no }
+			}
+			add_to_variable_list = {
+				name = hearsay_finder_dead
+				target = scope:hearsay_candidate
 			}
 		}
 	}

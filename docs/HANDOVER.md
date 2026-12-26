@@ -153,6 +153,8 @@ knowledge:
     first, then those heard of by the middle of the range shown, then strangers: sorting never removes anyone. All are
     read from `every_living_character`, whose order says nothing about skills; the engine's results arrive by true
     skill, which would show between people with the same range and among strangers.
+  - The finder can list the dead, who hold no variables: they go through the list `hearsay_finder_dead`, and unknown
+    ones come after living strangers, by date of death.
   - The steps run on GUI variables: `_ready` (list settled), `_trait` (a hidden trait is searched for), `_found`
     (results collected). A change of the list's size, ends or order clears the first and last and starts over.
   - Windows are of two kinds with separate lists and variables, as both can be open: `finder` shows characters in
@@ -174,7 +176,7 @@ knowledge:
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 143 tests
+cd tools && python3 -m unittest discover -s tests   # 144 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)

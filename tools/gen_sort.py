@@ -23,6 +23,10 @@ def place(kind: str) -> str:
     return f"hearsay_{kind}_place"
 
 
+# Only the finder lists the dead. They hold no variables, so they are kept in a list of their own.
+DEAD = "hearsay_finder_dead"
+
+
 def build_values() -> str:
     out = [HEADER]
     for frame, skill in enumerate(SKILLS, 1):
@@ -112,8 +116,18 @@ hearsay_belief_{skill}_asc = {{
         out.append(f"""# The first in the window's list comes first.
 {place(kind)}_order = {{
 	value = 0
-	subtract = var:{place(kind)}
+	if = {{
+		limit = {{ is_alive = yes }}
+		subtract = var:{place(kind)}
+	}}
+	else = {{ subtract = 1000000 }}
 }}
+""")
+    out.append("""# Those who died last come first.
+hearsay_death_order = {
+	value = 0
+	subtract = days_since_death
+}
 """)
     return "\n".join(out)
 
@@ -141,11 +155,16 @@ def _candidates(kind: str) -> str:
 
     The window's order follows the truth, which would show between people with the same range and among strangers.
     """
+    dead = f"""		every_in_list = {{
+			variable = {DEAD}
+			add_to_list = hearsay_candidates
+		}}
+""" if kind == "finder" else ""
     return f"""		every_living_character = {{
 			limit = {{ has_variable = {place(kind)} }}
 			add_to_list = hearsay_candidates
 		}}
-"""
+{dead}"""
 
 
 def _pick(iterator: str, limit: tuple[str, ...], target: str, order_by: str = "") -> str:
@@ -175,7 +194,9 @@ def _by_skill(kind: str, skill: str) -> str:
         order_by = f"hearsay_belief_{skill}" + ("_asc" if direction == "asc" else "")
         out += _pick("ordered", ("hearsay_cert >= 4",), target, order_by)
         out += _pick("ordered", ("hearsay_cert >= 1", "hearsay_cert < 4", _enough(kind)), target, order_by)
-        out += _pick("every", ("hearsay_cert < 1", _enough(kind)), target)
+        out += _pick("every", ("is_alive = yes", "hearsay_cert < 1", _enough(kind)), target)
+        if kind == "finder":
+            out += _pick("ordered", ("is_alive = no", "hearsay_cert < 1", _enough(kind)), target, "hearsay_death_order")
     return out
 
 
@@ -188,7 +209,7 @@ def _begin(kind: str) -> str:
 			limit = {{ has_variable = {place(kind)} }}
 			remove_variable = {place(kind)}
 		}}
-""" + _clear(kind) + f"""		set_variable = {{
+""" + _clear(kind) + (f"\t\tclear_variable_list = {DEAD}\n" if kind == "finder" else "") + f"""		set_variable = {{
 			name = hearsay_{kind}_cert
 			value = 0
 		}}
@@ -201,9 +222,25 @@ def _clear(kind: str) -> str:
 
 def _found(kind: str) -> str:
     return f"""		scope:hearsay_candidate = {{
-			set_variable = {{
-				name = {place(kind)}
-				value = scope:hearsay_place
+			if = {{
+				limit = {{ is_alive = yes }}
+				set_variable = {{
+					name = {place(kind)}
+					value = scope:hearsay_place
+				}}
+			}}
+		}}
+"""
+
+
+# Run once for each, as nothing on the dead can tell that they are listed already.
+FOUND_DEAD = f"""		if = {{
+			limit = {{
+				scope:hearsay_candidate = {{ is_alive = no }}
+			}}
+			add_to_variable_list = {{
+				name = {DEAD}
+				target = scope:hearsay_candidate
 			}}
 		}}
 """
@@ -234,6 +271,7 @@ def build_guis() -> str:
                 "# The list to show: in the window's own order, or by a skill as the player knows it.\n"
                 + _gui(f"hearsay_{kind}_sort_none", _clear(kind) + _plain(kind))]
         out += [_gui(f"hearsay_{kind}_sort_{skill}", _clear(kind) + _by_skill(kind, skill)) for skill in SKILLS]
+    out.append("# scope:hearsay_candidate = someone dead who passed the finder's filters.\n" + _gui("hearsay_finder_found_dead", FOUND_DEAD))
     return "\n".join(out)
 
 

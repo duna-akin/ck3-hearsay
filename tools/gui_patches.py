@@ -145,21 +145,23 @@ def run(gui: str, scope: str = "") -> str:
     return f"GetScriptedGui('{gui}').Execute( {PLAYER}{scope}.End )"
 
 
-def watcher(visible: str, *start: str, context: str = "", wait: float = 0, midway: str = "", finish: tuple = (), also: str = "") -> str:
+def watcher(visible: str, *start: str, context: str = "", wait: float = 0, midway: str = "", finish: tuple = (), also: str = "",
+            also_run: tuple = ()) -> str:
     """An empty widget that acts each time `visible` turns true, or `wait` seconds after.
 
     Without visible_at_creation = no, _show does not run for a widget created visible. The wait has two steps so
     that at least two frames pass, however slow they are; `midway` runs between them. `also` names a state that
-    does the same as _show, for items: whether _show runs when only a parent is shown again is not certain.
+    does the same as _show, for items: whether _show runs when only a parent is shown again is not certain. `also_run` runs in that state only.
     """
     lines = "".join(f'\t\ton_start = "[{s}]"\n' for s in start)
+    extra = "".join(f'\t\ton_start = "[{s}]"\n' for s in also_run)
     end = "".join(f'\t\ton_finish = "[{s}]"\n' for s in finish)
     half = f'\t\ton_start = "[{midway}]"\n' if midway else ""
     if wait:
         states = (f"\tstate = {{\n\t\tname = _show\n\t\tnext = hearsay_wait\n\t\tduration = {wait / 2}\n{lines}\t}}\n"
                   f"\tstate = {{\n\t\tname = hearsay_wait\n\t\tduration = {wait / 2}\n{half}{end}\t}}\n")
     else:
-        states = "".join(f"\tstate = {{\n\t\tname = {n}\n{lines}\t}}\n" for n in ("_show", also) if n)
+        states = "".join(f"\tstate = {{\n\t\tname = {n}\n{lines}{more}\t}}\n" for n, more in (("_show", ""), (also, extra)) if n)
     data = f'\tdatacontext = "[{context}]"\n' if context else ""
     return (f'widget = {{\n\tsize = {{ 0 0 }}\n{data}\tvisible_at_creation = no\n\tvisible = "[{visible}]"\n{states}}}\n')
 
@@ -237,7 +239,9 @@ class Search:
             # 3. Collect everyone who passed the filters.
             each(collect, PEOPLE, watcher(
                 "Character.IsValid", run(f"hearsay_{kind}_found", ".AddScope( 'hearsay_candidate', Character.MakeScope )" + spot),
-                context="CharacterListItem.GetCharacter", also=f"hearsay_{kind}_collect")),
+                context="CharacterListItem.GetCharacter", also=f"hearsay_{kind}_collect",
+                also_run=(run("hearsay_finder_found_dead", ".AddScope( 'hearsay_candidate', Character.MakeScope )"),)
+                if kind == "finder" else ())),
             watcher(collect, wait=0.2, midway=f"PdxGuiTriggerAllAnimations('hearsay_{kind}_collect')",
                     finish=(f"GetVariableSystem.Set( '{found}', 'yes' )",)),
             # 4. Make the list to show.
