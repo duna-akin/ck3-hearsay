@@ -60,7 +60,9 @@ DEF = "DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter"
 TOP = "DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter"
 ATT = "DeclareWarInteractionWindow.GetAttackerCharacter.GetCharacter"
 MIGHT_JOIN = "DeclareWarInteractionWindow.DefenderTopLiegeMightJoinLater"
-DW_EXACT = f"And( {lvl(DEF)}, Or( Not( {MIGHT_JOIN} ), {lvl(TOP)} ) )"
+# Defender and (if any) top liege known exactly, decided in custom loc: GUI And/Or do not
+# short-circuit, and touching a missing top liege made the whole condition fail (shown by default).
+DW_EXACT = f"Not( StringIsEmpty( {DEF}.Custom('HearsayMilDwExactFlag') ) )"
 WO = "WarOverviewWindow.GetWar"
 LEFT_IS_ATT = "WarOverviewWindow.IsLeftSideAttacker"
 LEFT_EXACT = (f"Or( And( {LEFT_IS_ATT}, {side_exact(WO, 'attackers')} ), "

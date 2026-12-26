@@ -93,6 +93,17 @@ HearsayMilExactFlag = {
 		localization_key = hearsay_mil_empty
 	}
 }
+HearsayMilDwExactFlag = {
+	type = character
+	text = {
+		trigger = { hearsay_mil_level >= 4 top_liege = { hearsay_mil_level >= 4 } }
+		localization_key = hearsay_mil_flag
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
 HearsayMilRealmNote = {
 	type = character
 	text = {

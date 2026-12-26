@@ -12,7 +12,7 @@ import lint  # noqa: E402
 import playset  # noqa: E402
 
 ROOT = lint.ROOT
-LINES = ROOT / "localization/replace/english/hearsay_mil_lines_l_english.yml"
+LINES = ROOT / "localization/replace/english/zzz_hearsay_mil_lines_l_english.yml"
 CALLS = ("GetMilitaryStrengthText",)
 
 
@@ -66,7 +66,29 @@ class TestLines(unittest.TestCase):
             idx = playset.loc_index([a, b, c])
             self.assertEqual(idx["K3"][0], "from c top-level replace")  # localization/replace/english layout
             self.assertEqual(idx["K1"][0], "from a replace")  # replace beats a later normal file
-            self.assertEqual(idx["K2"][0], "from b replace")  # among replace, later mod wins
+            self.assertEqual(idx["K2"][0], "from b replace")  # among replace, later path wins
+            # In game, MIV's localization/replace/english/interactive_replace_* beat an earlier-sorting
+            # hearsay_mil_lines_* from a later mod: replace files are ordered by path, then by mod.
+            early = Path(tmp, "d") / "localization/replace/english/i_l_english.yml"
+            early.parent.mkdir(parents=True)
+            early.write_text('\ufeffl_english:\n K4: "from d, sorts later"\n', encoding="utf-8")
+            late = Path(tmp, "e") / "localization/replace/english/h_l_english.yml"
+            late.parent.mkdir(parents=True)
+            late.write_text('\ufeffl_english:\n K4: "from e, sorts earlier"\n', encoding="utf-8")
+            idx = playset.loc_index([a, b, c, Path(tmp, "d"), Path(tmp, "e")])
+            self.assertEqual(idx["K4"][0], "from d, sorts later")
+
+    def test_our_lines_file_sorts_last(self):
+        # Every other replace provider of a key we replace must sort before our file.
+        ours = "localization/replace/english/zzz_hearsay_mil_lines_l_english.yml"
+        idx_files = {}
+        for d in playset.game_and_mod_dirs():
+            _, rep = playset._loc_files(d)
+            for f in rep:
+                rel = f.relative_to(d).as_posix()
+                for key in re.findall(r'^ ([A-Za-z0-9_.]+):', f.read_text(encoding="utf-8-sig", errors="replace"), re.M):
+                    if key in self.gen:
+                        self.assertLess(rel, ours, key)
 
     def test_character_window_tooltip(self):
         text = self.gen["CHARACTER_WINDOW_MILITARY_STRENGTH_TOOLTIP"]

@@ -85,7 +85,7 @@ class TestGui(unittest.TestCase):
         # In game, a GUI ScriptValue('hearsay_mil_level') read 4 for unknown rulers while the
         # custom loc path read 0: every exact check must go through the custom loc flag.
         self.assertIn("Custom('HearsayMilExactFlag')", gui_patches.lvl("X"))
-        files = list((ROOT / "gui").glob("**/*.gui")) + [ROOT / "localization/replace/english/hearsay_mil_lines_l_english.yml"]
+        files = list((ROOT / "gui").glob("**/*.gui")) + [ROOT / "localization/replace/english/zzz_hearsay_mil_lines_l_english.yml"]
         for f in files:
             self.assertNotIn("ScriptValue( 'hearsay_mil_level' )", f.read_text(encoding="utf-8"), f.name)
 
@@ -96,7 +96,10 @@ class TestGui(unittest.TestCase):
             self.assertIn("HearsayMilExactFlag", text[at: at + 400], name)
 
     def test_declare_war_guards_top_liege(self):
-        self.assertIn("DefenderTopLiegeMightJoinLater", gui_patches.DW_EXACT)
+        # GUI expressions do not short-circuit: touching an independent defender's top liege made
+        # the whole condition fail (shown by default). The top-liege test lives in custom loc.
+        self.assertEqual(gui_patches.DW_EXACT,
+                         "Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilDwExactFlag') ) )")
         self.assertIn("HearsayMilLevelName", gui_patches.COMPARE)
 
     def test_lint_allows_only_recorded_gui(self):

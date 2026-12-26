@@ -67,6 +67,8 @@ class TestMilRanges(unittest.TestCase):
         custom, _ = gen_mil.build_loc()
         self.assertIn("HearsayMilRealmNote = {", custom)
         self.assertIn("HearsayMilExactFlag = {", custom)
+        dw = custom[custom.index("HearsayMilDwExactFlag = {"):]
+        self.assertIn("top_liege = { hearsay_mil_level >= 4 }", dw[:300])
         self.assertEqual(keys["hearsay_mil_flag"], "x")
 
     def test_rounding(self):

@@ -41,14 +41,19 @@ def _loc_files(d: pathlib.Path):
 
 
 def loc_index(dirs: list[pathlib.Path]) -> dict[str, tuple[str, pathlib.Path]]:
-    """key -> (text, file) of the winning definition: replace/ beats normal; later dir wins."""
-    normal, replace = {}, {}
-    for d in dirs:
+    """key -> (text, file) of the winning definition. replace/ beats normal. Normal files: later dir
+    wins. Replace files: ordered by path inside the mod, then by dir; the last one wins (seen in game:
+    MIV's interactive_replace_* beat a later mod's hearsay_mil_lines_*)."""
+    normal, replace_files = {}, []
+    for i, d in enumerate(dirs):
         n, r = _loc_files(d)
-        for files, target in ((n, normal), (r, replace)):
-            for f in files:
-                text = f.read_text(encoding="utf-8-sig", errors="replace")
-                for key, value in LOC_LINE.findall(text):
-                    target[key] = (value, f)
-    normal.update(replace)
+        for f in n:
+            text = f.read_text(encoding="utf-8-sig", errors="replace")
+            for key, value in LOC_LINE.findall(text):
+                normal[key] = (value, f)
+        replace_files += [(f.relative_to(d).as_posix(), i, f) for f in r]
+    for _, _, f in sorted(replace_files):
+        text = f.read_text(encoding="utf-8-sig", errors="replace")
+        for key, value in LOC_LINE.findall(text):
+            normal[key] = (value, f)
     return normal

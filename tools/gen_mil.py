@@ -213,6 +213,10 @@ def _quality_blocks(keys: dict[str, str]) -> list[str]:
             ("hearsay_mil_level >= 4", "hearsay_mil_flag"),
             ("", "hearsay_mil_empty"),
         ]),
+        _custom("HearsayMilDwExactFlag", "character", [
+            ("hearsay_mil_level >= 4 top_liege = { hearsay_mil_level >= 4 }", "hearsay_mil_flag"),
+            ("", "hearsay_mil_empty"),
+        ]),
         _custom("HearsayMilRealmNote", "character", [
             ("hearsay_mil_level >= 4", "hearsay_mil_empty"),
             ("", "hearsay_mil_realm_note"),
@@ -368,7 +372,7 @@ def build_lines() -> dict[str, str]:
 
 
 def write_lines() -> pathlib.Path:
-    return write("localization/replace/english/hearsay_mil_lines_l_english.yml", yml(build_lines()))
+    return write("localization/replace/english/zzz_hearsay_mil_lines_l_english.yml", yml(build_lines()))
 
 
 def write_gui() -> pathlib.Path:

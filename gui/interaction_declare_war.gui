@@ -75,7 +75,7 @@ window = {
                         datacontext = "[DeclareWarInteractionWindow.GetMilitaryStrengthInfo]"
                         margin_top = 16
 
-                        declare_war_progressbar = { visible = "[And( Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilExactFlag') ) ), Or( Not( DeclareWarInteractionWindow.DefenderTopLiegeMightJoinLater ), Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter.Custom('HearsayMilExactFlag') ) ) ) )]" }
+                        declare_war_progressbar = { visible = "[Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilDwExactFlag') ) )]" }
 
                         hbox = {
                             margin_top = 6
@@ -198,7 +198,7 @@ window = {
 
                             icon = {
                                 name = "icon_strength_balance"
-	visible = "[And( Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilExactFlag') ) ), Or( Not( DeclareWarInteractionWindow.DefenderTopLiegeMightJoinLater ), Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter.Custom('HearsayMilExactFlag') ) ) ) )]"
+	visible = "[Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilDwExactFlag') ) )]"
                                 size = { 60 60 }
                                 texture = "gfx/interface/icons/icon_strength_balance.dds"
                                 framesize = { 60 60 }
@@ -344,7 +344,7 @@ hbox_soldiers_and_quality_small = {
                         text_multi = {
                             name = "comparison_text"
                             visible = "[Not( And( GetGlobalVariable( 'AGOT_is_loaded' ).IsSet, Or( EqualTo_string( SelectLocalization( GetGlobalVariable( 'AGOT_is_loaded' ).IsSet, 'RESCUE_WAR_NAME', '' ), DeclareWarInteractionWindow.GetSelectedCasusBelliItem.GetLabel ), EqualTo_string( SelectLocalization( GetGlobalVariable( 'AGOT_is_loaded' ).IsSet, 'REVENGE_WAR_NAME', '' ), DeclareWarInteractionWindow.GetSelectedCasusBelliItem.GetLabel ) ) ) )]"
-                            text = "[Select_CString( And( Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilExactFlag') ) ), Or( Not( DeclareWarInteractionWindow.DefenderTopLiegeMightJoinLater ), Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter.Custom('HearsayMilExactFlag') ) ) ) ), DeclareWarInteractionWindow.GetMilitaryStrength, Concatenate( 'Their strength (', Concatenate( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilLevelName'), Concatenate( '): ', Concatenate( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilStrength'), Concatenate( ', ours: ', DeclareWarInteractionWindow.GetAttackerCharacter.GetCharacter.GetMilitaryStrengthText ) ) ) ) ) )]"
+                            text = "[Select_CString( Not( StringIsEmpty( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilDwExactFlag') ) ), DeclareWarInteractionWindow.GetMilitaryStrength, Concatenate( 'Their strength (', Concatenate( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilLevelName'), Concatenate( '): ', Concatenate( DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter.Custom('HearsayMilStrength'), Concatenate( ', ours: ', DeclareWarInteractionWindow.GetAttackerCharacter.GetCharacter.GetMilitaryStrengthText ) ) ) ) ) )]"
                             autoresize = yes
                             max_width = 200
                             align = center
