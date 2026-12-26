@@ -82,3 +82,14 @@ hearsay_intel_step_4_useful_trigger = {
 hearsay_intel_step_5_useful_trigger = {
 	hearsay_mil_level < 3
 }
+
+# Root = a ruler. Would they throw a caught spy in the dungeon rather than send them home?
+hearsay_intel_cruel_target_trigger = {
+	OR = {
+		has_trait = sadistic
+		has_trait = callous
+		has_trait = paranoid
+		has_trait = vengeful
+		has_trait = wrathful
+	}
+}

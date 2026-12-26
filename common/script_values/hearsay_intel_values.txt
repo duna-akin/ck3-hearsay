@@ -25,14 +25,15 @@ hearsay_intel_agent_cut = {
 	}
 }
 
-# Root = the player, with scope:county. Monthly discovery chance in percent.
+# Task scopes (scope:councillor, scope:county); any root. Monthly discovery chance in percent.
+# Also shown live in the task's effect_desc.
 hearsay_intel_catch_pct = {
 	value = 5
 	add = {
 		value = hearsay_intel_target_spymaster_intrigue
 		divide = 5
 	}
-	subtract = hearsay_intel_agent_cut
+	subtract = scope:councillor.liege.hearsay_intel_agent_cut
 	min = 1
 	max = 8
 }

@@ -138,7 +138,7 @@ class TestIntel(unittest.TestCase):
 
     def test_task_loc(self):
         yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
-        for key in ("task_hearsay_gather_intel", "task_hearsay_gather_intel_desc", "task_hearsay_gather_intel_effect_desc",
+        for key in ("task_hearsay_gather_intel", "task_hearsay_gather_intel_desc", "hearsay_intel_effect_at_100",
                     "hearsay_intel_nothing_left"):
             self.assertIn(f" {key}:", yml)
 
@@ -168,8 +168,10 @@ class TestIntel(unittest.TestCase):
         eff = effects()["hearsay_intel_discovered_effect"]
         self.assertIn("hearsay_caught_spying_opinion", eff)
         self.assertRegex(eff, r"name = hearsay_intel_lying_low\s+value = yes\s+months = 3")
+        self.assertIn("hearsay_intel_cruel_target_trigger = yes", eff)
+        cruel = triggers()["hearsay_intel_cruel_target_trigger"]
         for trait in ("sadistic", "callous", "paranoid", "vengeful", "wrathful"):
-            self.assertIn(f"has_trait = {trait}", eff)
+            self.assertIn(f"has_trait = {trait}", cruel)
         for ev in ("hearsay.0021", "hearsay.0022", "hearsay.0023"):
             self.assertIn(ev, eff)
         ev22 = _blocks("events/hearsay_intel_events.txt")["hearsay.0022"]
@@ -248,3 +250,23 @@ class TestIntel(unittest.TestCase):
         G = pathlib.Path.home() / ".local/share/Steam/steamapps/common/Crusader Kings III/game/gfx/interface/icons/court_position_types"
         ours = (ROOT / "gfx/interface/icons/court_position_types/hearsay_foreign_agent_court_position.dds").read_bytes()
         self.assertEqual(ours, (G / "translator_court_position.dds").read_bytes())
+
+    def test_effect_desc_like_vanilla(self):
+        t = tasks()["task_hearsay_gather_intel"]
+        ed = t[t.index("effect_desc = {"):t.index("is_shown = {")]
+        for key in ("hearsay_intel_effect_at_100", "hearsay_intel_effect_risk", "hearsay_intel_effect_lying_low",
+                    "council_task_possible_side_effects", "hearsay_intel_side_opinion", "hearsay_intel_side_pause",
+                    "hearsay_intel_side_agent_jailed", "hearsay_intel_side_agent_expelled"):
+            self.assertIn(f"desc = {key}", ed)
+        for k in range(1, 6):
+            self.assertIn(f"desc = hearsay_intel_report_{k}", ed)
+        self.assertIn("hearsay_intel_cruel_target_trigger = yes", ed)
+        self.assertIn("hearsay_intel_has_agent_trigger = yes", ed)
+        yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
+        self.assertIn("SCOPE.ScriptValue('hearsay_intel_catch_pct')", yml)
+        self.assertNotIn("Plant ears", yml)
+
+    def test_catch_pct_needs_no_root(self):
+        body = values()["hearsay_intel_catch_pct"]
+        self.assertIn("scope:councillor.liege.hearsay_intel_agent_cut", body)
+        self.assertNotIn("hearsay_intel_has_agent_trigger", body)
