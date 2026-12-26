@@ -63,13 +63,14 @@ class TestScript(unittest.TestCase):
             self.assertNotIn("debug_log", path.read_text(encoding="utf-8"), path)
 
     def test_release_version(self):
-        self.assertIn('version="1.1.0"', (ROOT / "descriptor.mod").read_text())
-        self.assertIn('version="1.1.0"', (ROOT.parent / "hearsay.mod").read_text())
+        self.assertIn('version="1.2.0"', (ROOT / "descriptor.mod").read_text())
+        self.assertIn('version="1.2.0"', (ROOT.parent / "hearsay.mod").read_text())
 
     # --- military intelligence (Task 3) ---
     def test_mil_written_only_in_setter(self):
         self.assertEqual([x for x in lint.lint() if "hearsay_mil" in x], [])
-        self.assertEqual(lint.MIL_WRITERS, ("hearsay_set_mil_at_least_effect", "hearsay_mil_inherit_effect"))
+        self.assertEqual(lint.MIL_WRITERS, ("hearsay_set_mil_at_least_effect", "hearsay_mil_inherit_effect",
+                                            "hearsay_mil_baseline_migrate_effect"))
 
     def test_mil_setter_clamps_to_3(self):
         body = blocks("common/scripted_effects/hearsay_effects.txt")["hearsay_set_mil_at_least_effect"]
@@ -88,7 +89,8 @@ class TestScript(unittest.TestCase):
 
     def test_mil_baseline_in_refresh(self):
         body = blocks("common/scripted_effects/hearsay_effects.txt")["hearsay_refresh_effect"]
-        self.assertIn("hearsay_set_mil_at_least_effect = { LEVEL = 3 }", body)
+        self.assertIn("hearsay_set_mil_at_least_effect = { LEVEL = 2 }", body)
+        self.assertNotIn("hearsay_set_mil_at_least_effect = { LEVEL = 3 }", body)
         self.assertRegex(
             body,
             r"every_neighboring_and_across_water_top_liege_realm_owner = \{\s*hearsay_set_cert_at_least_effect = \{ LEVEL = 1 \}\s*hearsay_set_mil_at_least_effect = \{ LEVEL = 1 \}",

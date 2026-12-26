@@ -160,8 +160,9 @@ hearsay_refresh_effect = {
 				NOT = { this = root }
 			}
 			hearsay_set_cert_at_least_effect = { LEVEL = 2 }
-			# Military: rulers of the same top realm are well known (good intelligence).
-			hearsay_set_mil_at_least_effect = { LEVEL = 3 }
+			# Military: rulers of the same top realm are roughly known (an estimate); the spymaster's
+			# Gather Intelligence task can raise this to good intelligence.
+			hearsay_set_mil_at_least_effect = { LEVEL = 2 }
 		}
 		every_neighboring_and_across_water_top_liege_realm_owner = {
 			hearsay_set_cert_at_least_effect = { LEVEL = 1 }
@@ -200,6 +201,15 @@ hearsay_attendance_effect = {
 
 # Root = the player. Refresh, and make sure the monthly ticker is running.
 hearsay_start_effect = {
+	# v1.2: fellow vassals used to start at good intelligence; lower old saves once.
+	if = {
+		limit = { NOT = { exists = global_var:hearsay_v12_migrated } }
+		set_global_variable = {
+			name = hearsay_v12_migrated
+			value = yes
+		}
+		hearsay_mil_baseline_migrate_effect = yes
+	}
 	hearsay_refresh_effect = yes
 	if = {
 		limit = { NOT = { has_variable = hearsay_ticker } }
@@ -401,6 +411,26 @@ hearsay_mil_report_effect = {
 					}
 				}
 				trigger_event = hearsay.0013
+			}
+		}
+	}
+}
+
+# Root = the player. One-time v1.2 migration: rulers of the player's top realm that the old baseline
+# put at good intelligence (3) drop to an estimate (2), unless the player sees them exactly anyway.
+# Allowed to write hearsay_mil (lint MIL_WRITERS) because it is the only effect that lowers it.
+hearsay_mil_baseline_migrate_effect = {
+	top_liege = {
+		every_vassal_or_below = {
+			limit = {
+				is_landed = yes
+				has_variable = hearsay_mil
+				var:hearsay_mil = 3
+				hearsay_mil_auto_exact_trigger = no
+			}
+			set_variable = {
+				name = hearsay_mil
+				value = 2
 			}
 		}
 	}

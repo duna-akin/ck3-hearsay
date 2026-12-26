@@ -173,3 +173,15 @@ class TestIntel(unittest.TestCase):
         self.assertIn("years = 5", op)
         mod = _blocks("common/modifiers/hearsay_modifiers.txt")["hearsay_disgraced_agent_modifier"]
         self.assertIn("intrigue = -2", mod)
+
+    # --- Task 5: fellow-vassal baseline migration ---
+    def test_migration_once_and_scoped(self):
+        eff = effects()["hearsay_mil_baseline_migrate_effect"]
+        self.assertIn("every_vassal_or_below", eff)
+        self.assertIn("hearsay_mil_auto_exact_trigger = no", eff)
+        self.assertIn("var:hearsay_mil = 3", eff)
+        self.assertIn("value = 2", eff)
+        start = effects()["hearsay_start_effect"]
+        self.assertIn("NOT = { exists = global_var:hearsay_v12_migrated }", start)
+        self.assertIn("hearsay_mil_baseline_migrate_effect = yes", start)
+        self.assertIn("hearsay_mil_baseline_migrate_effect", lint.MIL_WRITERS)

@@ -8,7 +8,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BOM = "\ufeff"
 CERT_WRITERS = ("hearsay_set_cert_at_least_effect", "hearsay_downgrade_known_effect")
-MIL_WRITERS = ("hearsay_set_mil_at_least_effect", "hearsay_mil_inherit_effect")
+MIL_WRITERS = ("hearsay_set_mil_at_least_effect", "hearsay_mil_inherit_effect", "hearsay_mil_baseline_migrate_effect")
 REQUIRED_EFFECTS = CERT_WRITERS + MIL_WRITERS
 
 
