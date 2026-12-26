@@ -493,7 +493,13 @@ hearsay_belief_prowess_asc = {
 }
 
 # The first in the window's list comes first.
-hearsay_place_order = {
+hearsay_finder_place_order = {
 	value = 0
-	subtract = var:hearsay_place
+	subtract = var:hearsay_finder_place
+}
+
+# The first in the window's list comes first.
+hearsay_picker_place_order = {
+	value = 0
+	subtract = var:hearsay_picker_place
 }

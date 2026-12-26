@@ -95,29 +95,16 @@ class TestSort(unittest.TestCase):
             self.assertRegex(guis[f"hearsay_{kind}_sort_none"],
                              rf"limit = \{{\s*hearsay_cert >= 1\s*hearsay_cert >= root\.var:hearsay_{kind}_cert\s*\}}")
 
-    def test_order_by_skill_never_follows_the_truth(self):
+    def test_sorting_by_skill_leaves_nobody_out_and_never_follows_the_truth(self):
         guis = lint.top_level_blocks(gen_sort.build_guis())
-        for kind in ("finder",):
-            for skill in gen_sort.SKILLS:
-                parts = re.split(r"(?=ordered_in_\w+ = \{)", guis[f"hearsay_{kind}_sort_{skill}"])[1:]
-                self.assertEqual(len(parts), 4)
-                for known, heard in (parts[:2], parts[2:]):
-                    # The engine's (true) order is only the source for people known exactly.
-                    self.assertRegex(known, rf"variable = hearsay_{kind}_found\s*limit = \{{ hearsay_cert >= 4 \}}")
-                    self.assertIn("variable = hearsay_tracked", heard)
-                    self.assertRegex(heard, r"hearsay_cert >= 1\s*hearsay_cert < 4\s*"
-                                            rf"hearsay_cert >= root\.var:hearsay_{kind}_cert")
-
-    def test_a_picker_leaves_nobody_out(self):
-        guis = lint.top_level_blocks(gen_sort.build_guis())
-        for skill in gen_sort.SKILLS:
-            body = guis[f"hearsay_picker_sort_{skill}"]
-            # Never the engine's order, which follows the truth.
-            self.assertNotIn("hearsay_place_order", body)
-            self.assertRegex(body, r"every_living_character = \{\s*limit = \{ has_variable = hearsay_place \}")
+        for kind, skill in itertools.product(gen_sort.KINDS, gen_sort.SKILLS):
+            body = guis[f"hearsay_{kind}_sort_{skill}"]
+            # Never the window's order, which follows the truth.
+            self.assertNotIn("_place_order", body)
+            self.assertRegex(body, rf"every_living_character = \{{\s*limit = \{{ has_variable = hearsay_{kind}_place \}}")
             for name in ("desc", "asc"):
                 # Known exactly, heard of, strangers: together everyone, each once, strangers in no order by skill.
-                parts = [p for p in re.split(r"(?=(?:ordered|every)_in_list = \{)", body) if f"name = hearsay_picker_{name}\n" in p]
+                parts = [p for p in re.split(r"(?=(?:ordered|every)_in_list = \{)", body) if f"name = hearsay_{kind}_{name}\n" in p]
                 self.assertEqual([re.findall(r"hearsay_cert (>=|<) (\d)", p) for p in parts],
                                  [[(">=", "4")], [(">=", "1"), ("<", "4")], [("<", "1")]])
                 self.assertEqual(["order_by" in p for p in parts], [True, True, False])
@@ -131,10 +118,9 @@ class TestSort(unittest.TestCase):
 
     def test_places_are_kept_and_forgotten(self):
         guis = lint.top_level_blocks(gen_sort.build_guis())
-        self.assertRegex(guis["hearsay_picker_found"], r"name = hearsay_place\s*value = scope:hearsay_place")
-        begin = guis["hearsay_picker_begin"]
-        self.assertLess(begin.index("remove_variable = hearsay_place"), begin.index("clear_variable_list"))
-        self.assertNotIn("hearsay_place", guis["hearsay_finder_found"])
+        for kind in gen_sort.KINDS:
+            self.assertRegex(guis[f"hearsay_{kind}_found"], rf"name = hearsay_{kind}_place\s*value = scope:hearsay_place")
+            self.assertIn(f"remove_variable = hearsay_{kind}_place", guis[f"hearsay_{kind}_begin"])
 
     def test_windows_offer_no_sort_by_hidden_values(self):
         index = gen_traits.playset.loc_index(gen_traits.playset.game_and_mod_dirs())
@@ -178,7 +164,7 @@ class TestSort(unittest.TestCase):
             picker = search.kind == "picker"
             self.assertEqual(text.count("ObjectsEqual( Scope.GetCharacter, CharacterListItem.GetCharacter )"), 2 * picker)
             self.assertEqual(text.count("hearsay_known_list_item = {"), 2 * (not picker))
-            self.assertEqual("PdxGuiWidget.GetIndexInDataModel" in text, picker)
+            self.assertIn("PdxGuiWidget.GetIndexInDataModel", text)
 
     def test_finder_overrides_blocks_that_exist(self):
         types = (ROOT / gen_traits.TYPES_FILE).read_text(encoding="utf-8")

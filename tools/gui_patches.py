@@ -7,7 +7,7 @@ AnchorError naming the file and the anchor, and nothing is written.
 import pathlib
 import re
 
-from gen_sort import PLACE, SKILLS, lists
+from gen_sort import SKILLS, lists, place
 
 
 class AnchorError(Exception):
@@ -209,7 +209,7 @@ class Search:
     def steps(self) -> str:
         kind, ready, trait, found = self.kind, self.ready, self.trait, self.found
         collect = f"And4( Not( {BUILDING} ), {flag(ready)}, Not( {flag(found)} ), {self.ours} )"
-        place = f".AddScope( '{PLACE}', MakeScopeValue( IntToFixedPoint( PdxGuiWidget.GetIndexInDataModel ) ) )"
+        spot = ".AddScope( 'hearsay_place', MakeScopeValue( IntToFixedPoint( PdxGuiWidget.GetIndexInDataModel ) ) )"
         who = "UIntToString( CharacterListItem.GetCharacter.GetID )"
         return "".join((
             "# Hearsay: search by trait and sort by skill as the player knows them (tools/gui_patches.py)\n",
@@ -234,11 +234,9 @@ class Search:
                 "PatternItem.GetTrait.MakeScope ).Custom('HearsayTraitSearch') ), "
                 f"'hearsay_open_trait', '{trait}' ), 'yes' )",
                 run(f"hearsay_{kind}_trait", ".AddScope( 'trait', PatternItem.GetTrait.MakeScope )"))),
-            # 3. Collect those who passed the filters: all of them in a picker, in the finder only those not strangers.
+            # 3. Collect everyone who passed the filters.
             each(collect, PEOPLE, watcher(
-                "Character.IsValid" if kind == "picker" else "StringIsEmpty( Character.Custom('HearsaySkillVeil') )",
-                run(f"hearsay_{kind}_found", ".AddScope( 'hearsay_candidate', Character.MakeScope )"
-                    + (place if kind == "picker" else "")),
+                "Character.IsValid", run(f"hearsay_{kind}_found", ".AddScope( 'hearsay_candidate', Character.MakeScope )" + spot),
                 context="CharacterListItem.GetCharacter", also=f"hearsay_{kind}_collect")),
             watcher(collect, wait=0.2, midway=f"PdxGuiTriggerAllAnimations('hearsay_{kind}_collect')",
                     finish=(f"GetVariableSystem.Set( '{found}', 'yes' )",)),
@@ -256,9 +254,8 @@ class Search:
             for name, order in ((self.lists["desc"], f"Not( {self.ascending} )"), (self.lists["asc"], self.ascending)))
 
     def note(self) -> str:
-        sort_note = "hearsay_sort_note_all" if self.kind == "picker" else "hearsay_sort_note"
         return (f'\ttext_single = {{\n\t\tvisible = "[{self.ours}]"\n'
-                f"\t\ttext = \"[SelectLocalization( {SKILL_SORT}, '{sort_note}', 'hearsay_search_note' )]\"\n"
+                f"\t\ttext = \"[SelectLocalization( {SKILL_SORT}, 'hearsay_sort_note', 'hearsay_search_note' )]\"\n"
                 '\t\tdefault_format = "#low"\n\t}\n')
 
     def count(self) -> str:
@@ -314,10 +311,10 @@ def picker_row(size: tuple[int, int]) -> str:
 
     Only such a row can be clicked. Should the place be out of date, the row stays empty rather than show another.
     """
-    place = f"FixedPointToInt( Scope.GetCharacter.MakeScope.Var('{PLACE}').GetValue )"
+    spot = f"FixedPointToInt( Scope.GetCharacter.MakeScope.Var('{place('picker')}').GetValue )"
     size_of = f"GetDataModelSize( {PEOPLE} )"
-    model = (f"DataModelSkipFirst( DataModelFirst( {PEOPLE}, Min_int32( Add_int32( {place}, '(int32)1' ), {size_of} ) ), "
-             f"Min_int32( {place}, {size_of} ) )")
+    model = (f"DataModelSkipFirst( DataModelFirst( {PEOPLE}, Min_int32( Add_int32( {spot}, '(int32)1' ), {size_of} ) ), "
+             f"Min_int32( {spot}, {size_of} ) )")
     return (f'\t\twidget = {{\n\t\t\tsize = {{ {size[0]} {size[1]} }}\n\t\t\tvbox = {{\n\t\t\t\tdatamodel = "[{model}]"\n'
             "\t\t\t\titem = {\n\t\t\t\t\twidget_character_list_item = {\n"
             f"\t\t\t\t\t\tsize = {{ {size[0]} {size[1]} }}\n"

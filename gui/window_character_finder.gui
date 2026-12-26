@@ -225,14 +225,14 @@ widget = {
 	size = { 0 0 }
 	datacontext = "[CharacterListItem.GetCharacter]"
 	visible_at_creation = no
-	visible = "[StringIsEmpty( Character.Custom('HearsaySkillVeil') )]"
+	visible = "[Character.IsValid]"
 	state = {
 		name = _show
-		on_start = "[GetScriptedGui('hearsay_finder_found').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'hearsay_candidate', Character.MakeScope ).End )]"
+		on_start = "[GetScriptedGui('hearsay_finder_found').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'hearsay_candidate', Character.MakeScope ).AddScope( 'hearsay_place', MakeScopeValue( IntToFixedPoint( PdxGuiWidget.GetIndexInDataModel ) ) ).End )]"
 	}
 	state = {
 		name = hearsay_finder_collect
-		on_start = "[GetScriptedGui('hearsay_finder_found').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'hearsay_candidate', Character.MakeScope ).End )]"
+		on_start = "[GetScriptedGui('hearsay_finder_found').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'hearsay_candidate', Character.MakeScope ).AddScope( 'hearsay_place', MakeScopeValue( IntToFixedPoint( PdxGuiWidget.GetIndexInDataModel ) ) ).End )]"
 	}
 }
 		}

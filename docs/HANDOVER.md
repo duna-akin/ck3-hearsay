@@ -15,7 +15,7 @@ behind each feature.
 | 1.2.1 | Battles teach about every enemy ruler, side totals in K | on `main`, pushed |
 | 1.3.0 | Hidden traits and personalities, revealed in layers | on `main`, pushed |
 | 1.3.1 | Character search and skill sorting cannot reveal what is hidden | merged; seen in game |
-| 1.3.2 | The same for the marriage and concubine windows | on `feat/marriage-lists`, not yet seen in game |
+| 1.3.2 | The same for the marriage and concubine windows; sorting by a skill keeps strangers, at the bottom | on `feat/marriage-lists`; marriage window seen in game, finder change not yet |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`. Work is on `main`; feature branches were merged and deleted.
@@ -148,17 +148,16 @@ knowledge:
 - Searching by a trait and sorting by a skill: the engine uses the truth and scripts cannot change that.
   - The character finder and the marriage and concubine windows show their own list while a hidden trait is searched
     for or a skill sorts it (class `Search` in `tools/gui_patches.py`). The engine still applies every filter;
-    invisible widgets then hand each result that is not a stranger to scripted GUIs (`tools/gen_sort.py`), which keep
-    those known well enough for every trait searched for. Sorted by a skill, those known exactly come first, then the
-    rest by the middle of the range shown. The rest are read from `hearsay_tracked`: the engine's results arrive by
-    true skill, which would show between people with the same range.
+    invisible widgets then hand each result and its place in the list to scripted GUIs (`tools/gen_sort.py`). A trait
+    search keeps those known well enough for every trait searched for. Sorted by a skill, those known exactly come
+    first, then those heard of by the middle of the range shown, then strangers: sorting never removes anyone. All are
+    read from `every_living_character`, whose order says nothing about skills; the engine's results arrive by true
+    skill, which would show between people with the same range and among strangers.
   - The steps run on GUI variables: `_ready` (list settled), `_trait` (a hidden trait is searched for), `_found`
     (results collected). A change of the list's size, ends or order clears the first and last and starts over.
   - Windows are of two kinds with separate lists and variables, as both can be open: `finder` shows characters in
-    Hearsay's row; `picker` must show the engine's own row, as only that can be clicked. It notes each person's place in
-    the engine's list (`hearsay_place`, forgotten when the window closes) and takes that one item from it.
-  - Sorted by a skill, the finder leaves strangers out; a picker lists them last, as nobody may vanish from a choice.
-    Everything a picker sorts comes from `every_living_character`, whose order says nothing about skills.
+    Hearsay's row; `picker` must show the engine's own row, as only that can be clicked. It takes
+    that one item from the engine's list by the place noted (`hearsay_picker_place`, forgotten when the window closes).
   - After a click on a skill, the sort menu may still show its old option, and picking that one again changes nothing
     (engine code). Picking another option ends the sort by skill.
   - To cover another picking window, give its GUI file `Search("picker").patches(...)`, as `matchmaker()` does.
@@ -175,7 +174,7 @@ knowledge:
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 144 tests
+cd tools && python3 -m unittest discover -s tests   # 143 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)

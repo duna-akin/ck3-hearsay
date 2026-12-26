@@ -703,7 +703,7 @@ fixedgridbox = {
 		widget = {
 			size = { 630 110 }
 			vbox = {
-				datamodel = "[DataModelSkipFirst( DataModelFirst( CharacterSelectionList.GetList, Min_int32( Add_int32( FixedPointToInt( Scope.GetCharacter.MakeScope.Var('hearsay_place').GetValue ), '(int32)1' ), GetDataModelSize( CharacterSelectionList.GetList ) ) ), Min_int32( FixedPointToInt( Scope.GetCharacter.MakeScope.Var('hearsay_place').GetValue ), GetDataModelSize( CharacterSelectionList.GetList ) ) )]"
+				datamodel = "[DataModelSkipFirst( DataModelFirst( CharacterSelectionList.GetList, Min_int32( Add_int32( FixedPointToInt( Scope.GetCharacter.MakeScope.Var('hearsay_picker_place').GetValue ), '(int32)1' ), GetDataModelSize( CharacterSelectionList.GetList ) ) ), Min_int32( FixedPointToInt( Scope.GetCharacter.MakeScope.Var('hearsay_picker_place').GetValue ), GetDataModelSize( CharacterSelectionList.GetList ) ) )]"
 				item = {
 					widget_character_list_item = {
 						size = { 630 110 }
@@ -726,7 +726,7 @@ fixedgridbox = {
 		widget = {
 			size = { 630 110 }
 			vbox = {
-				datamodel = "[DataModelSkipFirst( DataModelFirst( CharacterSelectionList.GetList, Min_int32( Add_int32( FixedPointToInt( Scope.GetCharacter.MakeScope.Var('hearsay_place').GetValue ), '(int32)1' ), GetDataModelSize( CharacterSelectionList.GetList ) ) ), Min_int32( FixedPointToInt( Scope.GetCharacter.MakeScope.Var('hearsay_place').GetValue ), GetDataModelSize( CharacterSelectionList.GetList ) ) )]"
+				datamodel = "[DataModelSkipFirst( DataModelFirst( CharacterSelectionList.GetList, Min_int32( Add_int32( FixedPointToInt( Scope.GetCharacter.MakeScope.Var('hearsay_picker_place').GetValue ), '(int32)1' ), GetDataModelSize( CharacterSelectionList.GetList ) ) ), Min_int32( FixedPointToInt( Scope.GetCharacter.MakeScope.Var('hearsay_picker_place').GetValue ), GetDataModelSize( CharacterSelectionList.GetList ) ) )]"
 				item = {
 					widget_character_list_item = {
 						size = { 630 110 }
@@ -863,7 +863,7 @@ fixedgridbox = {
 				blockoverride "special_character" {
 	text_single = {
 		visible = "[Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_picker_trait' ) )]"
-		text = "[SelectLocalization( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), 'hearsay_sort_note_all', 'hearsay_search_note' )]"
+		text = "[SelectLocalization( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), 'hearsay_sort_note', 'hearsay_search_note' )]"
 		default_format = "#low"
 	}
 
