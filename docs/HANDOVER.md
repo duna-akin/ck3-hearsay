@@ -157,6 +157,10 @@ knowledge:
   - Windows are of two kinds with separate lists and variables, as both can be open: `finder` shows characters in
     Hearsay's row; `picker` must show the engine's own row, as only that can be clicked. It notes each person's place in
     the engine's list (`hearsay_place`, forgotten when the window closes) and takes that one item from it.
+  - Sorted by a skill, the finder leaves strangers out; a picker lists them last, as nobody may vanish from a choice.
+    Everything a picker sorts comes from `every_living_character`, whose order says nothing about skills.
+  - After a click on a skill, the sort menu may still show its old option, and picking that one again changes nothing
+    (engine code). Picking another option ends the sort by skill.
   - To cover another picking window, give its GUI file `Search("picker").patches(...)`, as `matchmaker()` does.
   - Sorts by military strength, alliance power or the sum of all skills are left out (`CLOSED_SORTS`).
   - Other windows using the search widget cannot search for hidden traits (`HearsayTraitSearch`). The sexuality
@@ -171,7 +175,7 @@ knowledge:
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 143 tests
+cd tools && python3 -m unittest discover -s tests   # 144 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)

@@ -104,6 +104,12 @@ hearsay_belief_{skill}_asc = {{
 	multiply = -1
 }}
 """)
+    out.append(f"""# The first in the window's list comes first.
+{PLACE}_order = {{
+	value = 0
+	subtract = var:{PLACE}
+}}
+""")
     return "\n".join(out)
 
 
@@ -164,19 +170,46 @@ def _by_skill(kind: str, order_by: str, target: str) -> str:
 """
 
 
+# Everyone in a picker's list, but in the game's own order of characters, which says nothing about their skills.
+CANDIDATES = f"""		every_living_character = {{
+			limit = {{ has_variable = {PLACE} }}
+			add_to_list = hearsay_candidates
+		}}
+"""
+
+
+def _pick(limit: str, order_by: str, target: str) -> str:
+    return (f"\t\tordered_in_list = {{\n\t\t\tlist = hearsay_candidates\n\t\t\tlimit = {{\n{limit}\t\t\t}}\n"
+            f"\t\t\torder_by = {order_by}\n{ALL}{_add(target)}\t\t}}\n")
+
+
+def _picker_plain(target: str) -> str:
+    return CANDIDATES + _pick("\t\t\t\thearsay_cert >= 1\n" + _enough("picker"), f"{PLACE}_order", target)
+
+
+def _picker_by_skill(skill: str, names: dict[str, str]) -> str:
+    """Nobody is left out: those known exactly, those heard of, then strangers, in no telling order."""
+    out = CANDIDATES
+    for order_by, target in ((f"hearsay_belief_{skill}", names["desc"]), (f"hearsay_belief_{skill}_asc", names["asc"])):
+        out += _pick("\t\t\t\thearsay_cert >= 4\n", order_by, target)
+        out += _pick("\t\t\t\thearsay_cert >= 1\n\t\t\t\thearsay_cert < 4\n" + _enough("picker"), order_by, target)
+        out += (f"\t\tevery_in_list = {{\n\t\t\tlist = hearsay_candidates\n\t\t\tlimit = {{\n\t\t\t\thearsay_cert < 1\n"
+                f"{_enough('picker')}\t\t\t}}\n{_add(target)}\t\t}}\n")
+    return out
+
+
 def _gui(name: str, effect: str) -> str:
     return f"{name} = {{\n\tscope = character\n\n\teffect = {{\n{effect}\t}}\n}}\n"
 
 
 def _begin(kind: str) -> str:
-    forget = f"""		every_in_list = {{
-			variable = hearsay_{kind}_found
+    forget = f"""		every_living_character = {{
 			limit = {{ has_variable = {PLACE} }}
 			remove_variable = {PLACE}
 		}}
 """ if kind == "picker" else ""
-    return forget + "".join(f"\t\tclear_variable_list = {name}\n" for name in
-                            (f"hearsay_{kind}_found", *lists(kind).values())) + f"""		set_variable = {{
+    found = () if kind == "picker" else (f"hearsay_{kind}_found",)
+    return forget + "".join(f"\t\tclear_variable_list = {name}\n" for name in (*found, *lists(kind).values())) + f"""		set_variable = {{
 			name = hearsay_{kind}_cert
 			value = 0
 		}}
@@ -184,13 +217,14 @@ def _begin(kind: str) -> str:
 
 
 def _found(kind: str) -> str:
-    place = f"""		scope:hearsay_candidate = {{
+    if kind == "picker":
+        return f"""		scope:hearsay_candidate = {{
 			set_variable = {{
 				name = {PLACE}
 				value = scope:{PLACE}
 			}}
 		}}
-""" if kind == "picker" else ""
+"""
     return f"""		if = {{
 			limit = {{
 				NOT = {{
@@ -205,7 +239,7 @@ def _found(kind: str) -> str:
 				target = scope:hearsay_candidate
 			}}
 		}}
-{place}"""
+"""
 
 
 def _trait_effect(kind: str) -> str:
@@ -234,7 +268,11 @@ def build_guis() -> str:
                 + (f", scope:{PLACE} = their place in its list" if kind == "picker" else "") + ".\n"
                 + _gui(f"hearsay_{kind}_found", _found(kind)),
                 "# The list to show: in the window's own order, or by a skill as the player knows it.\n"
-                + _gui(f"hearsay_{kind}_sort_none", clear + _plain(kind, names["desc"]))]
+                + _gui(f"hearsay_{kind}_sort_none", clear + (
+                    _picker_plain(names["desc"]) if kind == "picker" else _plain(kind, names["desc"])))]
+        if kind == "picker":
+            out += [_gui(f"hearsay_{kind}_sort_{skill}", clear + _picker_by_skill(skill, names)) for skill in SKILLS]
+            continue
         out += [_gui(f"hearsay_{kind}_sort_{skill}", clear + _by_skill(kind, f"hearsay_belief_{skill}", names["desc"])
                      + _by_skill(kind, f"hearsay_belief_{skill}_asc", names["asc"])) for skill in SKILLS]
     return "\n".join(out)

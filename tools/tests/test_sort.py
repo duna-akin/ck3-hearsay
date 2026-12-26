@@ -97,7 +97,7 @@ class TestSort(unittest.TestCase):
 
     def test_order_by_skill_never_follows_the_truth(self):
         guis = lint.top_level_blocks(gen_sort.build_guis())
-        for kind in gen_sort.KINDS:
+        for kind in ("finder",):
             for skill in gen_sort.SKILLS:
                 parts = re.split(r"(?=ordered_in_\w+ = \{)", guis[f"hearsay_{kind}_sort_{skill}"])[1:]
                 self.assertEqual(len(parts), 4)
@@ -107,6 +107,20 @@ class TestSort(unittest.TestCase):
                     self.assertIn("variable = hearsay_tracked", heard)
                     self.assertRegex(heard, r"hearsay_cert >= 1\s*hearsay_cert < 4\s*"
                                             rf"hearsay_cert >= root\.var:hearsay_{kind}_cert")
+
+    def test_a_picker_leaves_nobody_out(self):
+        guis = lint.top_level_blocks(gen_sort.build_guis())
+        for skill in gen_sort.SKILLS:
+            body = guis[f"hearsay_picker_sort_{skill}"]
+            # Never the engine's order, which follows the truth.
+            self.assertNotIn("hearsay_place_order", body)
+            self.assertRegex(body, r"every_living_character = \{\s*limit = \{ has_variable = hearsay_place \}")
+            for name in ("desc", "asc"):
+                # Known exactly, heard of, strangers: together everyone, each once, strangers in no order by skill.
+                parts = [p for p in re.split(r"(?=(?:ordered|every)_in_list = \{)", body) if f"name = hearsay_picker_{name}\n" in p]
+                self.assertEqual([re.findall(r"hearsay_cert (>=|<) (\d)", p) for p in parts],
+                                 [[(">=", "4")], [(">=", "1"), ("<", "4")], [("<", "1")]])
+                self.assertEqual(["order_by" in p for p in parts], [True, True, False])
 
     def test_kinds_share_nothing(self):
         guis = lint.top_level_blocks(gen_sort.build_guis())

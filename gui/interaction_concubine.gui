@@ -231,7 +231,7 @@ widget = {
 	size = { 0 0 }
 	datacontext = "[CharacterListItem.GetCharacter]"
 	visible_at_creation = no
-	visible = "[StringIsEmpty( Character.Custom('HearsaySkillVeil') )]"
+	visible = "[Character.IsValid]"
 	state = {
 		name = _show
 		on_start = "[GetScriptedGui('hearsay_picker_found').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'hearsay_candidate', Character.MakeScope ).AddScope( 'hearsay_place', MakeScopeValue( IntToFixedPoint( PdxGuiWidget.GetIndexInDataModel ) ) ).End )]"
@@ -546,6 +546,7 @@ fixedgridbox = {
 					widget_character_list_item = {
 						size = { 640 110 }
 						visible = "[ObjectsEqual( Scope.GetCharacter, CharacterListItem.GetCharacter )]"
+						blockoverride "hearsay_sort_stranger" { visible = no } blockoverride "hearsay_sort_known" {}
 					}
 				}
 			}
@@ -568,6 +569,7 @@ fixedgridbox = {
 					widget_character_list_item = {
 						size = { 640 110 }
 						visible = "[ObjectsEqual( Scope.GetCharacter, CharacterListItem.GetCharacter )]"
+						blockoverride "hearsay_sort_stranger" { visible = no } blockoverride "hearsay_sort_known" {}
 					}
 				}
 			}
@@ -598,7 +600,7 @@ fixedgridbox = {
 blockoverride "special_character" {
 	text_single = {
 		visible = "[Or( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), GetVariableSystem.Exists( 'hearsay_picker_trait' ) )]"
-		text = "[SelectLocalization( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), 'hearsay_sort_note', 'hearsay_search_note' )]"
+		text = "[SelectLocalization( Or6( CharacterSelectionList.IsSortingBySkill('(int32)0'), CharacterSelectionList.IsSortingBySkill('(int32)1'), CharacterSelectionList.IsSortingBySkill('(int32)2'), CharacterSelectionList.IsSortingBySkill('(int32)3'), CharacterSelectionList.IsSortingBySkill('(int32)4'), CharacterSelectionList.IsSortingBySkill('(int32)5') ), 'hearsay_sort_note_all', 'hearsay_search_note' )]"
 		default_format = "#low"
 	}
 

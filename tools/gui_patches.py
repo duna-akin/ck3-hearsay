@@ -234,9 +234,9 @@ class Search:
                 "PatternItem.GetTrait.MakeScope ).Custom('HearsayTraitSearch') ), "
                 f"'hearsay_open_trait', '{trait}' ), 'yes' )",
                 run(f"hearsay_{kind}_trait", ".AddScope( 'trait', PatternItem.GetTrait.MakeScope )"))),
-            # 3. Collect those who passed the filters and are not strangers.
+            # 3. Collect those who passed the filters: all of them in a picker, in the finder only those not strangers.
             each(collect, PEOPLE, watcher(
-                "StringIsEmpty( Character.Custom('HearsaySkillVeil') )",
+                "Character.IsValid" if kind == "picker" else "StringIsEmpty( Character.Custom('HearsaySkillVeil') )",
                 run(f"hearsay_{kind}_found", ".AddScope( 'hearsay_candidate', Character.MakeScope )"
                     + (place if kind == "picker" else "")),
                 context="CharacterListItem.GetCharacter", also=f"hearsay_{kind}_collect")),
@@ -256,8 +256,9 @@ class Search:
             for name, order in ((self.lists["desc"], f"Not( {self.ascending} )"), (self.lists["asc"], self.ascending)))
 
     def note(self) -> str:
+        sort_note = "hearsay_sort_note_all" if self.kind == "picker" else "hearsay_sort_note"
         return (f'\ttext_single = {{\n\t\tvisible = "[{self.ours}]"\n'
-                f"\t\ttext = \"[SelectLocalization( {SKILL_SORT}, 'hearsay_sort_note', 'hearsay_search_note' )]\"\n"
+                f"\t\ttext = \"[SelectLocalization( {SKILL_SORT}, '{sort_note}', 'hearsay_search_note' )]\"\n"
                 '\t\tdefault_format = "#low"\n\t}\n')
 
     def count(self) -> str:
@@ -305,6 +306,7 @@ FINDER = FINDER_SEARCH.patches("", (630, 92), "\t\thearsay_known_list_item = {\n
 
 
 PICKER_SEARCH = Search("picker")
+UNVEILED = 'blockoverride "hearsay_sort_stranger" { visible = no } blockoverride "hearsay_sort_known" {}'
 
 
 def picker_row(size: tuple[int, int]) -> str:
@@ -320,6 +322,8 @@ def picker_row(size: tuple[int, int]) -> str:
             "\t\t\t\titem = {\n\t\t\t\t\twidget_character_list_item = {\n"
             f"\t\t\t\t\t\tsize = {{ {size[0]} {size[1]} }}\n"
             '\t\t\t\t\t\tvisible = "[ObjectsEqual( Scope.GetCharacter, CharacterListItem.GetCharacter )]"\n'
+            # Strangers stand last in no telling order, so there is nothing to veil.
+            f"\t\t\t\t\t\t{UNVEILED}\n"
             "\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n")
 
 
@@ -327,7 +331,7 @@ def picker_row(size: tuple[int, int]) -> str:
 CHOSEN_ROW = [
     (r'(TopCharacterItem\]"\s*\n\s*layoutpolicy_horizontal = expanding(?:\s*\n\s*margin_\w+ = \d+)*'
      r'\s*\n\s*widget_character_list_item = \{)', 1,
-     r'''\1 blockoverride "hearsay_sort_stranger" { visible = no } blockoverride "hearsay_sort_known" {}'''),
+     r"\1 " + UNVEILED),
 ]
 
 
