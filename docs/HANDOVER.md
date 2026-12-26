@@ -203,7 +203,8 @@ python3 tools/gen_loc.py                            # regenerate the skill loc r
     possible side effects in green and red by skill.
   - Read the vanilla code before designing anything similar.
 - Flavor matters, but tooltips must be short and informative. Put flavor in event text and letters.
-- Use non-violent icons for non-violent roles (no daggers).
+- Icons must match what the role actually does. A violent icon (dagger, sword) only suits a role that does
+  violent work. The Foreign Agent gathers information, so it uses sealed letters.
 - The declare-war screen must look balanced: mirror the player's box rather than shrinking the enemy's.
 - Text must never overflow its cell. Use K for big numbers.
 - Never reveal hidden values through UI side channels (ratios, scales, exact breakdowns).
@@ -225,9 +226,3 @@ python3 tools/gen_loc.py                            # regenerate the skill loc r
 
 **Offered to the player but not requested**
 - Show the war-overview side totals in K.
-
-**Other projects in the same playset (not Hearsay)**
-- Tang retaliation fix.
-- Estate-move patch.
-- Celestial title-cost mod.
-- Remove the `debug_log` lines from the Unified Send Gift mod.
