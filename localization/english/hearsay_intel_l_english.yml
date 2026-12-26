@@ -1,6 +1,6 @@
 ﻿l_english:
  hearsay_intel_step_1_toast: "Your agent reports from [hearsay_intel_target.GetShortUIName]: a rough estimate of their host."
- hearsay_intel_step_2_toast: "Your agent reports from [hearsay_intel_target.GetShortUIName]: a reliable account of the ruler."
+ hearsay_intel_step_2_toast: "Your agent reports from [hearsay_intel_target.GetShortUIName]: a reliable account of the ruler, #V [hearsay_intel_target.GetAIPersonalityNoTooltip]#!."
  hearsay_intel_step_3_toast: "Your agent reports from [hearsay_intel_target.GetShortUIName]: a reliable account of their council and heir."
  hearsay_intel_step_4_toast: "Your agent reports from [hearsay_intel_target.GetShortUIName]: a reliable account of their mightiest vassals."
  hearsay_intel_step_5_toast: "Your agent reports from [hearsay_intel_target.GetShortUIName]: good intelligence on their host."
@@ -37,7 +37,7 @@
  hearsay_intel_effect_at_100: "#S At #V 100%#!#!:\n$TAB$"
  hearsay_intel_report_any: "A report on the county's ruler"
  hearsay_intel_report_1: "#P An estimate#! of [county.GetHolder.GetShortUINamePossessive] army"
- hearsay_intel_report_2: "#P A reliable account#! of [county.GetHolder.GetShortUINamePossessive] skills"
+ hearsay_intel_report_2: "#P A reliable account#! of [county.GetHolder.GetShortUINamePossessive] skills and nature"
  hearsay_intel_report_3: "#P A reliable account#! of [county.GetHolder.GetShortUINamePossessive] council and heir"
  hearsay_intel_report_4: "#P A reliable account#! of [county.GetHolder.GetShortUINamePossessive] mightiest vassals"
  hearsay_intel_report_5: "#P Good intelligence#! on [county.GetHolder.GetShortUINamePossessive] army"

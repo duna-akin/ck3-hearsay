@@ -10,6 +10,10 @@ hearsay.0001 = {
 		desc = hearsay.0001.desc
 		first_valid = {
 			triggered_desc = {
+				trigger = { scope:hearsay_subject = { has_variable = hearsay_rumor } }
+				desc = hearsay_rumor_nature
+			}
+			triggered_desc = {
 				trigger = { scope:hearsay_subject = { diplomacy >= martial diplomacy >= stewardship diplomacy >= intrigue diplomacy >= learning diplomacy >= prowess } }
 				desc = hearsay_hint_diplomacy
 			}
@@ -33,6 +37,9 @@ hearsay.0001 = {
 		}
 	}
 	theme = court
+	immediate = {
+		scope:hearsay_subject = { hearsay_pick_rumor_effect = yes }
+	}
 	left_portrait = {
 		character = scope:hearsay_subject
 		animation = personality_rational
@@ -40,7 +47,13 @@ hearsay.0001 = {
 	option = {
 		name = hearsay.0001.a
 		custom_tooltip = hearsay_learned_tt
-		scope:hearsay_subject = { hearsay_raise_cert_effect = yes }
+		scope:hearsay_subject = {
+			hearsay_raise_cert_effect = yes
+			if = {
+				limit = { has_variable = hearsay_rumor }
+				remove_variable = hearsay_rumor
+			}
+		}
 	}
 }
 
@@ -51,6 +64,10 @@ hearsay.0002 = {
 		desc = hearsay.0002.desc
 		first_valid = {
 			triggered_desc = {
+				trigger = { scope:hearsay_subject = { has_variable = hearsay_rumor } }
+				desc = hearsay_rumor_nature
+			}
+			triggered_desc = {
 				trigger = { scope:hearsay_subject = { diplomacy >= martial diplomacy >= stewardship diplomacy >= intrigue diplomacy >= learning diplomacy >= prowess } }
 				desc = hearsay_hint_diplomacy
 			}
@@ -74,6 +91,9 @@ hearsay.0002 = {
 		}
 	}
 	theme = court
+	immediate = {
+		scope:hearsay_subject = { hearsay_pick_rumor_effect = yes }
+	}
 	left_portrait = {
 		character = scope:hearsay_subject
 		animation = personality_rational
@@ -81,7 +101,13 @@ hearsay.0002 = {
 	option = {
 		name = hearsay.0002.a
 		custom_tooltip = hearsay_learned_tt
-		scope:hearsay_subject = { hearsay_raise_cert_effect = yes }
+		scope:hearsay_subject = {
+			hearsay_raise_cert_effect = yes
+			if = {
+				limit = { has_variable = hearsay_rumor }
+				remove_variable = hearsay_rumor
+			}
+		}
 	}
 }
 
@@ -92,6 +118,10 @@ hearsay.0003 = {
 		desc = hearsay.0003.desc
 		first_valid = {
 			triggered_desc = {
+				trigger = { scope:hearsay_subject = { has_variable = hearsay_rumor } }
+				desc = hearsay_rumor_nature
+			}
+			triggered_desc = {
 				trigger = { scope:hearsay_subject = { diplomacy >= martial diplomacy >= stewardship diplomacy >= intrigue diplomacy >= learning diplomacy >= prowess } }
 				desc = hearsay_hint_diplomacy
 			}
@@ -115,6 +145,9 @@ hearsay.0003 = {
 		}
 	}
 	theme = court
+	immediate = {
+		scope:hearsay_subject = { hearsay_pick_rumor_effect = yes }
+	}
 	left_portrait = {
 		character = scope:hearsay_subject
 		animation = personality_rational
@@ -126,6 +159,12 @@ hearsay.0003 = {
 	option = {
 		name = hearsay.0003.a
 		custom_tooltip = hearsay_learned_tt
-		scope:hearsay_subject = { hearsay_raise_cert_effect = yes }
+		scope:hearsay_subject = {
+			hearsay_raise_cert_effect = yes
+			if = {
+				limit = { has_variable = hearsay_rumor }
+				remove_variable = hearsay_rumor
+			}
+		}
 	}
 }
