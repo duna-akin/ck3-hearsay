@@ -27,11 +27,12 @@ def side_range(war: str, side: str) -> str:
     return f"{war}.Custom('HearsayMil{side.capitalize()}')"
 
 
-def estimate_text(visible: str, text: str, tooltip: str = "") -> str:
+def estimate_text(visible: str, text: str, tooltip: str = "", margin_left: int = 0) -> str:
     """A text widget shown instead of an exact soldier box when the player only has an estimate."""
     tip = f'\n\ttooltip = "[{tooltip}]"' if tooltip else ""
+    margin = f"\tmargin_left = {margin_left}\n" if margin_left else ""
     return (
-        "text_single = {\n"
+        "text_single = {\n" + margin +
         f'\tvisible = "[{visible}]"\n'
         f'\ttext = "[{text}]"{tip}\n'
         '\tdefault_format = "#high"\n'
@@ -148,9 +149,9 @@ PATCHES = {
     ],
     "gui/window_war_overview.gui": [
         guard_box(r"WarOverviewWindow\.GetLeftSideComposition", LEFT_EXACT,
-                  estimate_text(f"Not( {LEFT_EXACT} )", LEFT_RANGE)),
+                  estimate_text(f"Not( {LEFT_EXACT} )", LEFT_RANGE, margin_left=7)),  # in line with the label above
         guard_box(r"WarOverviewWindow\.GetRightSideComposition", RIGHT_EXACT,
-                  estimate_text(f"Not( {RIGHT_EXACT} )", RIGHT_RANGE)),
+                  estimate_text(f"Not( {RIGHT_EXACT} )", RIGHT_RANGE, margin_left=7)),
         (guard_box(r"WarParticipantItem\.GetComposition", lvl(WP),
                    estimate_text(f"Not( {lvl(WP)} )", f"{WP}.Custom('HearsayMilStrength')", f"{WP}.Custom('HearsayMilQuality')"))[0], 2,
          guard_box(r"WarParticipantItem\.GetComposition", lvl(WP),

@@ -472,6 +472,7 @@ window = {
 									layoutpolicy_horizontal = expanding
 
 									text_single = {
+	margin_left = 7
 	visible = "[Not( Or( And( WarOverviewWindow.IsLeftSideAttacker, GreaterThanOrEqualTo_int32( FixedPointToInt( WarOverviewWindow.GetWar.MakeScope.ScriptValue( 'hearsay_mil_attackers_exact' ) ), '(int32)1' ) ), And( Not( WarOverviewWindow.IsLeftSideAttacker ), GreaterThanOrEqualTo_int32( FixedPointToInt( WarOverviewWindow.GetWar.MakeScope.ScriptValue( 'hearsay_mil_defenders_exact' ) ), '(int32)1' ) ) ) )]"
 	text = "[Select_CString( WarOverviewWindow.IsLeftSideAttacker, WarOverviewWindow.GetWar.Custom('HearsayMilAttackers'), WarOverviewWindow.GetWar.Custom('HearsayMilDefenders') )]"
 	default_format = "#high"
@@ -922,6 +923,7 @@ hbox_soldiers_and_quality_small = {
 										layoutpolicy_horizontal = expanding
 
 										text_single = {
+	margin_left = 7
 	visible = "[Not( Or( And( WarOverviewWindow.IsLeftSideAttacker, GreaterThanOrEqualTo_int32( FixedPointToInt( WarOverviewWindow.GetWar.MakeScope.ScriptValue( 'hearsay_mil_defenders_exact' ) ), '(int32)1' ) ), And( Not( WarOverviewWindow.IsLeftSideAttacker ), GreaterThanOrEqualTo_int32( FixedPointToInt( WarOverviewWindow.GetWar.MakeScope.ScriptValue( 'hearsay_mil_attackers_exact' ) ), '(int32)1' ) ) ) )]"
 	text = "[Select_CString( WarOverviewWindow.IsLeftSideAttacker, WarOverviewWindow.GetWar.Custom('HearsayMilDefenders'), WarOverviewWindow.GetWar.Custom('HearsayMilAttackers') )]"
 	default_format = "#high"
