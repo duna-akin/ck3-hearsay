@@ -341,4 +341,11 @@ Restart; aim the spymaster at a fellow vassal's county and a foreign king's coun
 
 ## Spike results
 
-(Filled in by Task 1 Step 5.)
+Player is independent (Guó of Shí); tested on Chiefdom of Guizhou, held by Queen Lúlù of Wu.
+
+1. Task visible under the celestial spymaster seat (Grand Censor); foreign county selectable; description shown. PASS
+2. `monthly_on_action`: root = liege, `scope:county` and `scope:councillor` both valid (toast "SPIKE monthly: Chiefdom of Guizhou / Fúróng"). PASS
+3. `on_finish_task_county`: `scope:county.holder` valid; `restart_on_finish = yes` restarts the bar (2 months left again). PASS
+4. `scope:councillor = { set_council_task = { task_type = task_disrupt_schemes } }` from `on_finish_task_county` ends our task; the spymaster switched to Disrupt Schemes. PASS
+5. Court position with `is_shown = { is_ai = no }` shows in the celestial court and can be filled. PASS. Its icon shows "?": icons are `gfx/interface/icons/court_position_types/<position key>.dds`.
+6. error.log: no spike or hearsay lines.
