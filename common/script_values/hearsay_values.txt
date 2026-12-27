@@ -69,7 +69,10 @@ hearsay_mil_level = {
 		value = 4
 	}
 	else_if = {
-		limit = { has_variable = hearsay_mil }
+		limit = {
+			is_alive = yes  # the dead have no variables
+			has_variable = hearsay_mil
+		}
 		value = var:hearsay_mil
 	}
 }
