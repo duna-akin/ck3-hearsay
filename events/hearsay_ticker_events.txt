@@ -1,7 +1,7 @@
 ﻿namespace = hearsay
 
-# Weekly hidden ticker (weekly so short activities are not missed) on the player (started by hearsay_start_effect). Stops by itself when the
-# character is no longer played.
+# Weekly hidden ticker on the player, started by hearsay_start_effect: weekly, so that no feast is missed. Stops by itself
+# when the character is no longer played.
 hearsay.9000 = {
 	hidden = yes
 	trigger = { is_ai = no }
