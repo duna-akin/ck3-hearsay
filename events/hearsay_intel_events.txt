@@ -28,6 +28,20 @@ hearsay.0021 = {
 	}
 	option = {
 		name = hearsay.0021.a
+		show_as_tooltip = { # already done
+			scope:hearsay_intel_target = {
+				add_opinion = {
+					target = root
+					modifier = hearsay_caught_spying_opinion
+				}
+			}
+			scope:hearsay_intel_agent = {
+				add_character_modifier = {
+					modifier = hearsay_disgraced_agent_modifier
+					years = 5
+				}
+			}
+		}
 		add_prestige = minor_prestige_loss
 		custom_tooltip = hearsay_intel_lying_low_tt
 	}
@@ -61,6 +75,18 @@ hearsay.0022 = {
 	}
 	option = {
 		name = hearsay.0022.a
+		show_as_tooltip = { # already done
+			scope:hearsay_intel_target = {
+				add_opinion = {
+					target = root
+					modifier = hearsay_caught_spying_opinion
+				}
+				imprison = {
+					target = scope:hearsay_intel_agent
+					type = dungeon
+				}
+			}
+		}
 		custom_tooltip = hearsay_intel_lying_low_tt
 	}
 }
@@ -89,6 +115,20 @@ hearsay.0023 = {
 	}
 	option = {
 		name = hearsay.0023.a
+		show_as_tooltip = { # already done
+			scope:hearsay_intel_target = {
+				add_opinion = {
+					target = root
+					modifier = hearsay_caught_spying_opinion
+				}
+			}
+			scope:hearsay_intel_agent = {
+				add_character_modifier = {
+					modifier = hearsay_disgraced_agent_modifier
+					years = 5
+				}
+			}
+		}
 		custom_tooltip = hearsay_intel_lying_low_tt
 	}
 }
@@ -118,6 +158,18 @@ hearsay.0024 = {
 	}
 	option = {
 		name = hearsay.0024.a
+		show_as_tooltip = { # already done
+			scope:hearsay_intel_target = {
+				add_opinion = {
+					target = root
+					modifier = hearsay_caught_spying_opinion
+				}
+				imprison = {
+					target = scope:hearsay_intel_agent
+					type = dungeon
+				}
+			}
+		}
 		add_prestige = minor_prestige_loss
 		custom_tooltip = hearsay_intel_lying_low_tt
 	}
@@ -147,6 +199,18 @@ hearsay.0025 = {
 	}
 	option = {
 		name = hearsay.0025.a
+		show_as_tooltip = { # already done
+			scope:hearsay_intel_target = {
+				add_opinion = {
+					target = root
+					modifier = hearsay_caught_spying_opinion
+				}
+				imprison = {
+					target = scope:hearsay_intel_agent
+					type = house_arrest
+				}
+			}
+		}
 		add_prestige = minor_prestige_loss
 		custom_tooltip = hearsay_intel_lying_low_tt
 	}

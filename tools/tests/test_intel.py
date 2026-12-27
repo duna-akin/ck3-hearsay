@@ -156,6 +156,17 @@ class TestIntel(unittest.TestCase):
         self.assertIn("skill = intrigue", p)
         self.assertIn("is_ai = no", p)
 
+    def test_spy_aptitude_like_vanilla(self):
+        p = positions()["hearsay_foreign_agent_court_position"]
+        apt = p[p.index("\taptitude = {"):p.index("is_shown = {")]
+        self.assertRegex(apt, r"value = intrigue\s+multiply = 2\.5\s+max = 50\s")
+        bonus = {t: int(v) for t, v in re.findall(r"limit = \{ has_trait = (\w+) \}\s*add = \{\s*value = (-?\d+)", apt)}
+        good = sum(sorted((v for v in bonus.values() if v > 0), reverse=True)[:2])
+        self.assertLess(1 + 50, 60)  # skill alone is average
+        self.assertGreaterEqual(1 + 50 + good, 80)  # with the right nature, excellent
+        known = __import__("gen_layers").traits()
+        self.assertEqual([t for t in re.findall(r"has_trait = (\w+)", apt) if t not in known], [])
+
     def test_position_icon_and_loc(self):
         self.assertTrue((ROOT / "gfx/interface/icons/court_position_types/hearsay_foreign_agent_court_position.dds").is_file())
         yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
@@ -187,6 +198,11 @@ class TestIntel(unittest.TestCase):
         events = _blocks("events/hearsay_intel_events.txt")
         self.assertEqual([e for e in sorted(events) if "add_prestige = minor_prestige_loss" in events[e]], ["hearsay.0021", "hearsay.0024", "hearsay.0025"])
         self.assertIn("type = dungeon", ev24)
+        for n, fate in (("21", "add_character_modifier"), ("22", "type = dungeon"), ("23", "add_character_modifier"),
+                        ("24", "type = dungeon"), ("25", "type = house_arrest")):
+            told = events[f"hearsay.00{n}"].split("show_as_tooltip = {")[1]
+            for part in ("hearsay_caught_spying_opinion", fate, "hearsay_intel_lying_low_tt"):
+                self.assertIn(part, told)
         self.assertIn("type = house_arrest", events["hearsay.0025"])
         self.assertRegex(without, r"hearsay_intel_noble_captive_trigger = yes \}\s*\}\s*trigger_event = hearsay\.0025")
         self.assertNotIn("revoke_court_position", ev24)
@@ -286,14 +302,17 @@ class TestIntel(unittest.TestCase):
         t = tasks()["task_hearsay_gather_intel"]
         ed = t[t.index("effect_desc = {"):t.index("is_shown = {")]
         for key in ("hearsay_intel_effect_at_100", "hearsay_intel_effect_risk", "hearsay_intel_effect_lying_low",
-                    "council_task_possible_side_effects", "hearsay_intel_side_opinion", "hearsay_intel_side_pause",
+                    "council_task_possible_side_effects",
                     "hearsay_intel_side_agent_caught", "hearsay_intel_side_spymaster_caught"):
             self.assertIn(f"desc = {key}", ed)
         for k in range(1, 6):
             self.assertIn(f"desc = hearsay_intel_report_{k}", ed)
         self.assertNotIn("hearsay_intel_cruel_target_trigger", ed)
         self.assertRegex(ed, r"has_agent_trigger = yes \} \}\s*desc = hearsay_intel_side_agent_caught")
-        self.assertRegex(ed, r"has_agent_trigger = no \} \}\s*desc = \{\s*desc = hearsay_intel_side_spymaster_caught\s*desc = hearsay_intel_side_prestige")
+        self.assertRegex(ed, r"has_agent_trigger = no \} \}\s*desc = hearsay_intel_side_spymaster_caught")
+        # What follows from being caught belongs in the events, not among the side effects.
+        for gone in ("opinion", "pause", "prestige"):
+            self.assertNotIn(f"hearsay_intel_side_{gone}", ed)
         yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
         self.assertIn("SCOPE.ScriptValue('hearsay_intel_catch_pct')", yml)
         self.assertNotIn("Plant ears", yml)
@@ -332,7 +351,6 @@ class TestIntel(unittest.TestCase):
         self.assertRegex(ed, r"scope:councillor\.intrigue > mediocre_skill_rating\s*\}\s*desc = hearsay_intel_side_secret")
         self.assertRegex(ed, r"scope:councillor\.intrigue > mediocre_skill_rating\s*\}\s*desc = hearsay_intel_side_family")
         self.assertRegex(ed, r"scope:councillor\.intrigue < high_skill_rating\s*\}\s*desc = hearsay_intel_side_bribes")
-        self.assertLess(ed.index("hearsay_intel_side_secret"), ed.index("hearsay_intel_side_opinion"))
         yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
         for key, color in (("hearsay_intel_side_secret", "#P"), ("hearsay_intel_side_family", "#P"), ("hearsay_intel_side_bribes", "#N")):
             self.assertIn(color, yml.split(f" {key}:")[1].splitlines()[0])

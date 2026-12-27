@@ -70,18 +70,13 @@ task_hearsay_gather_intel = {
 				}
 				desc = hearsay_intel_side_bribes
 			}
-			desc = hearsay_intel_side_opinion
-			desc = hearsay_intel_side_pause
 			triggered_desc = {
 				trigger = { scope:councillor_liege = { hearsay_intel_has_agent_trigger = yes } }
 				desc = hearsay_intel_side_agent_caught
 			}
 			triggered_desc = {
 				trigger = { scope:councillor_liege = { hearsay_intel_has_agent_trigger = no } }
-				desc = {
-					desc = hearsay_intel_side_spymaster_caught
-					desc = hearsay_intel_side_prestige
-				}
+				desc = hearsay_intel_side_spymaster_caught
 			}
 		}
 	}
