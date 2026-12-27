@@ -124,10 +124,10 @@ knowledge:
     for 3 months (`var:hearsay_intel_lying_low` on the player; no progress and no rolls).
   - The Foreign Spy is caught. With no available spy the spymaster is caught instead, with the same two outcomes.
   - Target is sadistic, callous, paranoid, vengeful or wrathful (`hearsay_intel_cruel_target_trigger`) → imprisoned:
-    the spy `hearsay.0022`, the spymaster `hearsay.0024`. A spymaster who is
-    landed, or the player's consort, heir or close family (`hearsay_intel_noble_captive_trigger`), gets house arrest
-    instead, `hearsay.0025`. The game then vacates the council seat by itself;
-    `fire_councillor` would make them resent the player.
+    the spy `hearsay.0022`, the spymaster `hearsay.0024`. Someone landed, or the player's consort, heir or close family
+    (`hearsay_intel_noble_captive_trigger`), gets house arrest instead: the spy `hearsay.0026`, the spymaster
+    `hearsay.0025`. The game then takes the post or the council seat from them by itself; `fire_councillor` would make
+    them resent the player.
   - Otherwise sent home with `hearsay_disgraced_agent_modifier` (−2 intrigue, 5 years): the spy `hearsay.0023`,
     the spymaster `hearsay.0021`.
   - A caught spymaster also costs `minor_prestige_loss` (75 prestige); a caught spy does not.
@@ -249,7 +249,7 @@ knowledge:
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 171 tests
+cd tools && python3 -m unittest discover -s tests   # 172 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|quality|gui]   # regenerate military files; gui: all window copies
@@ -348,5 +348,3 @@ python3 tools/gen_loc.py                            # regenerate the skill loc r
 
 - Not yet seen in game: the maps of the kurultai tasks and of the real Convince De Jure (both need a DLC; stand-in tasks
   worked), prisoners in the outliner.
-- To decide: the player's own child or spouse, if unlanded, can be the Foreign Spy and goes to the dungeon when a cruel
-  ruler catches them. House arrest is only for the spymaster.
