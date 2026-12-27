@@ -49,6 +49,20 @@ window = {
 		on_start = "[GetScriptedGui( 'maa_tooltip_store_character' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'maa_owner', CharacterWindow.GetCharacter.MakeScope ).End )]"                        ### Jimmywhite till here
 	}
 	
+	button_primary = {
+		name = "hearsay_send_spymaster"
+		visible = "[And( GetVariableSystem.Exists( 'hearsay_picking' ), CharacterWindow.GetCharacter.IsValid )]"
+		parentanchor = top|right
+		widgetanchor = top|left
+		position = { 15 420 }
+		size = { 220 40 }
+		text = "hearsay_intel_send"
+		enabled = "[GetScriptedGui( 'hearsay_intel_send' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'target', CharacterWindow.GetCharacter.MakeScope ).End )]"
+		onclick = "[GetScriptedGui( 'hearsay_intel_send' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'target', CharacterWindow.GetCharacter.MakeScope ).End )]"
+		onclick = "[GetVariableSystem.Clear( 'hearsay_picking' )]"
+		tooltip = "[GetScriptedGui( 'hearsay_intel_send' ).BuildTooltip( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'target', CharacterWindow.GetCharacter.MakeScope ).End )]"
+	}
+
 	vbox = {
 		name = "main_content"
 		using = Window_Margins_Sidebar

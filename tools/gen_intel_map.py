@@ -1,8 +1,9 @@
 """Generate the map shown while picking a county for Gather Intelligence. Usage: python3 tools/gen_intel_map.py
 
-The engine's colors for council tasks cannot be scripted. The map mode uses color_mode = baronies instead, and a
-scripted GUI paints the baronies each time it opens: the hue says how much there is to learn, the strength of the color
-how great the ruler is. gui/hearsay_intel_map.gui opens and closes it.
+The game ignores SetMapMode while a county is picked for a task, and its colors there cannot be scripted. So the task's
+button opens this map instead, with color_mode = baronies. A scripted GUI paints the baronies each time it opens: the hue says how much there is to learn, the strength of the color
+how great the ruler is. Land is clicked as on the normal map; the
+spymaster is sent from the ruler's window. The buttons are in tools/gui_patches.py.
 """
 import colorsys
 import pathlib
@@ -104,6 +105,8 @@ def build_mode() -> str:
 		}
 	}
 """, block)
+    assert count == 1
+    new, count = re.subn(r"selection = counties", "selection = selected_character_realms_or_holdings", new)
     assert count == 1
     return HEADER + "# From council_county_task of the game.\n" + constants + "\n\n" + new + "\n"
 

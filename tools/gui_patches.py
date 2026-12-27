@@ -8,7 +8,7 @@ import pathlib
 import re
 
 import masks
-from trait_rows import close_gaps, slot_overrides
+from trait_rows import _end, close_gaps, slot_overrides
 from gen_sort import CHUNK, SKILLS, SORTED
 
 
@@ -436,38 +436,75 @@ EDUCATION_SLOTS = [
 ]
 
 # Our task when picking a county for it, by the only name the window offers.
-PICKING = "EqualTo_string( PotentialTaskLocationWindow.GetTaskType.GetName, Localize('task_hearsay_gather_intel') )"
-# The window only notes which task is being placed; gui/hearsay_intel_map.gui switches the map. States that wait for a
-# condition do not fire reliably inside a window. Noted twice, as the task may not be set yet when the window opens.
-NOTE_TASK = "GetVariableSystem.Set( 'hearsay_task_placed', PotentialTaskLocationWindow.GetTaskType.GetName )"
-INTEL_MAP = [
-    (r'(name = "potential_task_location_window"\s*\n\s*size = \{ 100% 100% \}\n\n\tstate = \{\n\t\tname = _show\n)', 1,
-     "\\1" + f"""\t\ton_start = "[{NOTE_TASK}]"\n"""),
-    (r"(name = _hide\n\t\tusing = Animation_FadeOut_Quick\n)(\t\t# position_x = -40\n\t\}\n)(?=\n\tportrait_council)", 1,
-     r"""\1\t\ton_start = "[GetVariableSystem.Clear( 'hearsay_task_placed' )]"\n\2""" + f"""
-\twidget = {{
-\t\tvisible = "[{PICKING}]"
-\t\tsize = {{ 0 0 }}
+# Gather Intelligence is not placed like other county tasks: the game ignores SetMapMode while a county is picked, so its
+# button opens our own map instead (gui/hearsay_intel_map.gui) and the spymaster is sent from the ruler's window.
+PICKING = "GetVariableSystem.Exists( 'hearsay_picking' )"
+OUR_TASK = "ObjectsEqual( GetCouncilTaskType('task_hearsay_gather_intel'), GuiPotentialCouncilTask.GetCouncilTaskType.Self )"
+PAINT_MAP = "GetScriptedGui( 'hearsay_intel_paint_map' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )"
 
-\t\tstate = {{
-\t\t\tname = _show
-\t\t\ton_start = "[{NOTE_TASK}]"
-\t\t}}
+
+def _over(tooltip: str) -> str:
+    """A see-through button on top of the button of our task."""
+    return f"""
+
+\tbutton = {{
+\t\tname = "hearsay_open_intel_map"
+\t\tvisible = "[And( {OUR_TASK}, GuiPotentialCouncilTask.CanSelect )]"
+\t\tsize = {{ 100% 100% }}
+\t\tonclick = "[{PAINT_MAP}]"
+\t\tonclick = "[SetMapMode( 'hearsay_intel_map' )]"
+\t\tonclick = "[GetVariableSystem.Set( 'hearsay_picking', 'yes' )]"
+\t\tonclick = "[CouncilWindow.Close]"
+{tooltip}
 \t}}
-"""),
-    (r'(text = "COUNCIL_WINDOW_MAP_INSTRUCTION"[^{}]*\{ 50 4 \}\n\t\t\})', 1, "\\1" + f"""
+"""
 
-\t\ttext_label_center = {{
-\t\t\tvisible = "[{PICKING}]"
-\t\t\ttext = "hearsay_intel_map_legend"
-\t\t\tparentanchor = hcenter
-\t\t\talign = nobaseline|hcenter
-\t\t\tmargin = {{ 50 4 }}
-\t\t}}"""),
+
+def open_intel_map(text: str) -> str:
+    """Put it last in each button that starts a task, so that it takes the click. Not for the kurultai of nomads, whose
+    positions never have our task."""
+    kurultai = text.index("type kurultai_hbox = ")
+    kurultai = range(kurultai, _end(text, text.index("{", kurultai) + 1))
+    out, pos, count = [], 0, 0
+    for m in re.finditer(r"button_(?:council_task|standard) = \{", text):
+        end = _end(text, m.end())  # just after the closing brace
+        body = text[m.end():end - 1]
+        if 'onclick = "[GuiPotentialCouncilTask.SelectTaskType]"' not in body or m.start() in kurultai:
+            continue
+        if "council_task_icon_tooltip_widget" in body:
+            tip = ("\t\tusing = tooltip_ws\n\t\ttooltipwidget = {\n\t\t\tcouncil_task_icon_tooltip_widget = {\n"
+                   "\t\t\t\tusing = DefaultTooltipBackground\n\t\t\t\tusing = GeneralTooltipSetup\n"
+                   "\t\t\t\talwaystransparent = no\n\t\t\t}\n\t\t}")
+        else:
+            tip = '\t\ttooltip = "[CouncilTaskType.GetEffectDesc( ActiveCouncilTask.GetScopes )]"'
+        out += [text[pos:end - 1].rstrip(), _over(tip)]
+        pos, count = end - 1, count + 1
+    assert count == 2, f"{count} buttons start a task of the spymaster, not 2"
+    return "".join(out) + text[pos:]
+
+
+SEND = "GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'target', CharacterWindow.GetCharacter.MakeScope ).End"
+# Beside the window, over the map, while our map is open.
+SEND_SPYMASTER = [
+    (r'\tvbox = \{\n\t\tname = "main_content"\n', 1, lambda m: f"""\tbutton_primary = {{
+\t\tname = "hearsay_send_spymaster"
+\t\tvisible = "[And( {PICKING}, CharacterWindow.GetCharacter.IsValid )]"
+\t\tparentanchor = top|right
+\t\twidgetanchor = top|left
+\t\tposition = {{ 15 420 }}
+\t\tsize = {{ 220 40 }}
+\t\ttext = "hearsay_intel_send"
+\t\tenabled = "[GetScriptedGui( 'hearsay_intel_send' ).IsValid( {SEND} )]"
+\t\tonclick = "[GetScriptedGui( 'hearsay_intel_send' ).Execute( {SEND} )]"
+\t\tonclick = "[GetVariableSystem.Clear( 'hearsay_picking' )]"
+\t\ttooltip = "[GetScriptedGui( 'hearsay_intel_send' ).BuildTooltip( {SEND} )]"
+\t}}
+
+""" + m[0]),
 ]
 
 PATCHES = {
-    "gui/window_council.gui": INTEL_MAP,
+    "gui/window_council.gui": [open_intel_map],
     # Windows that print true values of people who may be strangers.
     "gui/00_esr_portrait_opinion.gui": [masked],  # the player's own opinion, next to a portrait
     "gui/multie_window.gui": [masked],
@@ -538,7 +575,7 @@ PATCHES = {
             f"{PICKED}.Custom('HearsayMilStrength')", f"{PICKED}.Custom('HearsayMilQuality')")),
     ],
     # our path: (base mod hint for humans, patches)
-    "gui/window_character.gui": CHARACTER_WINDOW + TRAIT_NAMES + [masked, close_gaps],
+    "gui/window_character.gui": CHARACTER_WINDOW + SEND_SPYMASTER + TRAIT_NAMES + [masked, close_gaps],
     "gui/more_family_relations_window_character.gui": CHARACTER_WINDOW + [masked],
     "gui/shared/lists.gui": [
         close_gaps,
