@@ -112,10 +112,7 @@ class TestIntel(unittest.TestCase):
         for k in range(1, 6):
             self.assertIn(f" hearsay_intel_step_{k}_toast:", yml)
 
-    def test_spike_removed(self):
-        self.assertEqual([p for p in ROOT.rglob("hearsay_spike*") if ".superpowers" not in p.parts], [])
-
-    # --- Task 3: the council task ---
+    # --- the council task ---
     def test_task_shape(self):
         t = tasks()["task_hearsay_gather_intel"]
         for needle in ("position = councillor_spymaster", "task_type = task_type_county",
@@ -138,7 +135,6 @@ class TestIntel(unittest.TestCase):
         for key in ("hearsay_intel_progress_base", "SCALED_COUNCILLOR_INTRIGUE_VALUE",
                     "hearsay_intel_progress_theirs", "hearsay_intel_progress_lying_low"):
             self.assertIn(f"desc = {key}", t)
-        self.assertNotIn("hearsay_intel_monthly_progress", values())
 
     def test_task_ends_when_done(self):
         t = tasks()["task_hearsay_gather_intel"]
@@ -147,11 +143,11 @@ class TestIntel(unittest.TestCase):
 
     def test_task_loc(self):
         yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
-        for key in ("task_hearsay_gather_intel", "task_hearsay_gather_intel_desc", "hearsay_intel_effect_at_100",
+        for key in ("task_hearsay_gather_intel", "hearsay_intel_effect_at_100",
                     "hearsay_intel_nothing_left"):
             self.assertIn(f" {key}:", yml)
 
-    # --- Task 4: Foreign Spy and discovery ---
+    # --- Foreign Spy and discovery ---
     def test_position_player_only(self):
         p = positions()["hearsay_foreign_agent_court_position"]
         self.assertIn("max_available_positions = 1", p)
@@ -166,7 +162,6 @@ class TestIntel(unittest.TestCase):
         self.assertRegex(apt, r"value = intrigue\s+multiply = 2\.5\s+max = 50\s")
         bonus = {t: int(v) for t, v in re.findall(r"limit = \{ has_trait = (\w+) \}\s*add = \{\s*value = (-?\d+)", apt)}
         good = sum(sorted((v for v in bonus.values() if v > 0), reverse=True)[:2])
-        self.assertLess(1 + 50, 60)  # skill alone is average
         self.assertGreaterEqual(1 + 50 + good, 80)  # with the right nature, excellent
         known = __import__("gen_layers").traits()
         self.assertEqual([t for t in re.findall(r"has_trait = (\w+)", apt) if t not in known], [])
@@ -240,7 +235,7 @@ class TestIntel(unittest.TestCase):
         mod = _blocks("common/modifiers/hearsay_modifiers.txt")["hearsay_disgraced_agent_modifier"]
         self.assertIn("intrigue = -2", mod)
 
-    # --- Task 5: fellow-vassal baseline migration ---
+    # --- fellow-vassal baseline migration ---
     def test_migration_once_and_scoped(self):
         eff = effects()["hearsay_mil_baseline_migrate_effect"]
         self.assertIn("every_vassal_or_below", eff)
@@ -252,7 +247,7 @@ class TestIntel(unittest.TestCase):
         self.assertIn("hearsay_mil_baseline_migrate_effect = yes", start)
         self.assertIn("hearsay_mil_baseline_migrate_effect", lint.MIL_WRITERS)
 
-    # --- Final review fixes ---
+    # --- edge cases ---
     def test_target_spymaster_guards_county(self):
         self.assertIn("exists = scope:county", values()["hearsay_intel_target_spymaster_intrigue"])
 
@@ -296,12 +291,6 @@ class TestIntel(unittest.TestCase):
             self.assertIn(f"+{SPY_SPEED * cut}#!", line)
         self.assertIn(f"-{AGENT_CUTS[0]}% to -{AGENT_CUTS[-1]}%", yml.split(" hearsay_foreign_agent_discovery_range:")[1].splitlines()[0])
 
-    def test_task_flavor_text(self):
-        yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
-        desc = yml.split(" task_hearsay_gather_intel_desc:")[1].splitlines()[0]
-        self.assertGreater(len(desc), 200)
-        self.assertNotIn("Never gives certainty", yml)
-
     def test_task_icon_exists_and_is_not_find_secrets(self):
         game = pathlib.Path.home() / ".local/share/Steam/steamapps/common/Crusader Kings III/game"
         icon = (ROOT / "common/council_tasks/hearsay_council_tasks.txt").read_text(encoding="utf-8-sig")
@@ -331,7 +320,6 @@ class TestIntel(unittest.TestCase):
             self.assertNotIn(f"hearsay_intel_side_{gone}", ed)
         yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
         self.assertIn("SCOPE.ScriptValue('hearsay_intel_catch_pct')", yml)
-        self.assertNotIn("Plant ears", yml)
 
     def test_catch_pct_needs_no_root(self):
         body = values()["hearsay_intel_catch_pct"]

@@ -100,7 +100,7 @@ class TestScript(unittest.TestCase):
         self.assertIn('version="1.4.0"', (ROOT / "descriptor.mod").read_text())
         self.assertIn('version="1.4.0"', (ROOT.parent / "hearsay.mod").read_text())
 
-    # --- military intelligence (Task 3) ---
+    # --- military intelligence ---
     def test_mil_written_only_in_setter(self):
         self.assertEqual([x for x in lint.lint() if "hearsay_mil" in x], [])
         self.assertEqual(lint.MIL_WRITERS, ("hearsay_set_mil_at_least_effect", "hearsay_mil_inherit_effect",
@@ -167,7 +167,7 @@ class TestScript(unittest.TestCase):
         set_at = eff.index("hearsay_set_mil_at_least_effect")
         self.assertLess(u_at, set_at)
 
-    # --- military reports (Task 7) ---
+    # --- military reports ---
     def test_mil_events_defined(self):
         ev = blocks("events/hearsay_mil_events.txt")
         for eid in ("hearsay.0011", "hearsay.0012", "hearsay.0013"):

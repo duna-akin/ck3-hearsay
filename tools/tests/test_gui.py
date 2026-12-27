@@ -100,10 +100,6 @@ class TestGui(unittest.TestCase):
             text = (ROOT / rel).read_text(encoding="utf-8")
             for m in RAW.finditer(text):
                 before = text[max(0, m.start() - 700): m.start()]
-                allowed = gui_patches.ALLOWED_RAW.get(rel, ())
-                context = text[max(0, m.start() - 200): m.end() + 50]
-                if any(a in context for a in allowed):
-                    continue
                 self.assertRegex(before, r"hearsay_mil|HearsayMil", f"{rel}: unguarded {m.group(0)!r}")
 
     def test_bases_recorded(self):
@@ -155,7 +151,6 @@ class TestGui(unittest.TestCase):
         self.assertIn(f'visible = "[Not( {gui_patches.DW_EXACT} )]"', spacer)
         self.assertIn("size = { 60 60 }", spacer)
         self.assertIn(f"{gui_patches.DEF}.Custom('HearsayMilIntelLine')", gui_patches.COMPARE)
-        self.assertNotIn("'Their strength", gui_patches.COMPARE)
 
     def test_exact_check_uses_custom_loc(self):
         # In game, a GUI ScriptValue('hearsay_mil_level') read 4 for unknown rulers while the

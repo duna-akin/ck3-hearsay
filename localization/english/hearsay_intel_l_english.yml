@@ -29,7 +29,6 @@
  hearsay_intel_done_toast: "Our spies can learn nothing more about [county.GetHolder.GetShortUIName]; the spymaster turns to other work."
 
  task_hearsay_gather_intel: "Gather Intelligence"
- task_hearsay_gather_intel_desc: "Silver changes hands in the kitchens and stables of a foreign court. A steward remembers who dined with whom, a scribe copies each letter twice, and a gate captain counts the spears that pass beneath him. Piece by piece, their secrets find their way home to us."
  hearsay_intel_progress_base: "Base"
  hearsay_intel_progress_spy: "Our Foreign Spy"
  hearsay_intel_progress_blends_in: "Our spy knows their language or [culture|E]"

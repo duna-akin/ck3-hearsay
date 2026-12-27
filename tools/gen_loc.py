@@ -10,7 +10,7 @@ import itertools
 import pathlib
 
 from gen_sort import SKILLS
-from hearsay_ranges import GRADES, effective_offsets, grade_of, grade_range, range_text, range_words
+from hearsay_ranges import GRADES, effective_offsets, grade_range, range_text, range_words
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "localization" / "replace" / "english" / "hearsay_skill_l_english.yml"

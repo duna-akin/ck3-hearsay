@@ -324,7 +324,7 @@ hearsay_company_forget_effect = {
 	}
 }
 
-# Root = the player. Refresh, and make sure the monthly ticker is running.
+# Root = the player. Refresh, and make sure the weekly ticker is running.
 hearsay_start_effect = {
 	hearsay_refresh_effect = yes
 	# v1.2: fellow vassals used to start at good intelligence; lower old saves once. Runs after the

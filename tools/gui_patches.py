@@ -54,15 +54,14 @@ def guard_box(datacontext_regex: str, visible: str, sibling: str) -> tuple[str, 
     return regex, 1, repl
 
 
-def add_visible(anchor_regex: str, visible: str, count: int = 1) -> tuple[str, int, str]:
-    return anchor_regex, count, r"\g<0>" + f'\n\tvisible = "[{visible}]"'.replace("\\", "\\\\")
+def add_visible(anchor_regex: str, visible: str) -> tuple[str, int, str]:
+    return anchor_regex, 1, r"\g<0>" + f'\n\tvisible = "[{visible}]"'.replace("\\", "\\\\")
 
 
 # --- expressions ---
 CW = "CharacterWindow.GetCharacter"
 DEF = "DeclareWarInteractionWindow.GetDefenderCharacter.GetCharacter"
 TOP = "DeclareWarInteractionWindow.GetDefenderTopLiegeCharacter.GetCharacter"
-ATT = "DeclareWarInteractionWindow.GetAttackerCharacter.GetCharacter"
 MIGHT_JOIN = "DeclareWarInteractionWindow.DefenderTopLiegeMightJoinLater"
 # Defender and (if any) top liege known exactly, decided in custom loc: GUI And/Or do not
 # short-circuit, and touching a missing top liege made the whole condition fail (shown by default).
@@ -130,7 +129,7 @@ TRAIT_NAMES = [
      "Localize('hearsay_trait_unknown_name') )]\""),
 ]
 
-# The list is being sorted by one of the five skills.
+# The list is being sorted by one of the skills.
 SKILL_SORT = f"Or{len(SKILLS)}( " + ", ".join(
     f"CharacterSelectionList.IsSortingBySkill('(int32){i}')" for i in range(len(SKILLS))) + " )"
 
@@ -147,23 +146,21 @@ def run(gui: str, scope: str = "") -> str:
     return f"GetScriptedGui('{gui}').Execute( {PLAYER}{scope}.End )"
 
 
-def watcher(visible: str, *start: str, context: str = "", wait: float = 0, midway: str = "", finish: tuple = (), also: str = "",
-            also_run: tuple = ()) -> str:
+def watcher(visible: str, *start: str, context: str = "", wait: float = 0, midway: str = "", finish: tuple = (), also: str = "") -> str:
     """An empty widget that acts each time `visible` turns true, or `wait` seconds after.
 
     Without visible_at_creation = no, _show does not run for a widget created visible. The wait has two steps so
     that at least two frames pass, however slow they are; `midway` runs between them. `also` names a state that
-    does the same as _show, for items: whether _show runs when only a parent is shown again is not certain. `also_run` runs in that state only.
+    does the same as _show, for items: whether _show runs when only a parent is shown again is not certain.
     """
     lines = "".join(f'\t\ton_start = "[{s}]"\n' for s in start)
-    extra = "".join(f'\t\ton_start = "[{s}]"\n' for s in also_run)
     end = "".join(f'\t\ton_finish = "[{s}]"\n' for s in finish)
     half = f'\t\ton_start = "[{midway}]"\n' if midway else ""
     if wait:
         states = (f"\tstate = {{\n\t\tname = _show\n\t\tnext = hearsay_wait\n\t\tduration = {wait / 2}\n{lines}\t}}\n"
                   f"\tstate = {{\n\t\tname = hearsay_wait\n\t\tduration = {wait / 2}\n{half}{end}\t}}\n")
     else:
-        states = "".join(f"\tstate = {{\n\t\tname = {n}\n{lines}{more}\t}}\n" for n, more in (("_show", ""), (also, extra)) if n)
+        states = "".join(f"\tstate = {{\n\t\tname = {n}\n{lines}\t}}\n" for n in ("_show", also) if n)
     data = f'\tdatacontext = "[{context}]"\n' if context else ""
     return (f'widget = {{\n\tsize = {{ 0 0 }}\n{data}\tvisible_at_creation = no\n\tvisible = "[{visible}]"\n{states}}}\n')
 
@@ -529,7 +526,6 @@ PATCHES = {
             f"And( CharacterInteractionConfirmationWindow.GetInteraction.ShowsMilitaryStrength, Not( {lvl(PICKED)} ) )",
             f"{PICKED}.Custom('HearsayMilStrength')", f"{PICKED}.Custom('HearsayMilQuality')")),
     ],
-    # our path: (base mod hint for humans, patches)
     "gui/window_character.gui": TRAIT_NAMES + [masked, close_gaps],
     "gui/shared/lists.gui": [
         close_gaps,
@@ -566,9 +562,6 @@ PATCHES = {
          r"\1" + f'\n\tvisible = "[And( {side_exact(WD, "attackers")}, {side_exact(WD, "defenders")} )]"' + r"\2"),
     ],
 }
-
-# Raw strength bindings that stay unguarded on purpose (the player's own side).
-ALLOWED_RAW: dict[str, tuple[str, ...]] = {}
 
 
 def apply(base: pathlib.Path, patches, out: pathlib.Path, header: str = "") -> str:

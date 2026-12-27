@@ -275,7 +275,7 @@ def _quality_blocks(keys: dict[str, str]) -> list[str]:
 
 
 def build_loc() -> tuple[str, dict[str, str]]:
-    """Customizable localization and its keys (Task 5 extends HearsayMilQuality)."""
+    """Customizable localization and its keys."""
     keys = {
         "hearsay_mil_exact": "[ROOT.Char.GetMilitaryStrengthText]",
         "hearsay_mil_unknown": "#weak ?#!",
@@ -329,13 +329,6 @@ def write_loc() -> pathlib.Path:
     return write("common/customizable_localization/hearsay_mil_loc.txt", custom)
 
 
-# Keys that print strength through something other than a character's strength text.
-SKIPPED = {
-    "DYNASTIC_CYCLE_WINDOW_PORTRAIT_INDEPENDENT_RULER_POWER",
-    "SITUATION_PARTICIPANT_MILITARY",
-    "HOUSE_VIEW_MAX_MILITARY_STRENGTH",
-    "HOUSE_LIST_HEAD_MAX_MILITARY_STRENGTH",
-}
 STRENGTH_CALL = re.compile(r"\[([^\[\]|]*?)\.GetMilitaryStrengthText")
 CW_EXACT = "Not( StringIsEmpty( CharacterWindow.GetCharacter.Custom('HearsayMilExactFlag') ) )"
 CW_TOOLTIP = (
@@ -379,7 +372,7 @@ def build_lines() -> dict[str, str]:
     index = playset.loc_index(playset.game_and_mod_dirs())
     out = {}
     for key, (text, _) in sorted(index.items()):
-        if key in SKIPPED or "GetMilitaryStrengthText" not in text:
+        if "GetMilitaryStrengthText" not in text:
             continue
         new = swap_strength(text)
         if "GetMilitaryStrengthText" in new:

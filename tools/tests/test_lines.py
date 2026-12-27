@@ -13,7 +13,6 @@ import playset  # noqa: E402
 
 ROOT = lint.ROOT
 LINES = ROOT / "localization/replace/english/zzz_hearsay_mil_lines_l_english.yml"
-CALLS = ("GetMilitaryStrengthText",)
 
 
 def generated():
@@ -30,7 +29,7 @@ class TestLines(unittest.TestCase):
     def test_every_strength_line_replaced(self):
         expected = {
             k for k, (text, _) in self.index.items()
-            if "GetMilitaryStrengthText" in text and k not in gen_mil.SKIPPED
+            if "GetMilitaryStrengthText" in text
         }
         self.assertGreater(len(expected), 30)
         self.assertEqual(expected - set(self.gen), set())
@@ -81,7 +80,6 @@ class TestLines(unittest.TestCase):
     def test_our_lines_file_sorts_last(self):
         # Every other replace provider of a key we replace must sort before our file.
         ours = "localization/replace/english/zzz_hearsay_mil_lines_l_english.yml"
-        idx_files = {}
         for d in playset.game_and_mod_dirs():
             _, rep = playset._loc_files(d)
             for f in rep:
@@ -105,12 +103,6 @@ class TestLines(unittest.TestCase):
     def test_realm_tooltip_has_quality(self):
         text = self.gen["COA_REALM_TOOLTIP_CHARACTER_ALIVE"]
         self.assertIn("[Character.Custom('HearsayMilRealmNote')]", text)
-
-    def test_skipped_non_character(self):
-        for key, (text, _) in self.index.items():
-            if re.search(r"SituationDynasticCycleWindow\.GetMilitaryStrength|CharacterListItem\.GetMilitaryStrength"
-                         r"|GetMaxMilitaryStrengthWithoutHires", text):
-                self.assertIn(key, gen_mil.SKIPPED, key)
 
     def test_side_values_sum(self):
         body = lint.top_level_blocks(

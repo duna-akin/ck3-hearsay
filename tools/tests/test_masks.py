@@ -97,7 +97,7 @@ class TestMasks(unittest.TestCase):
         index = playset.loc_index([*playset.game_and_mod_dirs(), playset.HEARSAY])
         # Texts of our own that are only reached when the truth is known.
         known = {"hearsay_mil_exact", "hearsay_personality_known", "hearsay_personality_link_known",
-                 "hearsay_ai_personality_tt", "hearsay_intel_step_2_toast"}
+                 "hearsay_intel_step_2_toast"}
         known |= {k for k in gen_wealth.build_loc()[1] if k.endswith("_exact")}  # see test_wealth
         self.assertEqual([k for k, (t, _) in index.items() if left_over(t) and k not in known], [])
         for key, (text, _) in index.items():

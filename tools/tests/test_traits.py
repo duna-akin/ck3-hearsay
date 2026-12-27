@@ -13,7 +13,6 @@ import gen_layers  # noqa: E402
 from hearsay_traits import BODY, NATURE, RENOWN, RUMORS  # noqa: E402
 
 ROOT = lint.ROOT
-LAYERS = ("nature", "upbringing", "renown")
 LISTS = {"body": BODY, "nature": NATURE, "renown": RENOWN}
 
 

@@ -3,6 +3,7 @@
 types   gui/!..._hearsay_types.gui: GUI types patched so unknown traits and personalities stay hidden.
         A GUI type is first-definition-wins, so the file name sorts before every other mod's.
 lines   localization that would name a trait or a personality.
+masked  every other text that prints a true value (rules in masks.py).
 rumors  the character hints told by rumors (from hearsay_traits.RUMORS).
 """
 import hashlib

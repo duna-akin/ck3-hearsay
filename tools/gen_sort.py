@@ -53,7 +53,10 @@ hearsay_code_{skill} = {{
 	multiply = 6
 	add = hearsay_grade_{skill}
 }}
-# Place of the true grade inside a range of three (o3) or two (o2) grades; see hearsay_ranges.py.
+""")
+        if skill not in SORTED:
+            continue
+        out.append(f"""# Place of the true grade inside a range of three (o3) or two (o2) grades; see hearsay_ranges.py.
 hearsay_o3_{skill} = {{
 	value = 0
 	if = {{

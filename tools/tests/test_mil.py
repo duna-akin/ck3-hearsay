@@ -12,10 +12,7 @@ from hearsay_mil import (  # noqa: E402
     factor_high,
     factor_low,
     fmt_range,
-    fmt_short,
     mil_range,
-    round_down_2sf,
-    round_up_2sf,
 )
 
 ROOT = lint.ROOT
@@ -83,21 +80,6 @@ class TestMilRanges(unittest.TestCase):
         self.assertIn("top_liege = { hearsay_mil_level >= 4 }", dw[:300])
         self.assertEqual(keys["hearsay_mil_flag"], "x")
 
-    def test_rounding(self):
-        self.assertEqual(round_down_2sf(8249), 8200)
-        self.assertEqual(round_up_2sf(8201), 8300)
-        self.assertEqual(round_up_2sf(21000), 21000)
-        self.assertEqual(round_down_2sf(7), 7)
-        self.assertEqual(round_down_2sf(0), 0)
-        self.assertEqual(round_up_2sf(7.2), 8)
-
-    def test_fmt_short(self):
-        # Task 1 ruling: vanilla shows plain integers.
-        self.assertEqual(fmt_short(950), "950")
-        self.assertEqual(fmt_short(8200), "8200")
-        self.assertEqual(fmt_short(21000), "21000")
-        self.assertEqual(fmt_short(0), "0")
-
     def test_generated_values_match_table(self):
         text = VALUES.read_text(encoding="utf-8")
         for name, fn in (("hearsay_mil_low_factor", factor_low), ("hearsay_mil_high_factor", factor_high)):
@@ -131,7 +113,6 @@ class TestMilRanges(unittest.TestCase):
         self.assertLess(block.index("hearsay_mil_high >= 10000"), block.index("hearsay_mil_high >= 1000 "))
 
     def test_k_format(self):
-        from hearsay_mil import fmt_range
         self.assertEqual(fmt_range(360, 900), "360-900")
         self.assertEqual(fmt_range(1700, 4400), "1.7-4.4K")
         self.assertEqual(fmt_range(390, 2450), "0.3-2.5K")
@@ -147,7 +128,7 @@ class TestMilRanges(unittest.TestCase):
         self.assertIn("floor = yes", body["hearsay_mil_k_low"])
         self.assertIn("ceiling = yes", body["hearsay_mil_k_high"])
 
-    # --- army quality (Task 5) ---
+    # --- army quality ---
     def test_base_types_from_files(self):
         import gen_mil
         types = gen_mil.base_types()
@@ -156,23 +137,6 @@ class TestMilRanges(unittest.TestCase):
             self.assertIn(t, types)
         self.assertNotIn("vanguard_attribute", types)
         self.assertTrue(all(units for units in types.values()))
-
-    def test_faint_phrase_bands(self):
-        from hearsay_mil import faint_phrase
-        self.assertEqual(faint_phrase(900, {"heavy_cavalry": 100}),
-                         "Said to be mostly levies, with some heavy_cavalry.")
-        self.assertEqual(faint_phrase(700, {"heavy_cavalry": 300}),
-                         "Said to field a mix of levies and trained soldiers, with some heavy_cavalry.")
-        self.assertEqual(faint_phrase(400, {"archers": 50, "heavy_cavalry": 550}),
-                         "Said to be known for their trained soldiers, with some heavy_cavalry.")
-        self.assertEqual(faint_phrase(950, {"heavy_cavalry": 50}), "Said to be mostly levies.")
-        self.assertEqual(faint_phrase(0, {}), "Said to be mostly levies.")
-
-    def test_share_band_contains_truth(self):
-        from hearsay_mil import share_band
-        for share in (0, 19, 20, 99, 100):
-            lo, hi = share_band(share)
-            self.assertTrue(lo <= share <= hi and hi - lo == 20, (share, lo, hi))
 
     def test_quality_keys_defined(self):
         import gen_mil
@@ -202,16 +166,6 @@ class TestMilRanges(unittest.TestCase):
         self.assertIn("hearsay_mil_others_low", body)
         self.assertIn("min = 0", body["hearsay_mil_others"])
         self.assertIn("max = 100", body["hearsay_mil_maa_share"])
-
-    def test_spike_removed(self):
-        for rel in (
-            "common/script_values/hearsay_spike_values.txt",
-            "common/customizable_localization/hearsay_spike_loc.txt",
-            "localization/replace/english/hearsay_spike_l_english.yml",
-        ):
-            self.assertFalse((ROOT / rel).exists(), rel)
-        for path in (ROOT / "gui").rglob("*.gui") if (ROOT / "gui").exists() else []:
-            self.assertNotIn("hearsay_spike", path.read_text(encoding="utf-8"), path)
 
 
 if __name__ == "__main__":

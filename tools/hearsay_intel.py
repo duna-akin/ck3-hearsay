@@ -25,5 +25,5 @@ def catch_pct(agent_level: int | None, target_spymaster_intrigue: int) -> float:
     return min(CATCH_MAX, max(CATCH_MIN, CATCH_BASE + target_spymaster_intrigue / 5 - cut))
 
 
-def months_per_step(spymaster_intrigue: int, target_spymaster_intrigue: int, agent_level: int | None = None) -> float:
-    return 100 / monthly_progress(spymaster_intrigue, target_spymaster_intrigue, False, agent_level)
+def months_per_step(spymaster_intrigue: int, target_spymaster_intrigue: int) -> float:
+    return 100 / monthly_progress(spymaster_intrigue, target_spymaster_intrigue, False)

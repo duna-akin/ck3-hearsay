@@ -77,7 +77,7 @@ class TestSort(unittest.TestCase):
 
     def test_belief_is_the_middle_of_the_range_shown(self):
         for frame, skill, cert, o3, b, v, env in self.cases():
-            if cert == 0:
+            if cert == 0 or skill not in gen_sort.SORTED:
                 continue
             expected = v
             if cert < 4:
@@ -117,7 +117,7 @@ class TestSort(unittest.TestCase):
         self.assertNotIn("every_living_character", gen_sort.build_guis() + gen_sort.build_values())
         lists = set(re.findall(r"\svariable = (\w+)", gen_sort.build_guis() + gen_sort.build_values()))
         self.assertEqual(lists, {"hearsay_tracked", "hearsay_finder_known", "hearsay_picker_known"})
-        for rel, search in WINDOWS.items():
+        for rel in WINDOWS:
             text = (ROOT / rel).read_text(encoding="utf-8")
             walk = text[text.index("DataModelSubSpan( CharacterSelectionList.GetList, Min_int32"):][:900]
             self.assertIn(f"'(int32){gen_sort.CHUNK}'", walk)

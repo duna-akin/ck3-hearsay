@@ -1,7 +1,7 @@
 """Rules that replace true values printed by the game or another mod with what the player knows.
 
 A value counts as printed when it stands alone in brackets: "[Character.GetProwess|0]". They are used on GUI files
-(gui_patches.PATCHES) and on texts (gen_traits.build_masked_lines). tests/test_masks.py looks for values left over.
+(gui_patches.PATCHES) and on texts (build_lines). tests/test_masks.py looks for values left over.
 """
 import re
 
