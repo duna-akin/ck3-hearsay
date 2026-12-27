@@ -1466,9 +1466,7 @@ fixedgridbox = {
 						}
 					}
 					
-					blockoverride "horizontal_slots" {
-						maxhorizontalslots = 7
-					}
+					blockoverride "hearsay_trait_cap" { visible = "[And( LessThan_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)7' ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') ) )]" }
 
 					# Blockoverride to turn off scissor effect cutting the CoAs since it's not needed to do so in this list
 					blockoverride "scissor"

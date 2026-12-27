@@ -3633,19 +3633,18 @@ types WarOverView
 
 								# Traits
 
-								dynamicgridbox = {
-ignoreinvisible = yes
+								widget = {
 									name = "traits_grid"
-									datamodel = "[CharacterListItem.GetTraits]"
-									flipdirection = yes
+									
 									size = { 150 60 }
-									maxhorizontalslots = 8
-									maxverticalslots = 1
 
-									item = {
+									flowcontainer = {
+ignoreinvisible = yes
+datamodel = "[CharacterListItem.GetTraits]"
+item = {
 widget = {
 size = { 30 45 }
-visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+visible = "[And( LessThan_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)8' ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') ) )]"
 container = {
 											visible = "[Trait.IsValid]"
 
@@ -3666,6 +3665,7 @@ container = {
 												}
 											}
 										}
+}
 }
 }
 								}

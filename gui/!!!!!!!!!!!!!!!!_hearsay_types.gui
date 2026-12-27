@@ -43,14 +43,11 @@ type hbox_traits_list = hbox
 					}
 				}
 
-				dynamicgridbox = {
+				flowcontainer = {
 ignoreinvisible = yes
 					name = "traits_big"
 					datamodel = "[TraitArrays.GetTraits]"
 					visible = "[LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)5')]"
-					flipdirection = yes
-					maxhorizontalslots = 5
-					maxverticalslots = 1
 
 					item = {
 widget = {
@@ -66,14 +63,11 @@ icon_trait = {
 }
 				}
 
-				dynamicgridbox = {
+				flowcontainer = {
 ignoreinvisible = yes
 					name = "traits_medium"
 					datamodel = "[TraitArrays.GetTraits]"
 					visible = "[And(GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)5'), LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)7'))]"
-					flipdirection = yes
-					maxhorizontalslots = 7
-					maxverticalslots = 1
 
 					item = {
 widget = {
@@ -94,14 +88,11 @@ icon_trait = {
 }
 				}
 
-				dynamicgridbox = {
+				flowcontainer = {
 ignoreinvisible = yes
 					name = "traits_small"
 					datamodel = "[TraitArrays.GetTraits]"
 					visible = "[And(GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)7'), LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)9'))]"
-					flipdirection = yes
-					maxhorizontalslots = 9
-					maxverticalslots = 1
 
 					item = {
 widget = {
@@ -122,15 +113,12 @@ icon_trait = {
 }
 				}
 
-				dynamicgridbox = {
+				flowcontainer = {
 ignoreinvisible = yes
+wrap_count = 11
 					name = "traits_tiny"
 					datamodel = "[TraitArrays.GetTraits]"
 					visible = "[GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)9')]"
-					flipdirection = yes
-					maxhorizontalslots = 11
-					datamodel_wrap = 11
-					maxverticalslots = 2
 
 					item = {
 widget = {
@@ -188,14 +176,11 @@ icon_trait = {
 					}
 				}
 
-				dynamicgridbox = {
+				flowcontainer = {
 ignoreinvisible = yes
 					name = "traits_big"
 					datamodel = "[TraitArrays.GetTraits]"
 					visible = "[LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)4')]"
-					flipdirection = yes
-					maxhorizontalslots = 5
-					maxverticalslots = 1
 
 					item = {
 widget = {
@@ -211,14 +196,11 @@ icon_trait = {
 }
 				}
 
-				dynamicgridbox = {
+				flowcontainer = {
 ignoreinvisible = yes
 					name = "traits_medium"
 					datamodel = "[TraitArrays.GetTraits]"
 					visible = "[And(GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)4'), LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)6'))]"
-					flipdirection = yes
-					maxhorizontalslots = 7
-					maxverticalslots = 1
 
 					item = {
 widget = {
@@ -239,14 +221,11 @@ icon_trait = {
 }
 				}
 
-				dynamicgridbox = {
+				flowcontainer = {
 ignoreinvisible = yes
 					name = "traits_small"
 					datamodel = "[TraitArrays.GetTraits]"
 					visible = "[And(GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)6'), LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)8'))]"
-					flipdirection = yes
-					maxhorizontalslots = 8
-					maxverticalslots = 1
 
 					item = {
 widget = {
@@ -267,15 +246,12 @@ icon_trait = {
 }
 				}
 
-				dynamicgridbox = {
+				flowcontainer = {
 ignoreinvisible = yes
+wrap_count = 8
 					name = "traits_tiny"
 					datamodel = "[TraitArrays.GetTraits]"
 					visible = "[GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)8')]"
-					flipdirection = yes
-					maxhorizontalslots = 8
-					datamodel_wrap = 8
-					maxverticalslots = 2
 
 					item = {
 widget = {
@@ -342,14 +318,11 @@ type hbox_traits_list_small = hbox
 					}
 				}
 
-				dynamicgridbox = {
+				flowcontainer = {
 ignoreinvisible = yes
 					name = "traits_big"
 					datamodel = "[TraitArrays.GetTraits]"
 					visible = "[LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)4')]"
-					flipdirection = yes
-					maxhorizontalslots = 4
-					maxverticalslots = 1
 
 					item = {
 widget = {
@@ -365,14 +338,11 @@ icon_trait = {
 }
 				}
 
-				dynamicgridbox = {
+				flowcontainer = {
 ignoreinvisible = yes
 					name = "traits_small"
 					datamodel = "[TraitArrays.GetTraits]"
 					visible = "[And(GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)4'), LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)6'))]"
-					flipdirection = yes
-					maxhorizontalslots = 6
-					maxverticalslots = 1
 
 					item = {
 widget = {
@@ -393,15 +363,12 @@ icon_trait = {
 }
 				}
 
-				dynamicgridbox = {
+				flowcontainer = {
 ignoreinvisible = yes
+wrap_count = 7
 					name = "traits_tiny"
 					datamodel = "[TraitArrays.GetTraits]"
 					visible = "[GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)6')]"
-					flipdirection = yes
-					maxhorizontalslots = 7
-					datamodel_wrap = 7
-					maxverticalslots = 2
 
 					item = {
 widget = {
@@ -457,14 +424,11 @@ icon_trait = {
 					}
 				}
 
-				dynamicgridbox = {
+				flowcontainer = {
 ignoreinvisible = yes
 					name = "traits_big"
 					datamodel = "[TraitArrays.GetTraits]"
 					visible = "[LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)4')]"
-					flipdirection = yes
-					maxhorizontalslots = 4
-					maxverticalslots = 1
 
 					item = {
 widget = {
@@ -480,14 +444,11 @@ icon_trait = {
 }
 				}
 
-				dynamicgridbox = {
+				flowcontainer = {
 ignoreinvisible = yes
 					name = "traits_small"
 					datamodel = "[TraitArrays.GetTraits]"
 					visible = "[And(GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)4'), LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)6'))]"
-					flipdirection = yes
-					maxhorizontalslots = 6
-					maxverticalslots = 1
 
 					item = {
 widget = {
@@ -508,15 +469,12 @@ icon_trait = {
 }
 				}
 
-				dynamicgridbox = {
+				flowcontainer = {
 ignoreinvisible = yes
+wrap_count = 6
 					name = "traits_tiny"
 					datamodel = "[TraitArrays.GetTraits]"
 					visible = "[GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)6')]"
-					flipdirection = yes
-					maxhorizontalslots = 6
-					datamodel_wrap = 6
-					maxverticalslots = 2
 
 					item = {
 widget = {
@@ -543,21 +501,18 @@ icon_trait = {
 		expand = {}
 	}
 # fixedgrid_traits_list from /home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/lists.gui
-type fixedgrid_traits_list = dynamicgridbox {
-ignoreinvisible = yes
-		datamodel = "[CharacterListItem.GetTraits]"
-		flipdirection = yes
-		size = { 150 35 }
-		block "horizontal_slots"
-		{
-			maxhorizontalslots = 8
-		}
-		maxverticalslots = 1
+type fixedgrid_traits_list = widget {
 		
-		item = {
+		size = { 150 35 }
+		
+		
+		flowcontainer = {
+ignoreinvisible = yes
+datamodel = "[CharacterListItem.GetTraits]"
+item = {
 widget = {
 size = { 30 35 }
-visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+block "hearsay_trait_cap" { visible = "[And( LessThan_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)8' ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') ) )]" }
 widget = {
 				visible = "[Trait.IsValid]"
 				size = { 35 35 }
@@ -581,6 +536,7 @@ widget = {
 					}
 				}
 			}
+}
 }
 }
 	}
@@ -2502,25 +2458,19 @@ type widget_character_list_item_finder = widget {
 											hbox = {
 												layoutpolicy_horizontal = expanding
 
-												dynamicgridbox = {
+												flowcontainer = {
 ignoreinvisible = yes
 													name = "traits_grid"
 													datamodel = "[CharacterListItem.GetTraits]"
-													flipdirection = yes
 													layoutpolicy_horizontal = expanding
 													layoutpolicy_vertical = expanding
 
-													block "gridbox_items"
-													{
-														minimumsize = { 210 -1 }
-														datamodel_wrap = 7
-														maxverticalslots = 2
-													}
+													block "gridbox_items" { min_width = 210 wrap_count = 7 }
 
 													item = {
 widget = {
 size = { 30 28 }
-visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+block "hearsay_trait_cap" { visible = "[And( LessThan_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)14' ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') ) )]" }
 icon_trait = {
 															visible = "[Trait.IsValid]"
 

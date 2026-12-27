@@ -4155,11 +4155,8 @@ window = {
 								# 	text = "[Character.GetSpecialGuestRelationDescription]"
 								# }
 
-								blockoverride "gridbox_items"
-								{
-									datamodel_wrap = 7
-									maxverticalslots = 2
-								}
+								blockoverride "gridbox_items" {  wrap_count = 7 }
+blockoverride "hearsay_trait_cap" { visible = "[And( LessThan_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)14' ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') ) )]" }
 
 								blockoverride "action_buttons" {}
 							}
@@ -4508,12 +4505,11 @@ window = {
 						text = "TRAITS"
 					}
 
-					dynamicgridbox = {
+					flowcontainer = {
 ignoreinvisible = yes
+wrap_count = 6
 						name = "traits_grid"
 						datamodel = "[TraitArrays.GetTraits]"
-						flipdirection = yes
-						datamodel_wrap = 6
 
 						item = {
 widget = {

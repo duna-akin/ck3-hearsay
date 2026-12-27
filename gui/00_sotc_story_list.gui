@@ -1163,19 +1163,17 @@ types SotcStoryList
 							hbox = {
 								layoutpolicy_horizontal = expanding
 
-								dynamicgridbox = {
+								flowcontainer = {
 ignoreinvisible = yes
+wrap_count = 5
 									name = "traits_grid_five"
 									datamodel = "[Character.GetTraitsForCharacter]"
-									flipdirection = yes
 
-									datamodel_wrap = 5
-									maxverticalslots = 2
 
 									item = {
 widget = {
 size = { 30 28 }
-visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+visible = "[And( LessThan_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)10' ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') ) )]"
 icon_trait = {
 											visible = "[Trait.IsValid]"
 

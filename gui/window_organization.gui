@@ -252,18 +252,15 @@ types window_oranization
 					hbox = {
 						margin = { 5 0 }
 
-						dynamicgridbox = {
+						flowcontainer = {
 ignoreinvisible = yes
 							name = "traits_grid_four"
 							datamodel = "[CharacterListItem.GetTraits]"
-							flipdirection = yes
-							datamodel_wrap = 10
-							maxverticalslots = 1
 
 							item = {
 widget = {
 size = { 30 28 }
-visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+visible = "[And( LessThan_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)10' ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') ) )]"
 icon_trait = {
 									visible = "[Trait.IsValid]"
 

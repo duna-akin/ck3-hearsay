@@ -786,23 +786,18 @@ types AppointCourtPositionTypes
 							expand = {}
 
 							# Traits
-							dynamicgridbox = {
+							flowcontainer = {
 ignoreinvisible = yes
+wrap_count = 6
 								name = "traits_grid"
 								datamodel = "[CharacterListItem.GetTraits]"
-								flipdirection = yes
-								datamodel_wrap = 7
-								maxverticalslots = 2
 
-								block "horizontal_slots" 
-								{
-									maxhorizontalslots = 6
-								}
+								
 
 								item = {
 widget = {
 size = { 30 30 }
-visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+block "hearsay_trait_cap" { visible = "[And( LessThan_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)12' ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') ) )]" }
 container = {
 										visible = "[Trait.IsValid]"
 

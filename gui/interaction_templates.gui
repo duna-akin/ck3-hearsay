@@ -4095,15 +4095,11 @@ types InteractionCharacterList
 			blockoverride "traits_grid" {
 				fixedgrid_traits_list = {
 					visible = "[CharacterInteractionConfirmationWindow.GetInteraction.ShowsMilitaryStrength]"
-					blockoverride "horizontal_slots" {
-						maxhorizontalslots = 6
-					}
+					blockoverride "hearsay_trait_cap" { visible = "[And( LessThan_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)6' ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') ) )]" }
 				}
 				fixedgrid_traits_list = {
 					visible = "[Not(CharacterInteractionConfirmationWindow.GetInteraction.ShowsMilitaryStrength)]"
-					blockoverride "horizontal_slots" {
-						maxhorizontalslots = 8
-					}
+					blockoverride "hearsay_trait_cap" { visible = "[And( LessThan_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)8' ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') ) )]" }
 				}
 			}
 

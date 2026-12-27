@@ -2467,18 +2467,17 @@ widget = {
 																}
 															}
 														}
-														dynamicgridbox = {
-ignoreinvisible = yes
+														widget = {
 															name = "traits_grid"
-															datamodel = "[Character.GetTraitsForCharacter]"
-															flipdirection = yes
+															
 															size = { 150 35 }
-															maxhorizontalslots = 5
-															maxverticalslots = 1
-															item = {
+															flowcontainer = {
+ignoreinvisible = yes
+datamodel = "[Character.GetTraitsForCharacter]"
+item = {
 widget = {
 size = { 30 35 }
-visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+visible = "[And( LessThan_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)5' ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') ) )]"
 widget = {
 																	visible = "[Trait.IsValid]"
 																	size = { 35 35 }
@@ -2498,6 +2497,7 @@ widget = {
 																		}
 																	}
 																}
+}
 }
 }
 														}
@@ -3101,18 +3101,17 @@ widget = {
 																}
 															}
 														}
-														dynamicgridbox = {
-ignoreinvisible = yes
+														widget = {
 															name = "traits_grid"
-															datamodel = "[Character.GetTraitsForCharacter]"
-															flipdirection = yes
+															
 															size = { 150 35 }
-															maxhorizontalslots = 5
-															maxverticalslots = 1
-															item = {
+															flowcontainer = {
+ignoreinvisible = yes
+datamodel = "[Character.GetTraitsForCharacter]"
+item = {
 widget = {
 size = { 30 35 }
-visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+visible = "[And( LessThan_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)5' ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') ) )]"
 widget = {
 																	visible = "[Trait.IsValid]"
 																	size = { 35 35 }
@@ -3132,6 +3131,7 @@ widget = {
 																		}
 																	}
 																}
+}
 }
 }
 														}
@@ -3735,18 +3735,17 @@ widget = {
 																}
 															}
 														}
-														dynamicgridbox = {
-ignoreinvisible = yes
+														widget = {
 															name = "traits_grid"
-															datamodel = "[Character.GetTraitsForCharacter]"
-															flipdirection = yes
+															
 															size = { 150 35 }
-															maxhorizontalslots = 5
-															maxverticalslots = 1
-															item = {
+															flowcontainer = {
+ignoreinvisible = yes
+datamodel = "[Character.GetTraitsForCharacter]"
+item = {
 widget = {
 size = { 30 35 }
-visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+visible = "[And( LessThan_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)5' ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') ) )]"
 widget = {
 																	visible = "[Trait.IsValid]"
 																	size = { 35 35 }
@@ -3766,6 +3765,7 @@ widget = {
 																		}
 																	}
 																}
+}
 }
 }
 														}

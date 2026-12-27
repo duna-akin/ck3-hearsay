@@ -113,29 +113,66 @@ class TestTraits(unittest.TestCase):
                 continue
             ours = ROOT / rel
             text = (ours if ours.exists() else path).read_text(encoding="utf-8-sig", errors="replace")
-            for m in re.finditer(r"\bfixedgridbox = \{", text):
-                body = text[m.end():trait_rows._end(text, m.end())]
-                if "icon_trait" in body and re.search(rf'datamodel = "\[{trait_rows.MODELS}\]"', trait_rows._direct(body)):
+            # The slots of these rows are said in the words of a flowcontainer now.
+            for m in trait_rows.SLOT_BLOCK.finditer(text):
+                if "edu_qol_traits" not in rel:
+                    self.assertNotRegex(m["body"], "horizontalslots|verticalslots|datamodel_wrap", rel)
+            # A grid either leaves a gap for a hidden icon or puts the next one on top of the first.
+            for m in re.finditer(r"\b(fixedgridbox|dynamicgridbox)\s*(?:=\s*)?\{", text):
+                try:
+                    body = text[m.end():trait_rows._end(text, m.end())]
+                except (IndexError, ValueError):
+                    continue
+                direct = trait_rows._direct(body)
+                if "CommanderTraits" in direct and m[1] == "dynamicgridbox":
+                    continue  # hidden all or none
+                if "icon_trait" in body and re.search(rf'datamodel = "\[{trait_rows.MODELS}\]"', direct):
                     # An unpatched type may remain only where ours, defined first, replaces it.
                     self.assertIn("edu_qol_traits", rel, f"{rel}: {text[:m.start()].count(chr(10)) + 1}")
 
     def test_closing_gaps(self):
-        row = trait_rows.close_gaps("""fixedgridbox = {
+        grid = """fixedgridbox = {
+	name = "traits"
 	datamodel = "[TraitArrays.GetTraits]"
+	flipdirection = yes
 	addcolumn = 30
 	addrow = 28
+	%s
 	item = { icon_trait = { visible = "[Trait.IsValid]" } }
-}
-hbox = {
+}"""
+        def row(slots):
+            out = trait_rows.close_gaps(grid % slots)
+            self.assertEqual(out.count("{"), out.count("}"))
+            self.assertNotRegex(out, "gridbox =|addcolumn|flipdirection|slots = |datamodel_wrap")
+            self.assertEqual(out.count("ignoreinvisible = yes"), 1)
+            self.assertIn("size = { 30 28 }", out)
+            self.assertIn(trait_rows.DRAWN, out)
+            return out
+        one = row("maxhorizontalslots = 8\n\tmaxverticalslots = 1")
+        self.assertIn("(int32)8'", one)
+        self.assertNotIn("wrap_count", one)
+        two = row("datamodel_wrap = 7\n\tmaxverticalslots = 2")
+        self.assertIn("wrap_count = 7", two)
+        self.assertIn("(int32)14'", two)
+        sized = row("size = { 150 35 }\n\tmaxhorizontalslots = 5\n\tmaxverticalslots = 1")
+        self.assertTrue(sized.startswith("widget = {"))
+        self.assertLess(sized.index("size = { 150 35 }"), sized.index("flowcontainer = {"))
+        block = row('block "gridbox_items" { min_width = 210 datamodel_wrap = 7 maxverticalslots = 2 }')
+        self.assertIn('block "gridbox_items" { min_width = 210 wrap_count = 7 }', block)
+        self.assertIn(f'block "{trait_rows.CAP}" {{ visible', block)
+        # Sized by the number of drawn icons: a limit would count the hidden ones.
+        self.assertNotIn("GetIndexInDataModel", row(f'visible = "[LessThanOrEqualTo_int32({trait_rows.SHOWN}, 5)]"\n\tmaxhorizontalslots = 5\n\tmaxverticalslots = 1'))
+        change = trait_rows.slot_overrides('blockoverride "gridbox_items" { datamodel_wrap = 4 maxverticalslots = 2 } '
+                                           'blockoverride "horizontal_slots" { maxhorizontalslots = 6 }')
+        self.assertIn("wrap_count = 4", change)
+        self.assertEqual(re.findall(r"\(int32\)(\d+)", change), ["8", "6"])
+        self.assertNotIn("horizontal_slots", change)
+        hbox = trait_rows.close_gaps("""hbox = {
 	datamodel = "[CharacterListItem.GetTraits]"
 	item = { icon_trait = { visible = "[Trait.IsValid]" blockoverride "x" { visible = no } } }
 }""")
-        self.assertNotIn("fixedgridbox", row)
-        self.assertNotIn("addcolumn", row)
-        self.assertIn("size = { 30 28 }", row)
-        self.assertEqual(row.count("ignoreinvisible = yes"), 2)
-        self.assertIn(f'visible = "[And( Trait.IsValid, {trait_rows.DRAWN} )]"', row)
-        self.assertEqual(row.count("{"), row.count("}"))
+        self.assertIn("ignoreinvisible = yes", hbox)
+        self.assertIn(f'visible = "[And( Trait.IsValid, {trait_rows.DRAWN} )]"', hbox)
 
     def test_ledger_does_not_tell_the_kind_of_education(self):
         self.assertNotIn('visible = "[Character.HasTrait( Trait.Self )]"', read("gui/window_ledger.gui"))

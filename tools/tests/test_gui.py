@@ -19,6 +19,8 @@ import lint  # noqa: E402
 ROOT = lint.ROOT
 BASES = json.loads((ROOT / "tools/gui_bases.json").read_text())
 EXPECTED = {
+    "gui/window_court.gui",
+    "gui/window_kill_list.gui",
     "gui/window_council.gui",
     "gui/00_sotc_story_list.gui",
     "gui/window_activity_guest_list.gui",

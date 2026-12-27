@@ -8,7 +8,7 @@ import pathlib
 import re
 
 import masks
-from trait_rows import close_gaps
+from trait_rows import close_gaps, slot_overrides
 from gen_sort import CHUNK, SKILLS, SORTED
 
 
@@ -525,7 +525,9 @@ PATCHES = {
          f'"[And( GuiMilitaryStrength.ShouldShow, {lvl(CLAIMANT)} )]"\n\t}}'),
     ],
     "gui/window_character_finder.gui": FINDER,
-    "gui/interaction_marriage.gui": MARRIAGE,
+    "gui/interaction_marriage.gui": MARRIAGE + [slot_overrides],
+    "gui/window_court.gui": [slot_overrides],
+    "gui/window_kill_list.gui": [slot_overrides],
     "gui/interaction_concubine.gui": CONCUBINE + [close_gaps],
     "gui/interaction_templates.gui": CHOSEN_ROW + [close_gaps] + [
         # The strength of whoever is picked, as when calling an ally to war.

@@ -91,6 +91,10 @@
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_council.gui",
     "sha256": "77a81937d8546dbe0accbda58b560ee5f6f70219ae77c5138118a3dabfb86749"
   },
+  "gui/window_court.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3836988455/gui/window_court.gui",
+    "sha256": "fff5b89f70638f9acee297b119e7de75935072c006f37e33340ed48a67a2e0c8"
+  },
   "gui/window_court_position_appoint.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_court_position_appoint.gui",
     "sha256": "feef80f6c620b3032732d6579a454f4d637f8b56acfde1bdfc59124bef89a658"
@@ -110,6 +114,10 @@
   "gui/window_intrigue_potential_faction_member.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_intrigue_potential_faction_member.gui",
     "sha256": "1c9010366695424749168cc12a0322fcddf90733ef1c02ba2ae2730432205163"
+  },
+  "gui/window_kill_list.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_kill_list.gui",
+    "sha256": "f286313a51b0161427684d7a63b31054c2044778225369d6c168c84eaf0ede74"
   },
   "gui/window_ledger.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/window_ledger.gui",
