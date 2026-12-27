@@ -29,10 +29,10 @@ behind each feature.
   - Vanilla files: `~/.local/share/Steam/steamapps/common/Crusader Kings III/game/`
   - Workshop: `~/.local/share/Steam/steamapps/workshop/content/1158310/<id>/`
   - Logs: `~/.local/share/Paradox Interactive/Crusader Kings III/logs/error.log`
-- The generators and `check_gui_bases.py` read the playset active in the launcher. Switch back to "IHC " before running
+- The generators and `check_gui_bases.py` read the playset active in the launcher. Switch back to "IHC  new" before running
   them, or they build for the wrong mods.
-- Playset: "IHC " (note the trailing space), 161 mods, read from the launcher DB by `tools/playset.py`.
-  - IHC - Mega Compatch (3828582426) is at position 158. Hearsay is last, at 160.
+- Playset: "IHC  new" (two spaces), 166 mods, read from the launcher DB by `tools/playset.py`.
+  - IHC - Mega Compatch (3828582426) is at position 162. Hearsay is last, at 165.
   - More Interactive Vassals (2712590542) supplies the base of our declare-war GUI.
 - Player's game: Wáng Shí Xiāng, ruler of the celestial realm Guó of Shí. He is independent, not a Tang vassal.
   - The celestial spymaster is called the Grand Censor (key `councillor_spymaster`).
@@ -180,7 +180,9 @@ knowledge:
     them. The whole breakdown of the player's opinion of someone is hidden until their nature is known; the total stays.
   - Another mod can define a type ahead of the window that Hearsay patches (IHC did on 2026-12-27 with the gold and
     strength bar). `test_no_changed_type_is_shadowed` finds that; the fix is an entry in `gen_traits.TYPES`.
-- Not Hearsay: since the IHC update of 2026-12-27 many rulers show no clothes. IHC's clothing files use
+  - Other mods also show values that they work out from skills or traits: the teacher badge and education bar of Child
+    Education QoL, governor efficiency, strengths in the Social Relations window. `test_masks.py` cannot find new ones.
+- Not Hearsay: since the IHC update of 2026-12-27 rulers show no clothes unless Renovatio is enabled (it now is). IHC's clothing files use
   `renov_roman_portrait_trigger`, which only the mod Renovatio (3798537678) defines. Without it the Roman outfits apply to
   everyone and their models are missing (`renov_roman_toga` errors in `error.log`).
 - Accepted leaks: strength totals of houses, faiths and confederations, a commander's traits on the army tooltip, presets with a trait outside the finder, skill sorting in windows with their own row
@@ -192,7 +194,7 @@ knowledge:
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 158 tests
+cd tools && python3 -m unittest discover -s tests   # 159 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)
