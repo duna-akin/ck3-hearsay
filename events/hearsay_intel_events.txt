@@ -62,10 +62,7 @@ hearsay.0022 = {
 		animation = fear
 	}
 	immediate = {
-		revoke_court_position = {
-			recipient = scope:hearsay_intel_agent
-			court_position = hearsay_foreign_agent_court_position
-		}
+		# The game takes the post from a prisoner; revoking it would make the spy resent the player.
 		scope:hearsay_intel_target = {
 			imprison = {
 				target = scope:hearsay_intel_agent

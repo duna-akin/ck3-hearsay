@@ -204,29 +204,23 @@ class TestIntel(unittest.TestCase):
         with_spy, without = eff.split("else = {\n\t\tscope:councillor = { save_scope_as = hearsay_intel_agent }")
         self.assertEqual([re.findall(r"trigger_event = (hearsay\.\d+)", part) for part in (with_spy, without)],
                          [["hearsay.0022", "hearsay.0023"], ["hearsay.0025", "hearsay.0024", "hearsay.0021"]])
-        ev24 = _blocks("events/hearsay_intel_events.txt")["hearsay.0024"]
-        self.assertIn("imprison = {", ev24)
         events = _blocks("events/hearsay_intel_events.txt")
+        for seized in ("hearsay.0022", "hearsay.0024", "hearsay.0025"):
+            self.assertIn("imprison = {", events[seized].split("option = {")[0])
+            # The game itself takes the post from a prisoner, without hard feelings.
+            self.assertNotRegex(events[seized], r"revoke_court_position|fire_councillor")
         self.assertEqual([e for e in sorted(events) if "add_prestige = minor_prestige_loss" in events[e]], ["hearsay.0021", "hearsay.0024", "hearsay.0025"])
-        self.assertIn("type = dungeon", ev24)
         for n, fate in (("21", "add_character_modifier"), ("22", "type = dungeon"), ("23", "add_character_modifier"),
                         ("24", "type = dungeon"), ("25", "type = house_arrest")):
             told = events[f"hearsay.00{n}"].split("show_as_tooltip = {")[1]
             for part in ("hearsay_caught_spying_opinion", fate, "hearsay_intel_lying_low_tt"):
                 self.assertIn(part, told)
-        self.assertIn("type = house_arrest", events["hearsay.0025"])
         self.assertRegex(without, r"hearsay_intel_noble_captive_trigger = yes \}\s*\}\s*trigger_event = hearsay\.0025")
-        self.assertNotIn("revoke_court_position", ev24)
-        self.assertNotIn("fire_councillor", ev24)
-        self.assertIn("hearsay_disgraced_agent_modifier", _blocks("events/hearsay_intel_events.txt")["hearsay.0021"])
         yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
         for ev in ("hearsay.0021", "hearsay.0022", "hearsay.0023", "hearsay.0024", "hearsay.0025"):
             for part in ("t", "desc", "a"):
                 self.assertIn(f" {ev}.{part}: ", yml)
         self.assertNotRegex(yml, r"(?i)foreign agent|our agent|your agent")
-        ev22 = _blocks("events/hearsay_intel_events.txt")["hearsay.0022"]
-        self.assertIn("imprison", ev22)
-        self.assertIn("revoke_court_position", ev22)
 
     def test_opinion_and_modifier(self):
         op = _blocks("common/opinion_modifiers/hearsay_opinion_modifiers.txt")["hearsay_caught_spying_opinion"]
