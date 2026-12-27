@@ -94,9 +94,12 @@ task_hearsay_gather_intel = {
 	}
 
 	valid_county = {
-		custom_tooltip = {
-			text = hearsay_intel_nothing_left
-			scope:county.holder = { hearsay_intel_next_step > 0 }
+		trigger_if = {
+			limit = { scope:county.holder = { hearsay_intel_target_trigger = yes } }  # else the text is already there
+			custom_tooltip = {
+				text = hearsay_intel_nothing_left
+				scope:county.holder = { hearsay_intel_next_step > 0 }
+			}
 		}
 	}
 
