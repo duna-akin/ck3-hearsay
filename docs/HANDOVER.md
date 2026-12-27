@@ -152,19 +152,20 @@ knowledge:
   - Translator's sealed-letters icon, copied under our key;
   - shows "Initial Enemy Hostile Scheme Success Chance −2…−10%" and "Chance of discovery while gathering
     intelligence −1…−5%" and "Monthly progress +2…+10" per aptitude level, through `custom_scaling_employer_modifier_description`.
-- The task's button opens our own map mode instead of the game's county picker. Left-click opens a realm's ruler, as on
-  the normal map, and "Send Spymaster" beside the character window starts the task (`hearsay_intel_send_effect`). The hue
-  says how many reports are left (green five, red one, grey none), the strength of the color how great the ruler is
-  (`hearsay_intel_reports_left`, `hearsay_intel_rank`).
-  - Why not the game's picker: `SetMapMode` returns without doing anything whenever `CanChangeMapMode` is false, and it is
-    while a county is picked (seen in game twice, confirmed in the binary). The picker's own mode, `council_county_task`,
-    could be recolored, but all county tasks share it; the user chose to leave those untouched.
-  - The mode uses `color_mode = baronies` and a scripted GUI sets the title color of every barony when it opens. Those
-    colors stay in the save. Two other mods of the playset (KEI CAFG, Better Goods Map) do the same; we clear
-    `bgm_painted` so that Better Goods Map paints again.
-  - `tools/gen_intel_map.py` writes the mode and the paint effect. GUI variable `hearsay_picking` is set while the map is
-    open; the always-present widget in `gui/hearsay_intel_map.gui` shows the legend and returns to the normal map.
-    A `trigger_when` state inside a window never fired (seen in game).
+- The county is picked in the game's own picker, recolored: the hue says how many reports are left (green five, red one,
+  grey none), the strength of the color how great the ruler is (`hearsay_intel_reports_left`, `hearsay_intel_rank`).
+  - The picker shows the map mode `council_county_task` for each county task without a mode of its own (binary, function
+    at 0x3381a10). Most vanilla tasks have their own. Ours shares it with the kurultai tasks, Convince De Jure and
+    KEI's Accept Culture.
+  - `zz_hearsay_map_modes.txt` redefines that mode with `color_mode = baronies`. It must sort after `map_modes.txt`: the
+    last definition counts (seen in game).
+  - The `_show` state of `potential_task_location_window` runs a scripted GUI that sets the title color of every barony:
+    intelligence for our task, the player's realm against the rest for the others. It runs twice per opening; one
+    painting takes less than 0.1 s.
+  - `SetMapMode` does nothing while a county is picked (`CanChangeMapMode` is false), so the map cannot be switched there.
+  - The colors stay in the save. Two other mods of the playset (KEI CAFG, Better Goods Map) paint the same baronies; we
+    clear `bgm_painted` so that Better Goods Map paints again.
+  - `tools/gen_intel_map.py` writes the mode and the paint effects.
 - Formulas are mirrored in `tools/hearsay_intel.py`, and the tests check script against mirror.
 
 **Hidden traits (v1.3)**, design in `docs/superpowers/specs/2026-12-26-hearsay-traits-design.md`
@@ -251,7 +252,7 @@ knowledge:
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 183 tests
+cd tools && python3 -m unittest discover -s tests   # 181 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)
