@@ -116,6 +116,7 @@ class TestScript(unittest.TestCase):
         body = blocks("common/script_values/hearsay_values.txt")["hearsay_mil_level"]
         self.assertIn("NOT = { exists = global_var:hearsay_player }", body)
         self.assertIn("hearsay_mil_auto_exact_trigger = yes", body)
+        self.assertRegex(body, r"is_alive = yes.*\s*has_variable = hearsay_mil")
         self.assertIn("value = var:hearsay_mil", body)
         trig = blocks("common/scripted_triggers/hearsay_triggers.txt")["hearsay_mil_auto_exact_trigger"]
         self.assertIn("is_vassal_or_below_of = global_var:hearsay_player", trig)
