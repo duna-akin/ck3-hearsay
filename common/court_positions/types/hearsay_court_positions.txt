@@ -115,6 +115,13 @@ hearsay_foreign_agent_court_position = {
 			}
 		}
 		if = {
+			limit = { has_trait = craven }
+			add = {
+				value = -10
+				desc = court_position_craven_trait
+			}
+		}
+		if = {
 			limit = {
 				OR = {
 					has_trait = giant
