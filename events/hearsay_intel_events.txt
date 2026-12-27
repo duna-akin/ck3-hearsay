@@ -28,6 +28,7 @@ hearsay.0021 = {
 	}
 	option = {
 		name = hearsay.0021.a
+		add_prestige = minor_prestige_loss
 		custom_tooltip = hearsay_intel_lying_low_tt
 	}
 }
@@ -117,6 +118,7 @@ hearsay.0024 = {
 	}
 	option = {
 		name = hearsay.0024.a
+		add_prestige = minor_prestige_loss
 		custom_tooltip = hearsay_intel_lying_low_tt
 	}
 }

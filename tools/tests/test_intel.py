@@ -151,6 +151,8 @@ class TestIntel(unittest.TestCase):
     def test_position_player_only(self):
         p = positions()["hearsay_foreign_agent_court_position"]
         self.assertIn("max_available_positions = 1", p)
+        for block in ("is_shown_character", "valid_character"):  # a courtier without land
+            self.assertRegex(p, rf"\b{block} = \{{\s*scope:employee = \{{\s*is_courtier_of = scope:liege\s*is_landed = no\s")
         self.assertIn("skill = intrigue", p)
         self.assertIn("is_ai = no", p)
 
@@ -182,6 +184,8 @@ class TestIntel(unittest.TestCase):
                          [["hearsay.0022", "hearsay.0023"], ["hearsay.0024", "hearsay.0021"]])
         ev24 = _blocks("events/hearsay_intel_events.txt")["hearsay.0024"]
         self.assertIn("imprison = {", ev24)
+        events = _blocks("events/hearsay_intel_events.txt")
+        self.assertEqual([e for e in sorted(events) if "add_prestige = minor_prestige_loss" in events[e]], ["hearsay.0021", "hearsay.0024"])
         self.assertNotIn("revoke_court_position", ev24)
         self.assertNotIn("fire_councillor", ev24)
         self.assertIn("hearsay_disgraced_agent_modifier", _blocks("events/hearsay_intel_events.txt")["hearsay.0021"])
@@ -286,7 +290,7 @@ class TestIntel(unittest.TestCase):
             self.assertIn(f"desc = hearsay_intel_report_{k}", ed)
         self.assertNotIn("hearsay_intel_cruel_target_trigger", ed)
         self.assertRegex(ed, r"has_agent_trigger = yes \} \}\s*desc = hearsay_intel_side_agent_caught")
-        self.assertRegex(ed, r"has_agent_trigger = no \} \}\s*desc = hearsay_intel_side_spymaster_caught")
+        self.assertRegex(ed, r"has_agent_trigger = no \} \}\s*desc = \{\s*desc = hearsay_intel_side_spymaster_caught\s*desc = hearsay_intel_side_prestige")
         yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
         self.assertIn("SCOPE.ScriptValue('hearsay_intel_catch_pct')", yml)
         self.assertNotIn("Plant ears", yml)

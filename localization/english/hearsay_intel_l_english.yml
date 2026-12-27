@@ -52,6 +52,7 @@
  hearsay_intel_side_pause: "\n$EFFECT_LIST_BULLET$#N No progress for 3 months#!"
  hearsay_intel_side_agent_caught: "\n$EFFECT_LIST_BULLET$#N Our Foreign Spy is caught#!"
  hearsay_intel_side_spymaster_caught: "\n$EFFECT_LIST_BULLET$#N Our Spymaster is caught#!"
+ hearsay_intel_side_prestige: "\n$EFFECT_LIST_BULLET$#N [SCOPE.ScriptValue('minor_prestige_loss')|0]#! [prestige|E]"
  hearsay_intel_side_secret: "\n$EFFECT_LIST_BULLET$#P Uncover a Secret#!"
  hearsay_intel_side_family: "\n$EFFECT_LIST_BULLET$#P Learn of Their Family#!"
  hearsay_intel_side_bribes: "\n$EFFECT_LIST_BULLET$#N Wasted Bribes#!"
