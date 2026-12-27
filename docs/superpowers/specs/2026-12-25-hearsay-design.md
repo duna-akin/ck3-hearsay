@@ -65,6 +65,7 @@ v1 is deliberately small: **skills only**.
      at nearby courts (marriage prospects).
    - **Meeting in person:** characters who attend the same activity (feast, hunt,
      pilgrimage, tournament, etc.) as the player become known when it ends.
+     *(Changed in 1.4: the host and a few guests, one step per activity, never exact.)*
 4. **Succession (player's choice: secondhand inheritance).** When the player continues
    as an heir, everyone the previous character knew (stored or automatically known at
    the moment of death) becomes a **Reliable account** for the heir; lower certainty

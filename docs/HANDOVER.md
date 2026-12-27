@@ -76,6 +76,15 @@ knowledge:
   event `hearsay.9000`.
 - Other hooks: death, leaving court, and combat end (battles raise military knowledge of the enemy).
 
+**Meeting people at an activity** (`hearsay_attendance_effect`, weekly):
+- Whoever is there (state `passive` or `active`, not `travel`) is at least known by name and goes on the global list
+  `hearsay_company`.
+- When the activity is over, the host and 2-6 others (`hearsay_company_size`, by diplomacy) become one step better known, up to
+  a Reliable account, and one toast names them. Exact knowledge stays for family, court and vassals. Before 1.4 everyone at
+  an activity became Known at once; what old saves learned that way stays.
+- The activity itself carries the mark `hearsay_company_noted`, so a tour with several stops counts once. An heir starts
+  with an empty list.
+
 ## Features and where they live
 
 **Skills (v1)**
@@ -229,7 +238,8 @@ knowledge:
 **Hidden wealth (v1.4)**
 - Wealth follows military intelligence: `hearsay_wealth_level` is `hearsay_mil_level`, but 4 (exact) for the player's own
   court and spouses too. There is no new variable and no new task; Gather Intelligence steps 1 and 5 teach both.
-  - 0-1: a word ("Poor", "Rich"). A debt is only told from level 1 on. 2-3: a range and the monthly balance as a range.
+  - 0: `?`, not even a debt. 1: a word ("Poor", "Debt"). Meeting someone or a rumor about their character does not
+    change this; reports on forces, wars and Gather Intelligence do. The landless of other courts stay `?`. 2-3: a range and the monthly balance as a range.
 - `tools/gen_wealth.py` writes `hearsay_wealth_values.txt`, `hearsay_wealth_loc.txt` and `hearsay_wealth_l_english.yml`.
   Words and their limits are in `KINDS`. Per kind: `Hearsay<Kind>Amount` (the cell), `Hearsay<Kind>` (the tooltip),
   `Hearsay<Kind>Month` (the balance).
@@ -241,7 +251,7 @@ knowledge:
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 182 tests
+cd tools && python3 -m unittest discover -s tests   # 183 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)
