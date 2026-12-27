@@ -117,7 +117,9 @@ knowledge:
     for 3 months (`var:hearsay_intel_lying_low` on the player; no progress and no rolls).
   - The Foreign Spy is caught. With no available spy the spymaster is caught instead, with the same two outcomes.
   - Target is sadistic, callous, paranoid, vengeful or wrathful (`hearsay_intel_cruel_target_trigger`) → imprisoned:
-    the spy `hearsay.0022`, the spymaster `hearsay.0024`. The game then vacates the council seat by itself;
+    the spy `hearsay.0022`, the spymaster `hearsay.0024`. A spymaster who is
+    landed, or the player's consort, heir or close family (`hearsay_intel_noble_captive_trigger`), gets house arrest
+    instead, `hearsay.0025`. The game then vacates the council seat by itself;
     `fire_councillor` would make them resent the player.
   - Otherwise sent home with `hearsay_disgraced_agent_modifier` (−2 intrigue, 5 years): the spy `hearsay.0023`,
     the spymaster `hearsay.0021`.
