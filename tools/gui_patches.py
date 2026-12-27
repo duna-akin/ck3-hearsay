@@ -111,7 +111,7 @@ CW_ESTIMATE_TEXT = (
     '\tfontsize_min = 10\n\tmax_width = 49\n}\n'
 )
 
-CHARACTER_WINDOW = [
+STATS_BAR = [
     (r'name = "icon_combat_strength"', 1,
      'name = "icon_combat_strength"\n' + f'\tvisible = "[{CW_EXACT}]"'.replace("\\", "\\\\")),
     (r'(text_single = \{)(\s*\n\s*name = "military_total_strength")', 1,
@@ -525,8 +525,7 @@ PATCHES = {
             f"{PICKED}.Custom('HearsayMilStrength')", f"{PICKED}.Custom('HearsayMilQuality')")),
     ],
     # our path: (base mod hint for humans, patches)
-    "gui/window_character.gui": CHARACTER_WINDOW + TRAIT_NAMES + [masked, close_gaps],
-    "gui/more_family_relations_window_character.gui": CHARACTER_WINDOW + [masked],
+    "gui/window_character.gui": TRAIT_NAMES + [masked, close_gaps],
     "gui/shared/lists.gui": [
         close_gaps,
         (r'text = "\[Character\.GetCurrentMilitaryStrength\]"(\s*\n\s*)tooltip = "\[CharacterListItem\.GetMilitaryStrengthTooltip\]"', 1,

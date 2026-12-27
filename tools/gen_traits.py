@@ -14,7 +14,7 @@ import sys
 import playset
 import masks
 import trait_rows
-from gui_patches import CHARACTER_WINDOW, SKILL_SORT
+from gui_patches import SKILL_SORT, STATS_BAR
 from hearsay_traits import RUMORS
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -187,7 +187,7 @@ MASKED = ("outliner_pinned_characters_info", "better_outliner_pinned_character_c
 
 def patch_stats_bar(text: str) -> str:
     """The gold and strength bar of the character window, which other mods define ahead of the window's own file."""
-    for regex, count, repl in CHARACTER_WINDOW:
+    for regex, count, repl in STATS_BAR:
         text = _sub("hbox_character_view_secondary_stats_bar", text, regex, count, repl)
     return patch_masked("hbox_character_view_secondary_stats_bar")(text)
 
@@ -213,7 +213,6 @@ def patch_traits_row(text: str) -> str:
 TYPES = {
     "hbox_traits_list": patch_traits_row,
     "hbox_traits_list_small": patch_traits_row,
-    "fixedgrid_traits_list": trait_rows.close_gaps,
     "edu_qol_adult_guardian_badge": patch_teacher_badge,
     "edu_qol_character_edu_bar_content": patch_education_bar,
     "hbox_character_view_secondary_stats_bar": patch_stats_bar,

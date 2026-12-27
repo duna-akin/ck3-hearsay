@@ -500,46 +500,6 @@ icon_trait = {
 		}
 		expand = {}
 	}
-# fixedgrid_traits_list from /home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/lists.gui
-type fixedgrid_traits_list = widget {
-		
-		size = { 150 35 }
-		
-		
-		flowcontainer = {
-ignoreinvisible = yes
-datamodel = "[CharacterListItem.GetTraits]"
-item = {
-widget = {
-size = { 30 35 }
-block "hearsay_trait_cap" { visible = "[And( LessThan_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)8' ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') ) )]" }
-widget = {
-				visible = "[Trait.IsValid]"
-				size = { 35 35 }
-				
-				icon_trait = {
-					parentanchor = center
-					
-					blockoverride "icon_size"
-					{
-						size = { 30 30 }
-					}
-					
-					blockoverride "tooltip_placement"
-					{
-						using = tooltip_se
-					}
-					
-					blockoverride "glow_radius"
-					{
-						glow_radius = 3
-					}
-				}
-			}
-}
-}
-}
-	}
 # edu_qol_adult_guardian_badge from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3856221484/gui/00_edu_qol_character.gui
 type edu_qol_adult_guardian_badge = hbox
 	{

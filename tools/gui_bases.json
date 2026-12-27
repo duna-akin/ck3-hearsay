@@ -23,10 +23,6 @@
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/interaction_templates.gui",
     "sha256": "19b4112bb1084e97dfa034198f4702550b956e788705a2780f368bdcba499bc4"
   },
-  "gui/more_family_relations_window_character.gui": {
-    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/more_family_relations_window_character.gui",
-    "sha256": "9c220c79c64df22c0cf2bc6ad4ab942ede91541f7391a65290c0c1c495f4072b"
-  },
   "gui/multie_window.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2756456587/gui/multie_window.gui",
     "sha256": "91ddcd048722f2abf84145a8d3a3dfa2b424703fd14c1406a32eafd6b564601f"
