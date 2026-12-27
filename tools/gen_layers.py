@@ -15,11 +15,11 @@ TRIGGERS = "common/scripted_triggers/hearsay_trait_triggers.txt"
 VALUES = "common/script_values/hearsay_trait_values.txt"
 
 
-def traits() -> dict[str, str | None]:
+def traits(dirs=None) -> dict[str, str | None]:
     """Trait -> category (None when it has none), as the game sees them: later definitions win."""
     out = {}
-    for d in playset.game_and_mod_dirs():
-        for f in sorted((d / "common/traits").glob("*.txt")) if (d / "common/traits").exists() else []:
+    for d in dirs or playset.game_and_mod_dirs():
+        for f in sorted((d / "common/traits").glob("*.txt")):
             for name, body in lint.top_level_blocks(f.read_text(encoding="utf-8-sig", errors="replace")).items():
                 m = re.search(r"\bcategory\s*=\s*(\w+)", body)
                 out[name] = m[1] if m else None

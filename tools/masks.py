@@ -24,6 +24,7 @@ def nature_known(who: str) -> str:
 
 
 def strength_known(who: str) -> str:
+    """Custom loc, not ScriptValue: in game the GUI ScriptValue read 4 for unknown rulers."""
     return f"Not( StringIsEmpty( {who}.Custom('HearsayMilExactFlag') ) )"
 
 

@@ -24,24 +24,13 @@ def blocks(rel):
     return lint.top_level_blocks(read(rel))
 
 
-def traits(dirs):
-    """trait key -> category (None when it has none); later definitions win."""
-    out = {}
-    for d in dirs:
-        for f in sorted((d / "common/traits").glob("*.txt")) if (d / "common/traits").exists() else []:
-            for name, body in lint.top_level_blocks(f.read_text(encoding="utf-8-sig", errors="replace")).items():
-                m = re.search(r"\bcategory\s*=\s*(\w+)", body)
-                out[name] = m.group(1) if m else None
-    return out
-
-
 class TestTraits(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         trig = blocks(gen_layers.TRIGGERS)
         cls.layers = {n: trig[f"hearsay_trait_{n}_trigger"] for n in LISTS}
         cls.rest = trig["hearsay_trait_upbringing_trigger"]
-        cls.traits = traits(playset.game_and_mod_dirs())
+        cls.traits = gen_layers.traits()
 
     def layer_of(self, trait):
         category = self.traits[trait]
@@ -119,7 +108,7 @@ class TestTraits(unittest.TestCase):
             # A grid either leaves a gap for a hidden icon or puts the next one on top of the first.
             for m in re.finditer(r"\b(fixedgridbox|dynamicgridbox)\s*(?:=\s*)?\{", text):
                 try:
-                    body = text[m.end():trait_rows._end(text, m.end())]
+                    body = text[m.end():trait_rows.block_end(text, m.end())]
                 except (IndexError, ValueError):
                     continue
                 direct = trait_rows._direct(body)
@@ -185,7 +174,7 @@ class TestTraits(unittest.TestCase):
                 self.assertIn(key, defined)
 
     def test_every_personality_has_a_rumor_that_does_not_name_it(self):
-        vanilla = traits([playset.GAME])
+        vanilla = gen_layers.traits([playset.GAME])
         self.assertEqual(set(RUMORS), {t for t, c in vanilla.items() if c == "personality"})
         for trait, line in RUMORS.items():
             self.assertNotIn(trait, line.lower(), trait)

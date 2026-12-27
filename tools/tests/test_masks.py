@@ -64,7 +64,7 @@ def definitions(path) -> dict[str, Counter]:
     """The lines of each type and template of a GUI file, without their spaces."""
     text, out = path.read_text(encoding="utf-8-sig", errors="replace"), {}
     for m in DEFINED.finditer(text):
-        body = text[m.start():trait_rows._end(text, m.end()) if m[3] else m.end()]
+        body = text[m.start():trait_rows.block_end(text, m.end()) if m[3] else m.end()]
         out.setdefault(f"{m[1]} {m[2]}", Counter("".join(line.split()) for line in body.splitlines()))
     return out
 

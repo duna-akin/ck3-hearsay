@@ -18,49 +18,7 @@ import lint  # noqa: E402
 
 ROOT = lint.ROOT
 BASES = json.loads((ROOT / "tools/gui_bases.json").read_text())
-EXPECTED = {
-    "gui/window_court.gui",
-    "gui/window_kill_list.gui",
-    "gui/window_council.gui",
-    "gui/00_sotc_story_list.gui",
-    "gui/window_activity_guest_list.gui",
-    "gui/window_appoint_tax_collector.gui",
-    "gui/window_army_select_commander.gui",
-    "gui/window_court_position_appoint.gui",
-    "gui/window_hired_troops_detail.gui",
-    "gui/window_organization.gui",
-    "gui/window_situation_list.gui",
-    "gui/window_title_election.gui",
-    "gui/window_trade.gui",
-    "gui/window_travel_planner.gui",
-    "gui/shared/RewReg_cooltip.gui",
-    "gui/window_intrigue_potential_faction_member.gui",
-    "gui/00_esr_portrait_opinion.gui",
-    "gui/window_character_finder.gui",
-    "gui/interaction_marriage.gui",
-    "gui/interaction_concubine.gui",
-    "gui/interaction_templates.gui",
-    "gui/window_character.gui",
-    "gui/interaction_declare_war.gui",
-    "gui/window_war_overview.gui",
-    "gui/window_war_declared_overview.gui",
-    "gui/shared/lists.gui",
-    "gui/shared/cooltip.gui",
-    "gui/multie_window.gui",
-    "gui/sotc_curia_window.gui",
-    "gui/window_accolade.gui",
-    "gui/window_domicile.gui",
-    "gui/window_migration.gui",
-    "gui/window_title.gui",
-    "gui/window_army.gui",
-    "gui/window_battle_summary.gui",
-    "gui/window_combat.gui",
-    "gui/window_ledger.gui",
-    "gui/window_ghw.gui",
-    "gui/window_the_great_steppe.gui",
-    "gui/window_artifact_details.gui",
-    "gui/window_title_claimants.gui",
-}
+EXPECTED = set(gui_patches.PATCHES)
 # Bindings that reveal exact strength; each must sit right after a Hearsay visibility check.
 RAW = re.compile(
     r"GetCachedMilitaryStrengthText|Character\.GetMilitaryStrengthText\]|Character\.GetCurrentMilitaryStrength\]|InteractionWindow\.GetMilitaryStrength\]"

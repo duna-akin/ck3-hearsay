@@ -7,14 +7,15 @@ vanilla uses for lists with hidden items. Only rows of commander traits stay gri
 """
 import re
 
-GONE = "GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone')"
+VEIL, GONE, MARK = (f"GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTrait{n}')"
+                    for n in ("Veil", "Gone", "Mark"))
 DRAWN = f"StringIsEmpty( {GONE} )"
 MODELS = (r"(?:TraitArrays\.GetTraits|CharacterListItem\.GetTraits|Character\.GetTraitsForCharacter"
           r"|MatchOffer\.GetInheritableTraitItems|\w+\.Get(?:Left|Right)?CommanderTraits)")
 BOX = re.compile(r"\b(?P<kind>fixedgridbox|dynamicgridbox|flowcontainer|hbox|overlappingitembox)(?P<open>\s*\{|\s*=\s*\{)")
 
 
-def _end(text: str, start: int) -> int:
+def block_end(text: str, start: int) -> int:
     """Index after the brace that closes the block whose content starts at start."""
     depth, i = 1, start
     while depth:
@@ -69,7 +70,7 @@ def _row(kind: str, body: str) -> tuple[str, str] | None:
     item = re.search(r"\bitem = \{", direct)
     if not item:
         return None
-    end = _end(body, item.end())
+    end = block_end(body, item.end())
     inner = body[item.end():end - 1].strip()
     if "icon_trait" not in inner:
         return None
@@ -142,7 +143,7 @@ def close_gaps(text: str) -> str:
     for m in BOX.finditer(text):
         if m.start() < at or "#" in text[text.rfind("\n", 0, m.start()) + 1:m.start()]:
             continue
-        end = _end(text, m.end())
+        end = block_end(text, m.end())
         new = _row(m["kind"], text[m.end():end - 1])
         if new is None:
             continue

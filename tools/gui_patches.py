@@ -8,7 +8,7 @@ import pathlib
 import re
 
 import masks
-from trait_rows import close_gaps, slot_overrides
+from trait_rows import VEIL, close_gaps, slot_overrides
 from gen_sort import CHUNK, SKILLS, SORTED
 
 
@@ -16,10 +16,8 @@ class AnchorError(Exception):
     pass
 
 
-def lvl(char: str) -> str:
-    """GUI expression: the player knows this character's military exactly."""
-    # Custom loc, not ScriptValue: in game the GUI ScriptValue read 4 for unknown rulers.
-    return f"Not( StringIsEmpty( {char}.Custom('HearsayMilExactFlag') ) )"
+# GUI expression: the player knows this character's military exactly.
+lvl = masks.strength_known
 
 
 def side_exact(war: str, side: str) -> str:
@@ -46,12 +44,12 @@ def estimate_text(visible: str, text: str, tooltip: str = "", margin_left: int =
     )
 
 
-def guard_box(datacontext_regex: str, visible: str, sibling: str) -> tuple[str, int, str]:
+def guard_box(datacontext_regex: str, visible: str, sibling: str, count: int = 1) -> tuple[str, int, str]:
     """Hide an hbox_soldiers_and_quality_small (found by its first datacontext) unless exact,
     with a sibling estimate widget placed before it."""
     regex = r"(hbox_soldiers_and_quality_small = \{)(\s*\n\s*datacontext = \"\[" + datacontext_regex + r"\]\")"
     repl = sibling.replace("\\", "\\\\") + r'\1' + f'\n\tvisible = "[{visible}]"'.replace("\\", "\\\\") + r"\2"
-    return regex, 1, repl
+    return regex, count, repl
 
 
 def add_visible(anchor_regex: str, visible: str) -> tuple[str, int, str]:
@@ -115,17 +113,14 @@ STATS_BAR = [
      'name = "icon_combat_strength"\n' + f'\tvisible = "[{CW_EXACT}]"'.replace("\\", "\\\\")),
     (r'(text_single = \{)(\s*\n\s*name = "military_total_strength")', 1,
      lambda m: CW_ESTIMATE_ICON + CW_ESTIMATE_TEXT + m.group(1) + f'\n\tvisible = "[{CW_EXACT}]"' + m.group(2)),
-    (r'text = "\[CharacterWindow\.GetCachedMilitaryStrengthText\]"', 1,
-     f'text = "[{CW}.Custom(\'HearsayMilStrength\')]"'),
     (r'visible = "\[NotEqualTo_int32\(CharacterWindow\.GetMaxSoldiers, \'\(int32\)0\'\)\]"', 1,
      f'visible = "[And( NotEqualTo_int32(CharacterWindow.GetMaxSoldiers, \'(int32)0\'), {lvl(CW)} )]"'),
 ]
 
 # The expanded trait list also prints each trait's name under its icon.
-_VEIL = "GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitVeil')"
 TRAIT_NAMES = [
     (r'text = "\[Trait\.GetNameNoTooltip\(Character\.Self\)\]"', 2,
-     f"text = \"[Select_CString( StringIsEmpty( {_VEIL} ), Trait.GetNameNoTooltip(Character.Self), "
+     f"text = \"[Select_CString( StringIsEmpty( {VEIL} ), Trait.GetNameNoTooltip(Character.Self), "
      "Localize('hearsay_trait_unknown_name') )]\""),
 ]
 
@@ -429,7 +424,7 @@ CLAIMANT = "Character"  # the row's datacontext
 # A "?" here would tell which education they have.
 EDUCATION_SLOTS = [
     (r'visible = "\[Character\.HasTrait\( Trait\.Self \)\]"', 2,
-     f'visible = "[And( Character.HasTrait( Trait.Self ), StringIsEmpty( {_VEIL} ) )]"'),
+     f'visible = "[And( Character.HasTrait( Trait.Self ), StringIsEmpty( {VEIL} ) )]"'),
 ]
 
 # The window for picking a county knows its task only by name.
@@ -551,10 +546,8 @@ PATCHES = {
                   estimate_text(f"Not( {LEFT_EXACT} )", LEFT_RANGE, margin_left=7)),  # in line with the label above
         guard_box(r"WarOverviewWindow\.GetRightSideComposition", RIGHT_EXACT,
                   estimate_text(f"Not( {RIGHT_EXACT} )", RIGHT_RANGE, margin_left=7)),
-        (guard_box(r"WarParticipantItem\.GetComposition", lvl(WP),
-                   estimate_text(f"Not( {lvl(WP)} )", f"{WP}.Custom('HearsayMilStrength')", f"{WP}.Custom('HearsayMilQuality')"))[0], 2,
-         guard_box(r"WarParticipantItem\.GetComposition", lvl(WP),
-                   estimate_text(f"Not( {lvl(WP)} )", f"{WP}.Custom('HearsayMilStrength')", f"{WP}.Custom('HearsayMilQuality')"))[2]),
+        guard_box(r"WarParticipantItem\.GetComposition", lvl(WP),
+                  estimate_text(f"Not( {lvl(WP)} )", f"{WP}.Custom('HearsayMilStrength')", f"{WP}.Custom('HearsayMilQuality')"), 2),
         add_visible(r'name = "icon_strength_balance"', f"And( {LEFT_EXACT}, {RIGHT_EXACT} )"),
     ],
     "gui/window_war_declared_overview.gui": [

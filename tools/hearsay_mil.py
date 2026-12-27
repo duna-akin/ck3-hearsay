@@ -23,8 +23,11 @@ def factor_high(level: int, u: int) -> float:
     return _ceil3(RATIOS[level] ** (1 - u / 10))
 
 
+LADDER = ((100000, 10000), (10000, 1000), (1000, 100), (100, 10))  # from this value on, round to this unit
+
+
 def _unit(v: float) -> int:
-    for limit, unit in ((100000, 10000), (10000, 1000), (1000, 100), (100, 10)):
+    for limit, unit in LADDER:
         if v >= limit:
             return unit
     return 1

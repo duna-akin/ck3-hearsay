@@ -9,6 +9,7 @@ HSY_V<code> (cell) or HSY_W<code> (tooltip).
 import itertools
 import pathlib
 
+import masks
 from gen_sort import SKILLS
 from hearsay_ranges import GRADES, effective_offsets, grade_range, range_text, range_words
 
@@ -21,8 +22,8 @@ FRAMES = range(MAX_FRAME + 1)
 SKILL_NAMES = {1: "Diplomacy", 2: "Martial", 3: "Stewardship", 4: "Intrigue", 5: "Learning", 6: "Prowess"}
 SOURCES = {1: "a faint rumor", 2: "rumor", 3: "a reliable account"}
 
-STATE = "FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) )"
-EXACT = f"GreaterThanOrEqualTo_int32( {STATE}, '(int32)24' )"
+STATE = masks.number("Character", "hearsay_state")
+EXACT = masks.exact("Character")
 FRAME = "Min_int32( SkillItem.GetFrame, '(int32)9' )"
 GRADE = ("Min_int32( Divide_int32( Max_int32( Subtract_int32( SkillItem.GetValue, '(int32)1' ), '(int32)0' ), "
          "'(int32)4' ), '(int32)5' )")

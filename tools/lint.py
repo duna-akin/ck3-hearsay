@@ -40,19 +40,17 @@ def top_level_blocks(text: str) -> dict[str, str]:
 
 def script_files():
     for sub in ("common", "events"):
-        yield from sorted((ROOT / sub).rglob("*.txt")) if (ROOT / sub).exists() else []
+        yield from sorted((ROOT / sub).rglob("*.txt"))
 
 
 def loc_files():
-    return sorted((ROOT / "localization").rglob("*.yml")) if (ROOT / "localization").exists() else []
+    return sorted((ROOT / "localization").rglob("*.yml"))
 
 
 def lint() -> list[str]:
     problems = []
-    recorded = set(json.loads((ROOT / "tools/gui_bases.json").read_text())) if (ROOT / "tools/gui_bases.json").exists() else set()
-    if (ROOT / "tools/gui_type_bases.json").exists():
-        recorded.add("gui/!!!!!!!!!!!!!!!!_hearsay_types.gui")
-    for path in sorted((ROOT / "gui").rglob("*")) if (ROOT / "gui").exists() else []:
+    recorded = {*json.loads((ROOT / "tools/gui_bases.json").read_text()), "gui/!!!!!!!!!!!!!!!!_hearsay_types.gui"}
+    for path in sorted((ROOT / "gui").rglob("*")):
         rel = path.relative_to(ROOT).as_posix()
         if path.is_file() and rel not in recorded:
             problems.append(f"{rel}: gui/ may only hold generated copies listed in tools/gui_bases.json")
@@ -104,7 +102,7 @@ def lint() -> list[str]:
 
     seen = {}
     event_loc_refs = set()
-    for path in sorted((ROOT / "events").rglob("*.txt")) if (ROOT / "events").exists() else []:
+    for path in sorted((ROOT / "events").rglob("*.txt")):
         clean = strip_comments_and_strings(path.read_text(encoding="utf-8"))
         event_loc_refs.update(re.findall(r"\b(?:title|desc|custom_tooltip)\s*=\s*(hearsay[\w.]*)", clean))
         event_loc_refs.update(re.findall(r"\bname\s*=\s*(hearsay\.[\w.]+)", clean))
@@ -114,10 +112,8 @@ def lint() -> list[str]:
         if not raw.startswith(BOM + "l_english:"):
             problems.append(f"{rel}: must start with BOM + 'l_english:'")
         for key in re.findall(r"^ ([A-Za-z0-9_.]+):\d*\s*\"", raw, re.M):
-            if key in seen and seen[key] != rel:
+            if key in seen:
                 problems.append(f"duplicate loc key {key} in {rel} and {seen[key]}")
-            elif key in seen:
-                problems.append(f"duplicate loc key {key} in {rel}")
             seen[key] = rel
     for ref in sorted(event_loc_refs - set(seen)):
         problems.append(f"loc key {ref} is used in events but not defined")
