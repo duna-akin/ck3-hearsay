@@ -166,8 +166,9 @@ knowledge:
   types (`icon_trait`, `hbox_character_relation_and_ai`, `cooltip_type`, `window_character_filter`, `filter_item`); bases are pinned per type in
   `tools/gui_type_bases.json`. GUI types are first-definition-wins across all files, hence the name.
 - Only personality, childhood and education traits keep a "?". Any other hidden trait is not drawn (`HearsayTraitGone`),
-  so that nobody can count them. `tools/trait_rows.py` turns the rows of traits into `dynamicgridbox`es that skip
-  hidden icons (a `fixedgridbox` would leave a gap), and sizes the row by `hearsay_traits_shown`, not by the true
+  so that nobody can count them. `tools/trait_rows.py` turns the rows of traits into `flowcontainer`s that skip
+  hidden icons (a `fixedgridbox` leaves a gap; a `dynamicgridbox` puts the icon after a hidden one on top of the first,
+  seen in game), and sizes the row by `hearsay_traits_shown`, not by the true
   number. Below certainty 2 that is one for the education plus the listed traits that they have.
 - The "?" is drawn beneath the real icon, so a failed condition looks like the unmodded game.
 - `tools/hearsay_traits.py` holds one line of hearsay per personality trait. A rumor taking certainty from 2 to 3
@@ -234,7 +235,7 @@ knowledge:
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 178 tests
+cd tools && python3 -m unittest discover -s tests   # 179 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)
