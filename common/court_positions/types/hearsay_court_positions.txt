@@ -1,6 +1,6 @@
 ﻿# Foreign Spy (the key still says agent, for old saves): works the player's Gather Intelligence task abroad.
 # Speeds it up, lowers the monthly chance of being discovered (see hearsay_intel_spy_level) and, by aptitude, guards against enemy schemes.
-# Player courts only.
+# Player courts only. Only a courtier without land: no one of standing goes abroad under a false name.
 hearsay_foreign_agent_court_position = {
 	sort_order = 249
 	max_available_positions = 1
@@ -35,12 +35,16 @@ hearsay_foreign_agent_court_position = {
 
 	is_shown_character = {
 		scope:employee = {
+			is_courtier_of = scope:liege
+			is_landed = no
 			court_position_employee_shown_trigger = yes
 		}
 	}
 
 	valid_character = {
 		scope:employee = {
+			is_courtier_of = scope:liege
+			is_landed = no
 			is_adult = yes
 			base_court_position_validity_trigger = { EMPLOYER = scope:liege }
 		}
