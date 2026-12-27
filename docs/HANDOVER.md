@@ -15,7 +15,7 @@ behind each feature.
 | 1.2.1 | Battles teach about every enemy ruler, side totals in K | on `main`, pushed |
 | 1.3.0 | Hidden traits and personalities, revealed in layers | on `main`, pushed |
 | 1.3.1 | Character search and skill sorting cannot reveal what is hidden | merged; seen in game |
-| 1.3.2 | The same for the marriage and concubine windows; sorting by a skill keeps strangers, at the bottom; no tooltip or list prints true values | on `feat/marriage-lists`; sorts, masked tooltips and ledger seen in game |
+| 1.3.2 | The same for the marriage and concubine windows; sorting by a skill keeps strangers, at the bottom; no tooltip or list prints true values | merged; seen in game, except rival strengths in the Social Relations window |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`. Work is on `main`; feature branches were merged and deleted.
@@ -188,8 +188,8 @@ knowledge:
 - Accepted leaks: strength totals of houses, faiths and confederations, a commander's traits on the army tooltip, presets with a trait outside the finder, skill sorting in windows with their own row
   layout, the vassal stance filter, interaction acceptance reasons, conditions such as "has the trait", event text that
   names a trait.
-- Seen in game on 2026-12-26 with no Hearsay errors in `error.log`: character window, "?" tooltip, finder list. The
-  finder was a bit slow; the veil now checks the layer before the certainty (speed not yet re-checked).
+- Seen in game on 2026-12-27 in the "IHC  new" playset: character window, opinion tooltips, army hover, education bar,
+  finder sorted by a skill. The one error, `'merit' (hbox)` in our types file, comes from code copied unchanged from IHC.
 
 ## Workflow
 
