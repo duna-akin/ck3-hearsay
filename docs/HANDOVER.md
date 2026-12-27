@@ -124,7 +124,8 @@ knowledge:
   - Otherwise sent home with `hearsay_disgraced_agent_modifier` (−2 intrigue, 5 years): the spy `hearsay.0023`,
     the spymaster `hearsay.0021`.
   - A caught spymaster also costs `minor_prestige_loss` (75 prestige); a caught spy does not.
-  - The tooltip only says who is caught (and the prestige). That was the player's choice: the outcome is not revealed in advance.
+  - The tooltip only says who is caught ; what follows from it (opinion, pause, prestige, prison)
+    is told by the events. The player wants no consequences among the side effects. That was the player's choice: the outcome is not revealed in advance.
 - Side effects, the vanilla way:
   - Each month, `random_events` rolls with `chance_to_happen = 10`, and there is a 365-day cooldown
     (`var:hearsay_intel_side_effect_cd`).
@@ -135,6 +136,8 @@ knowledge:
 - Foreign Spy court position (called Foreign Agent before 1.4.0; the keys still say so, as saves store them) (`common/court_positions/types/hearsay_court_positions.txt`):
   - player only;
   - only an unlanded courtier of the player, both to be listed and to stay in office;
+  - aptitude as vanilla does it: intrigue gives at most 50, traits the rest (deceitful, schemer, shrewd… against honest,
+    trusting… and looks that people remember);
   - uses the vanilla validity trigger and hooks, and vanilla candidate scoring;
   - Translator's sealed-letters icon, copied under our key;
   - shows "Initial Enemy Hostile Scheme Success Chance −2…−10%" and "Chance of discovery while gathering
@@ -144,8 +147,9 @@ knowledge:
   - The engine's colors for council tasks cannot be scripted, so the mode uses `color_mode = baronies` and a scripted GUI
     sets the title color of every barony when it opens. Those colors stay in the save. Two other mods of the playset
     (KEI CAFG, Better Goods Map) do the same; we clear `bgm_painted` so that Better Goods Map paints again.
-  - `tools/gen_intel_map.py` writes the mode and the paint effect. `window_council.gui` opens it, only for our task;
-    the widget in `gui/hearsay_intel_map.gui` goes back to the realms map when the picking ends.
+  - `tools/gen_intel_map.py` writes the mode and the paint effect. `window_council.gui` only notes the task
+    being placed (`hearsay_task_placed`); the always-present widget in `gui/hearsay_intel_map.gui` paints, opens and closes
+    the map. A `trigger_when` state inside the window never fired (seen in game).
 - Formulas are mirrored in `tools/hearsay_intel.py`, and the tests check script against mirror.
 
 **Hidden traits (v1.3)**, design in `docs/superpowers/specs/2026-12-26-hearsay-traits-design.md`
