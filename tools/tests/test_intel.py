@@ -196,29 +196,34 @@ class TestIntel(unittest.TestCase):
         eff = effects()["hearsay_intel_discovered_effect"]
         self.assertIn("hearsay_caught_spying_opinion", eff)
         self.assertRegex(eff, r"name = hearsay_intel_lying_low\s+value = yes\s+months = 3")
-        self.assertIn("hearsay_intel_cruel_target_trigger = yes", eff)
         cruel = triggers()["hearsay_intel_cruel_target_trigger"]
         for trait in ("sadistic", "callous", "paranoid", "vengeful", "wrathful"):
             self.assertIn(f"has_trait = {trait}", cruel)
-        with_spy, without = eff.split("else = {\n\t\tscope:councillor = { save_scope_as = hearsay_intel_agent }")
-        self.assertEqual([re.findall(r"trigger_event = (hearsay\.\d+)", part) for part in (with_spy, without)],
-                         [["hearsay.0022", "hearsay.0023"], ["hearsay.0025", "hearsay.0024", "hearsay.0021"]])
+
+    def test_what_happens_to_the_caught(self):
+        eff, caught = effects()["hearsay_intel_discovered_effect"], effects()["hearsay_intel_caught_effect"]
+        # One rule for the Foreign Spy and the spymaster: a cruel ruler keeps them, but nobody close to the player in a dungeon.
+        self.assertRegex(caught, r"(?s)cruel_target_trigger = no \}\s*\}\s*trigger_event = \$EXPELLED\$.*"
+                                 r"noble_captive_trigger = yes \}\s*\}\s*trigger_event = \$HOUSE_ARREST\$.*"
+                                 r"else = \{ trigger_event = \$DUNGEON\$ \}")
+        spy, spymaster = (dict(re.findall(r"(\w+) = (hearsay\.\d+)", call))
+                          for call in re.findall(r"hearsay_intel_caught_effect = \{(.*?)\}", eff))
+        self.assertLess(eff.index("type = hearsay_foreign_agent_court_position"), eff.index(spy["DUNGEON"]))
+        self.assertLess(eff.index("scope:councillor = { save_scope_as"), eff.index(spymaster["DUNGEON"]))
         events = _blocks("events/hearsay_intel_events.txt")
-        for seized in ("hearsay.0022", "hearsay.0024", "hearsay.0025"):
-            self.assertIn("imprison = {", events[seized].split("option = {")[0])
-            # The game itself takes the post from a prisoner, without hard feelings.
-            self.assertNotRegex(events[seized], r"revoke_court_position|fire_councillor")
-        self.assertEqual([e for e in sorted(events) if "add_prestige = minor_prestige_loss" in events[e]], ["hearsay.0021", "hearsay.0024", "hearsay.0025"])
-        for n, fate in (("21", "add_character_modifier"), ("22", "type = dungeon"), ("23", "add_character_modifier"),
-                        ("24", "type = dungeon"), ("25", "type = house_arrest")):
-            told = events[f"hearsay.00{n}"].split("show_as_tooltip = {")[1]
-            for part in ("hearsay_caught_spying_opinion", fate, "hearsay_intel_lying_low_tt"):
-                self.assertIn(part, told)
-        self.assertRegex(without, r"hearsay_intel_noble_captive_trigger = yes \}\s*\}\s*trigger_event = hearsay\.0025")
         yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
-        for ev in ("hearsay.0021", "hearsay.0022", "hearsay.0023", "hearsay.0024", "hearsay.0025"):
-            for part in ("t", "desc", "a"):
-                self.assertIn(f" {ev}.{part}: ", yml)
+        for who in (spy, spymaster):
+            for fate, done in (("EXPELLED", "add_character_modifier"), ("HOUSE_ARREST", "type = house_arrest"), ("DUNGEON", "type = dungeon")):
+                event = events[who[fate]]
+                happens, told = event.split("option = {")
+                self.assertIn(done, happens)
+                for part in ("hearsay_caught_spying_opinion", done, "hearsay_intel_lying_low_tt"):
+                    self.assertIn(part, told)
+                self.assertEqual("add_prestige = minor_prestige_loss" in told, who is spymaster)
+                # The game itself takes the post from a prisoner, without hard feelings.
+                self.assertNotRegex(event, r"revoke_court_position|fire_councillor")
+                for part in ("t", "desc", "a"):
+                    self.assertIn(f" {who[fate]}.{part}: ", yml)
         self.assertNotRegex(yml, r"(?i)foreign agent|our agent|your agent")
 
     def test_opinion_and_modifier(self):

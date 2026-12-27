@@ -213,6 +213,46 @@ hearsay.0025 = {
 	}
 }
 
+# The same for the spy, who has no land: the player's own family or heir.
+hearsay.0026 = {
+	type = character_event
+	title = hearsay.0026.t
+	desc = hearsay.0026.desc
+	theme = intrigue
+	left_portrait = {
+		character = scope:hearsay_intel_target
+		animation = anger
+	}
+	right_portrait = {
+		character = scope:hearsay_intel_agent
+		animation = worry
+	}
+	immediate = {
+		scope:hearsay_intel_target = {
+			imprison = {
+				target = scope:hearsay_intel_agent
+				type = house_arrest
+			}
+		}
+	}
+	option = {
+		name = hearsay.0026.a
+		show_as_tooltip = { # already done
+			scope:hearsay_intel_target = {
+				add_opinion = {
+					target = root
+					modifier = hearsay_caught_spying_opinion
+				}
+				imprison = {
+					target = scope:hearsay_intel_agent
+					type = house_arrest
+				}
+			}
+		}
+		custom_tooltip = hearsay_intel_lying_low_tt
+	}
+}
+
 # --- Side effects of Gather Intelligence (from hearsay_intel_monthly's random_events). ---
 # Root = the player; scope:councillor = our spymaster, scope:county = the target county.
 

@@ -139,7 +139,7 @@ hearsay_intel_step_5_useful_trigger = {
 	hearsay_mil_level < 3
 }
 
-# Root = our spymaster. Too valuable a hostage for a dungeon?
+# Root = our spy or spymaster. Too valuable a hostage for a dungeon?
 hearsay_intel_noble_captive_trigger = {
 	OR = {
 		is_landed = yes
