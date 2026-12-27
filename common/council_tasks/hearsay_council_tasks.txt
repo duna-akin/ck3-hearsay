@@ -124,6 +124,13 @@ task_hearsay_gather_intel = {
 					desc = hearsay_intel_progress_spy
 				}
 			}
+			if = {
+				limit = { scope:councillor_liege = { hearsay_intel_spy_blends_in > 0 } }
+				add = {
+					value = scope:councillor_liege.hearsay_intel_spy_blends_in
+					desc = hearsay_intel_progress_blends_in
+				}
+			}
 			add = {
 				value = hearsay_intel_target_spymaster_intrigue
 				multiply = -0.5

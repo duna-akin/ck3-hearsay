@@ -25,6 +25,27 @@ hearsay_intel_spy_level = {
 	}
 }
 
+# Root = the player, with scope:county. Progress from a Foreign Spy who blends in at the target's court:
+# 3 for speaking the ruler's language, 3 for sharing their culture.
+hearsay_intel_spy_blends_in = {
+	value = 0
+	if = {
+		limit = { exists = scope:county.holder }
+		every_court_position_holder = {
+			type = hearsay_foreign_agent_court_position
+			limit = { is_available_adult = yes }
+			if = {
+				limit = { knows_language_of_culture = scope:county.holder.culture }
+				add = 3
+			}
+			if = {
+				limit = { has_same_culture_as = scope:county.holder }
+				add = 3
+			}
+		}
+	}
+}
+
 # Task scopes (scope:councillor, scope:county); any root. Monthly discovery chance in percent.
 # Also shown live in the task's effect_desc.
 hearsay_intel_catch_pct = {

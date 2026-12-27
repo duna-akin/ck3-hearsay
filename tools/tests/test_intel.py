@@ -8,7 +8,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import lint  # noqa: E402
 from hearsay_intel import (  # noqa: E402
-    AGENT_CUTS, CATCH_BASE, CATCH_MAX, CATCH_MIN, MAIN_VASSALS, PROGRESS_BASE, PROGRESS_MIN, SPY_SPEED,
+    AGENT_CUTS, CATCH_BASE, CATCH_MAX, CATCH_MIN, MAIN_VASSALS, PROGRESS_BASE, PROGRESS_MIN, SPY_CULTURE,
+    SPY_LANGUAGE, SPY_SPEED,
     catch_pct, monthly_progress, months_per_step,
 )
 
@@ -166,6 +167,18 @@ class TestIntel(unittest.TestCase):
         self.assertGreaterEqual(1 + 50 + good, 80)  # with the right nature, excellent
         known = __import__("gen_layers").traits()
         self.assertEqual([t for t in re.findall(r"has_trait = (\w+)", apt) if t not in known], [])
+
+    def test_spy_blends_in(self):
+        value = values()["hearsay_intel_spy_blends_in"]
+        self.assertRegex(value, rf"knows_language_of_culture = scope:county\.holder\.culture \}}\s*add = {SPY_LANGUAGE}\s")
+        self.assertRegex(value, rf"has_same_culture_as = scope:county\.holder \}}\s*add = {SPY_CULTURE}\s")
+        self.assertIn("exists = scope:county.holder", value)
+        self.assertIn("is_available_adult = yes", value)
+        t = tasks()["task_hearsay_gather_intel"]
+        self.assertIn("desc = hearsay_intel_progress_blends_in", t)
+        self.assertLess(t.index("hearsay_intel_progress_blends_in"), t.index(f"min = {PROGRESS_MIN}"))
+        yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
+        self.assertIn(" hearsay_intel_progress_blends_in:", yml)
 
     def test_position_icon_and_loc(self):
         self.assertTrue((ROOT / "gfx/interface/icons/court_position_types/hearsay_foreign_agent_court_position.dds").is_file())
