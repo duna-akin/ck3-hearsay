@@ -1,7 +1,10 @@
 """Generate Hearsay military-intelligence files. Usage: python3 tools/gen_mil.py [target ...]"""
 import functools
+import hashlib
+import json
 import pathlib
 import re
+import shutil
 import sys
 
 import masks
@@ -370,10 +373,6 @@ def write_lines() -> pathlib.Path:
 
 
 def write_gui() -> pathlib.Path:
-    import hashlib
-    import json
-    import shutil
-
     import check_gui_bases
     import gui_patches
 
