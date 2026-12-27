@@ -121,7 +121,8 @@ knowledge:
     `fire_councillor` would make them resent the player.
   - Otherwise sent home with `hearsay_disgraced_agent_modifier` (−2 intrigue, 5 years): the spy `hearsay.0023`,
     the spymaster `hearsay.0021`.
-  - The tooltip only says who is caught. That was the player's choice: the outcome is not revealed in advance.
+  - A caught spymaster also costs `minor_prestige_loss` (75 prestige); a caught spy does not.
+  - The tooltip only says who is caught (and the prestige). That was the player's choice: the outcome is not revealed in advance.
 - Side effects, the vanilla way:
   - Each month, `random_events` rolls with `chance_to_happen = 10`, and there is a 365-day cooldown
     (`var:hearsay_intel_side_effect_cd`).
@@ -131,6 +132,7 @@ knowledge:
   - Each is weighted with `compare_modifier`, exactly like vanilla chancellor and spymaster tasks.
 - Foreign Spy court position (called Foreign Agent before 1.4.0; the keys still say so, as saves store them) (`common/court_positions/types/hearsay_court_positions.txt`):
   - player only;
+  - only an unlanded courtier of the player, both to be listed and to stay in office;
   - uses the vanilla validity trigger and hooks, and vanilla candidate scoring;
   - Translator's sealed-letters icon, copied under our key;
   - shows "Initial Enemy Hostile Scheme Success Chance −2…−10%" and "Chance of discovery while gathering
