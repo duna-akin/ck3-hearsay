@@ -1,9 +1,9 @@
-"""Generate the map shown while picking a county for Gather Intelligence. Usage: python3 tools/gen_intel_map.py
+"""Generate the map shown while picking a county for a councillor's task. Usage: python3 tools/gen_intel_map.py
 
 The game shows council_county_task while a county is picked for a task without a map mode of its own, and only for those.
 Our copy of that mode loads last and shows the title colors of the baronies, which script can set. The window for picking
-the county (tools/gui_patches.py) paints them each time it opens: for our task the hue says how much there is to learn
-and the strength of the color how great the ruler is; for the other tasks the player's realm stands out, as before.
+the county (tools/gui_patches.py) paints them each time it opens. For Gather Intelligence the hue says how much there is
+to learn and the strength of the color how great the ruler is; the other tasks keep the colors of the game.
 """
 import colorsys
 import pathlib
@@ -17,7 +17,7 @@ MODE = "council_county_task"
 MODES = "gfx/map/map_modes/map_modes.txt"
 REPORTS, RANKS = range(5, 0, -1), range(3, -1, -1)
 NOTHING = (45, 45, 48)
-REALM, OTHERS = (95, 95, 140), (205, 203, 198)  # as the game colors this map
+TARGET, REALM, OTHERS = (255, 255, 255), (76, 76, 114), (73, 63, 51)  # NMapModes in common/defines/graphic
 
 
 def color(reports: int, rank: int) -> tuple[int, int, int]:
@@ -26,74 +26,60 @@ def color(reports: int, rank: int) -> tuple[int, int, int]:
     return tuple(round(255 * c) for c in colorsys.hsv_to_rgb(hue, 0.45 + 0.16 * rank, 0.42 + 0.17 * rank))
 
 
-def _paint(rgb) -> str:
-    return "hearsay_intel_paint_county_effect = {{ R = {} G = {} B = {} }}".format(*rgb)
+def _paint(rgb, baronies: str = "every_direct_de_jure_vassal_title") -> str:
+    return "{} = {{ set_title_color = {{ {} {} {} }} }}".format(baronies, *rgb)
 
 
-def build_effects() -> str:
-    out = [HEADER + f"""# Root = a county.
-hearsay_intel_paint_county_effect = {{
-	every_direct_de_jure_vassal_title = {{ set_title_color = {{ $R$ $G$ $B$ }} }}
-}}
+def _painting(name: str, land, counties: str) -> str:
+    """A scripted GUI that paints all land in one color, then the counties that differ."""
+    return f"""
+hearsay_intel_paint_{name} = {{
+	scope = character
 
-# Root = the player. Each ruler is judged once, however many counties they hold.
-hearsay_intel_paint_map_effect = {{
-	every_county = {{
-		limit = {{
-			trigger_if = {{
-				limit = {{ exists = holder }}
-				holder = {{ hearsay_intel_target_trigger = no }}
-			}}
-		}}
-		{_paint(NOTHING)}
+	effect = {{
+		{_paint(land, "every_barony")}
+{counties}		remove_global_variable = bgm_painted
 	}}
-	every_ruler = {{
-		limit = {{
-			highest_held_title_tier >= tier_county
-			hearsay_intel_target_trigger = yes
-		}}
-		set_local_variable = {{ name = hearsay_reports value = hearsay_intel_reports_left }}
-		set_local_variable = {{ name = hearsay_rank value = hearsay_intel_rank }}
-		every_held_title = {{
-			limit = {{
-				tier = tier_county
-				is_landless_type_title = no
-			}}
+}}
+"""
+
+
+def _reports() -> str:
+    out = ["""		every_ruler = {
+			limit = { hearsay_intel_target_trigger = yes }
+			set_local_variable = { name = hearsay_reports value = hearsay_intel_reports_left }
+			set_local_variable = { name = hearsay_rank value = hearsay_intel_rank }
+			every_held_title = {
+				limit = { tier = tier_county }
 """]
-    word = "if"
     for n in REPORTS:
-        out.append(f"\t\t\t{word} = {{\n\t\t\t\tlimit = {{ local_var:hearsay_reports = {n} }}\n")
-        inner = "if"
+        out.append(f"\t\t\t\t{'if' if n == REPORTS[0] else 'else_if'} = {{\n\t\t\t\t\tlimit = {{ local_var:hearsay_reports = {n} }}\n")
         for rank in RANKS:
-            limit = f"\t\t\t\t\tlimit = {{ local_var:hearsay_rank = {rank} }}\n" if rank else ""
-            out.append(f"\t\t\t\t{inner if rank else 'else'} = {{\n{limit}\t\t\t\t\t{_paint(color(n, rank))}\n\t\t\t\t}}\n")
-            inner = "else_if"
-        out.append("\t\t\t}\n")
-        word = "else_if"
-    out.append(f"""			else = {{
-				{_paint(NOTHING)}
+            limit = f"\t\t\t\t\t\tlimit = {{ local_var:hearsay_rank = {rank} }}\n" if rank else ""
+            word = "if" if rank == RANKS[0] else "else_if" if rank else "else"
+            out.append(f"\t\t\t\t\t{word} = {{\n{limit}\t\t\t\t\t\t{_paint(color(n, rank))}\n\t\t\t\t\t}}\n")
+        out.append("\t\t\t\t}\n")
+    return "".join(out) + "\t\t\t}\n\t\t}\n"
+
+
+def build_guis() -> str:
+    return HEADER + """# Root = the player. Better Goods Map paints the same baronies, and only when it thinks it has to: hence bgm_painted.
+
+# Gather Intelligence. Each ruler is judged once, however many counties they hold.""" + _painting("map", NOTHING, _reports()) + """
+# Tasks within the realm.""" + _painting("realm", OTHERS, f"\t\tevery_sub_realm_county = {{ {_paint(TARGET)} }}\n") + """
+# Fabricate Claim, as other councillors than the usual one know it.""" + _painting(
+        "abroad", TARGET, f"\t\tevery_sub_realm_county = {{ {_paint(REALM)} }}\n") + """
+# Convince De Jure: next to the realm, and by law part of the player's titles.""" + _painting("de_jure", OTHERS, f"""		every_held_title = {{
+			every_in_de_jure_hierarchy = {{
+				limit = {{
+					tier = tier_county
+					any_neighboring_county = {{ holder ?= {{ OR = {{ this = root target_is_liege_or_above = root }} }} }}
+				}}
+				{_paint(TARGET)}
 			}}
 		}}
-	}}
-	hearsay_intel_forget_goods_map_effect = yes
-}}
-
-# Root = the player.
-hearsay_intel_paint_realm_effect = {{
-	every_county = {{ {_paint(OTHERS)} }}
-	every_realm_county = {{ {_paint(REALM)} }}
-	hearsay_intel_forget_goods_map_effect = yes
-}}
-
-# Better Goods Map paints the same baronies, and only when it thinks it has to.
-hearsay_intel_forget_goods_map_effect = {{
-	if = {{
-		limit = {{ has_global_variable = bgm_painted }}
-		remove_global_variable = bgm_painted
-	}}
-}}
+		every_sub_realm_county = {{ {_paint(REALM)} }}
 """)
-    return "".join(out)
 
 
 def build_mode() -> str:
@@ -105,7 +91,7 @@ def build_mode() -> str:
 
 
 FILES = {
-    "common/scripted_effects/hearsay_intel_map_effects.txt": build_effects,
+    "common/scripted_guis/hearsay_intel_guis.txt": build_guis,
     "gfx/map/map_modes/zz_hearsay_map_modes.txt": build_mode,
 }
 

@@ -30,8 +30,7 @@ class TestIntelMap(unittest.TestCase):
         green, red = gen.color(5, 3), gen.color(1, 3)
         self.assertGreater(green[1], green[0])
         self.assertGreater(red[0], red[1])
-        effect = lint.top_level_blocks(gen.build_effects())["hearsay_intel_paint_map_effect"]
-        self.assertEqual(effect.count("hearsay_intel_paint_county_effect = {"), 22)
+        self.assertEqual(lint.top_level_blocks(gen.build_guis())["hearsay_intel_paint_map"].count("set_title_color"), 21)
 
     def test_values_cover_every_report(self):
         values = lint.top_level_blocks(read("common/script_values/hearsay_intel_values.txt"))
@@ -41,12 +40,15 @@ class TestIntelMap(unittest.TestCase):
 
     def test_picker_paints_and_explains(self):
         window = read("gui/window_council.gui").split('name = "potential_task_location_window"')[1].split("types CouncilWindow")[0]
-        ours = "EqualTo_string( PotentialTaskLocationWindow.GetTaskType.GetName, Localize('task_hearsay_gather_intel') )"
-        self.assertRegex(window, r"name = _show\s+on_start = \"" + re.escape(
-            f"[GetScriptedGui( Select_CString( {ours}, 'hearsay_intel_paint_map', 'hearsay_intel_paint_realm' ) ).Execute("))
-        self.assertRegex(window, re.escape(f'visible = "[{ours}]"') + r'\s+text = "hearsay_intel_map_legend"')
-        guis = lint.top_level_blocks(read("common/scripted_guis/hearsay_intel_guis.txt"))
-        self.assertEqual(set(guis), {"hearsay_intel_paint_map", "hearsay_intel_paint_realm"})
+        start = re.search(r'name = _show\s+on_start = "\[GetScriptedGui\( (.*) \)\.Execute\( GuiScope\.SetRoot\( GetPlayer\.MakeScope', window)[1]
+        name = "EqualTo_string( PotentialTaskLocationWindow.GetTaskType.GetName, Localize('{}') )"
+        pick = re.findall(r"Select_CString\( " + re.escape(name).replace(r"\{\}", r"(\w+)") + r", '(\w+)'", start)
+        self.assertEqual(pick, [("task_hearsay_gather_intel", "hearsay_intel_paint_map"),
+                                ("task_convince_dejure", "hearsay_intel_paint_de_jure"),
+                                ("task_fabricate_claim", "hearsay_intel_paint_abroad")])
+        paintings = [gui for _, gui in pick] + re.findall(r", '(\w+)'(?: \))+$", start)
+        self.assertEqual(sorted(paintings), sorted(lint.top_level_blocks(read("common/scripted_guis/hearsay_intel_guis.txt"))))
+        self.assertRegex(window, re.escape(f'visible = "[{name.format(pick[0][0])}]"') + r'\s+text = "hearsay_intel_map_legend"')
         self.assertIn(" hearsay_intel_map_legend: ", read("localization/english/hearsay_intel_l_english.yml"))
 
     def test_mode_replaces_the_one_of_the_game(self):

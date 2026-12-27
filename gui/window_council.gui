@@ -215,7 +215,7 @@ widget = {
 
 	state = {
 		name = _show
-		on_start = "[GetScriptedGui( Select_CString( EqualTo_string( PotentialTaskLocationWindow.GetTaskType.GetName, Localize('task_hearsay_gather_intel') ), 'hearsay_intel_paint_map', 'hearsay_intel_paint_realm' ) ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+		on_start = "[GetScriptedGui( Select_CString( EqualTo_string( PotentialTaskLocationWindow.GetTaskType.GetName, Localize('task_hearsay_gather_intel') ), 'hearsay_intel_paint_map', Select_CString( EqualTo_string( PotentialTaskLocationWindow.GetTaskType.GetName, Localize('task_convince_dejure') ), 'hearsay_intel_paint_de_jure', Select_CString( EqualTo_string( PotentialTaskLocationWindow.GetTaskType.GetName, Localize('task_fabricate_claim') ), 'hearsay_intel_paint_abroad', 'hearsay_intel_paint_realm' ) ) ) ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
 		using = Animation_FadeIn_Standard
 		# position_x = 0
 	}

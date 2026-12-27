@@ -436,16 +436,21 @@ EDUCATION_SLOTS = [
 ]
 
 # The window for picking a county knows its task only by name.
-PICKING_INTEL = "EqualTo_string( PotentialTaskLocationWindow.GetTaskType.GetName, Localize('task_hearsay_gather_intel') )"
-# Paints the map for it (see tools/gen_intel_map.py) and explains the colors.
+def picking(task: str) -> str:
+    return f"EqualTo_string( PotentialTaskLocationWindow.GetTaskType.GetName, Localize('{task}') )"
+
+
+# It paints the map for its task (tools/gen_intel_map.py), and explains the colors of ours.
+PAINTING = "'hearsay_intel_paint_realm'"
+for _task, _painting in (("task_fabricate_claim", "abroad"), ("task_convince_dejure", "de_jure"), ("task_hearsay_gather_intel", "map")):
+    PAINTING = f"Select_CString( {picking(_task)}, 'hearsay_intel_paint_{_painting}', {PAINTING} )"
 INTEL_MAP = [
     (r'(name = "potential_task_location_window"\s*\n\s*size = \{ 100% 100% \}\n\n\tstate = \{\n\t\tname = _show\n)', 1,
-     "\\1" + f"""\t\ton_start = "[GetScriptedGui( Select_CString( {PICKING_INTEL}, 'hearsay_intel_paint_map', \
-'hearsay_intel_paint_realm' ) ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"\n"""),
+     "\\1" + f"""\t\ton_start = "[GetScriptedGui( {PAINTING} ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"\n"""),
     (r'(text = "COUNCIL_WINDOW_MAP_INSTRUCTION"[^{}]*\{ 50 4 \}\n\t\t\})', 1, "\\1" + f"""
 
 \t\ttext_label_center = {{
-\t\t\tvisible = "[{PICKING_INTEL}]"
+\t\t\tvisible = "[{picking('task_hearsay_gather_intel')}]"
 \t\t\ttext = "hearsay_intel_map_legend"
 \t\t\tparentanchor = hcenter
 \t\t\talign = nobaseline|hcenter
