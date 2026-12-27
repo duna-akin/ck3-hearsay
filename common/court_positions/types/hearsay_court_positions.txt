@@ -17,14 +17,124 @@ hearsay_foreign_agent_court_position = {
 
 	aptitude_level_breakpoints = { 20 40 60 80 }
 
+	# As vanilla does: the skill gives at most 50, so a good spy needs the right nature too.
 	aptitude = {
 		value = 1
 		add = {
 			value = intrigue
 			multiply = 2.5
-			max = 99
+			max = 50
 			desc = court_position_skill_intrigue
 		}
+
+		# Goes unnoticed and lies well
+		if = {
+			limit = { has_trait = deceitful }
+			add = {
+				value = 20
+				desc = court_position_deceitful_trait
+			}
+		}
+		if = {
+			limit = { has_trait = schemer }
+			add = {
+				value = 20
+				desc = court_position_schemer_trait
+			}
+		}
+		if = {
+			limit = { has_trait = shrewd }
+			add = {
+				value = 15
+				desc = court_position_shrewd_trait
+			}
+		}
+		if = {
+			limit = { has_trait = shy }
+			add = {
+				value = 10
+				desc = court_position_shy_trait
+			}
+		}
+		if = {
+			limit = { has_trait = paranoid }
+			add = {
+				value = 10
+				desc = court_position_paranoid_trait
+			}
+		}
+		if = {
+			limit = { has_trait = patient }
+			add = {
+				value = 10
+				desc = court_position_patient_trait
+			}
+		}
+		if = {
+			limit = { has_trait = calm }
+			add = {
+				value = 10
+				desc = court_position_calm_trait
+			}
+		}
+		if = {
+			limit = { has_trait = lifestyle_traveler }
+			add = {
+				value = 10
+				desc = court_position_traveler_trait
+			}
+		}
+
+		# Gives themselves away
+		if = {
+			limit = { has_trait = honest }
+			add = {
+				value = -20
+				desc = court_position_honest_trait
+			}
+		}
+		if = {
+			limit = { has_trait = trusting }
+			add = {
+				value = -15
+				desc = court_position_trusting_trait
+			}
+		}
+		if = {
+			limit = { has_trait = impatient }
+			add = {
+				value = -10
+				desc = court_position_impatient_trait
+			}
+		}
+		if = {
+			limit = { has_trait = wrathful }
+			add = {
+				value = -10
+				desc = court_position_wrathful_trait
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					has_trait = giant
+					has_trait = dwarf
+					has_trait = albino
+					has_trait = scaly
+					has_trait = hunchbacked
+					has_trait = disfigured
+					has_trait = one_eyed
+				}
+			}
+			add = {
+				value = -15
+				desc = hearsay_spy_easily_recognized
+			}
+		}
+
+		add = court_position_aptitude_family_business_value
+		add = court_position_aptitude_high_penalty_value
+		add = general_aptitude_bonus
 	}
 
 	is_shown = {
