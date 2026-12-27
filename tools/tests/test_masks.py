@@ -2,6 +2,7 @@ import os
 import re
 import sys
 import unittest
+from collections import Counter
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -11,6 +12,7 @@ import gen_wealth  # noqa: E402
 import lint  # noqa: E402
 import masks  # noqa: E402
 import playset  # noqa: E402
+import trait_rows  # noqa: E402
 
 ROOT = lint.ROOT
 # GUI types and files that only show people the player always knows.
@@ -24,6 +26,7 @@ OWN_PEOPLE = {
     "gui/window_create_accolade.gui",  # own knights
 }
 TYPE = re.compile(r"^[ \t]*type\s+(\w+)\s*=", re.M)
+DEFINED = re.compile(r'^[ \t]*(type|template)\s+"?(\w+)"?(?:\s*=\s*\w+)?(?:(?:\s*#.*$)?\s*(\{))?', re.M)
 
 
 def left_over(text: str) -> list[int]:
@@ -32,12 +35,14 @@ def left_over(text: str) -> list[int]:
                   if not text[text.rfind("\n", 0, m.start()) + 1:m.start()].lstrip().startswith("#"))
 
 
+def our_files() -> dict:
+    return {p.relative_to(ROOT).as_posix(): p for p in (ROOT / "gui").rglob("*.gui")}
+
+
 def live_leaks() -> list[str]:
     """Over all GUI files as the game sees them; the first definition of a type wins."""
-    files = dict(gen_traits.gui_files())
-    files.update({p.relative_to(ROOT).as_posix(): p for p in (ROOT / "gui").rglob("*.gui")})
     seen, out = {}, []
-    for rel, path in sorted(files.items()):
+    for rel, path in gen_traits.in_load_order({**dict(gen_traits.gui_files()), **our_files()}):
         text = path.read_text(encoding="utf-8-sig", errors="replace")
         types = [(m.start(), m[1]) for m in TYPE.finditer(text)]
         for _, name in types:
@@ -55,22 +60,29 @@ def live_leaks() -> list[str]:
     return out
 
 
+def definitions(path) -> dict[str, Counter]:
+    """The lines of each type and template of a GUI file, without their spaces."""
+    text, out = path.read_text(encoding="utf-8-sig", errors="replace"), {}
+    for m in DEFINED.finditer(text):
+        body = text[m.start():trait_rows._end(text, m.end()) if m[3] else m.end()]
+        out.setdefault(f"{m[1]} {m[2]}", Counter("".join(line.split()) for line in body.splitlines()))
+    return out
+
+
 def shadowed_types() -> list[str]:
-    """Types that our copy of a window changes, while another file defines them first: the change never shows."""
-    files = dict(gen_traits.gui_files())
-    ours = {p.relative_to(ROOT).as_posix(): p for p in (ROOT / "gui").rglob("*.gui")}
-    first = {}
-    for rel, path in sorted({**files, **ours}.items()):
-        for m in TYPE.finditer(path.read_text(encoding="utf-8-sig", errors="replace")):
-            first.setdefault(m[1], rel)
-    out = []
-    for rel, path in ours.items():
-        if rel not in files:
-            continue
-        text, base = (p.read_text(encoding="utf-8-sig", errors="replace") for p in (path, files[rel]))
-        for name in TYPE.findall(text):
-            if first[name] not in ours and gen_traits.extract_type(text, name) != gen_traits.extract_type(base, name):
-                out.append(f"{rel}: {name} comes from {first[name]}")
+    """Types and templates with a change in our copy of a window, while the game uses a definition without it.
+    The first definition counts, in our own files too."""
+    bases = {rel: definitions(p) for rel, p in gen_traits.gui_files()}
+    ours = {rel: definitions(p) for rel, p in our_files().items()}
+    used, out = {}, []
+    for rel, found in gen_traits.in_load_order({**bases, **ours}):
+        for name, lines in found.items():
+            used.setdefault(name, (rel, lines))
+    for rel in sorted(ours.keys() & bases.keys()):
+        for name, lines in ours[rel].items():
+            where, there = used[name]
+            if lines - bases[rel].get(name, Counter()) - there:
+                out.append(f"{rel}: {name} comes from {where}")
     return out
 
 

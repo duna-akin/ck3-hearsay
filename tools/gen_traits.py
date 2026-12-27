@@ -35,12 +35,17 @@ class PatchError(Exception):
 
 
 def gui_files() -> list[tuple[str, pathlib.Path]]:
-    """GUI files as the game sees them: a later mod replaces the same path; then sorted by path."""
+    """GUI files as the game loads them: a later mod replaces the same path."""
     found = {}
     for d in playset.game_and_mod_dirs():
         for f in (d / "gui").rglob("*.gui") if (d / "gui").exists() else []:
             found[f.relative_to(d).as_posix()] = f
-    return sorted(found.items())
+    return in_load_order(found)
+
+
+def in_load_order(files: dict) -> list[tuple]:
+    """By path, but the files of a folder come before its subfolders (seen in gui_warnings.log)."""
+    return sorted(files.items(), key=lambda f: (f[0].split("/")[:-1], f[0]))
 
 
 def extract_type(text: str, name: str) -> str | None:
