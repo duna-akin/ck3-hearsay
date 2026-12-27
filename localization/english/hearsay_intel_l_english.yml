@@ -64,4 +64,4 @@
  hearsay.0033.opening: "[ROOT.Char.GetFirstNameNicknamed],"
  hearsay.0033.desc: "I regret to report that the steward we paid in [hearsay_intel_target.GetShortUINamePossessive] court has vanished, and our silver with him. He never had anything to sell. I will need more coin to replace him.\n\nYours in confidence,\n[hearsay_intel_spymaster.GetFirstName]"
  hearsay.0033.a: "Fools and their money..."
- hearsay_intel_map_legend: "#P Green#!: much to learn   #N Red#!: little left   #weak Grey#!: nothing\nThe stronger the color, the greater the ruler"
+ hearsay_intel_map_legend: "#P Green#!: much to learn   #N Red#!: little left   #medium Grey#!: nothing\nThe stronger the color, the greater the ruler"
