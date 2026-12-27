@@ -342,4 +342,3 @@ python3 tools/gen_loc.py                            # regenerate the skill loc r
 - Military: `maa_share` multiplies before dividing.
 - Military: `top_n` is re-evaluated.
 - Military: possible text clipping in some languages.
-- Intel: the step 3 and 4 bodies in `hearsay_intel_effects.txt` are over-indented (cosmetic).

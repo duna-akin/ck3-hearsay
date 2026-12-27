@@ -95,6 +95,9 @@ class TestIntel(unittest.TestCase):
         self.assertIn("primary_heir", eff)
         self.assertIn(f"max = {MAIN_VASSALS}", eff)
         self.assertIn("order_by = current_military_strength", eff)
+        # Each step is stored and told by the same effect, once its knowledge is there.
+        self.assertEqual(re.findall(r"next_step = (\d) \}.*?hearsay_intel_report_effect = \{ STEP = (\d) \}\s*\}", eff, re.S),
+                         [(str(k), str(k)) for k in range(1, 6)])
 
     def test_steps_skip_missing_people(self):
         t = triggers()

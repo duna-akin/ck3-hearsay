@@ -1,79 +1,60 @@
 ﻿# Gather Intelligence (spymaster task).
 
-# Root = the target. Applies the next useful step, stores it, and tells the player what was learned.
+# Root = the target. Applies the next useful step and tells the player what was learned.
 hearsay_intel_apply_step_effect = {
 	save_scope_as = hearsay_intel_target
 	if = {
 		limit = { hearsay_intel_next_step = 1 }
-		set_variable = { name = hearsay_intel_step value = 1 }
 		hearsay_set_mil_at_least_effect = { LEVEL = 2 }
-		global_var:hearsay_player = {
-			send_interface_toast = {
-				title = hearsay_intel_step_1_toast
-				left_icon = scope:hearsay_intel_target
-			}
-		}
+		hearsay_intel_report_effect = { STEP = 1 }
 	}
 	else_if = {
 		limit = { hearsay_intel_next_step = 2 }
-		set_variable = { name = hearsay_intel_step value = 2 }
 		hearsay_set_cert_at_least_effect = { LEVEL = 3 }
-		global_var:hearsay_player = {
-			send_interface_toast = {
-				title = hearsay_intel_step_2_toast
-				left_icon = scope:hearsay_intel_target
-			}
-		}
+		hearsay_intel_report_effect = { STEP = 2 }
 	}
 	else_if = {
 		limit = { hearsay_intel_next_step = 3 }
-		set_variable = { name = hearsay_intel_step value = 3 }
 		every_councillor = {
+			limit = { hearsay_cert < 3 }
+			hearsay_set_cert_at_least_effect = { LEVEL = 3 }
+		}
+		primary_heir ?= {
+			if = {
 				limit = { hearsay_cert < 3 }
 				hearsay_set_cert_at_least_effect = { LEVEL = 3 }
 			}
-			primary_heir ?= {
-				if = {
-					limit = { hearsay_cert < 3 }
-					hearsay_set_cert_at_least_effect = { LEVEL = 3 }
-				}
-			}
-		global_var:hearsay_player = {
-			send_interface_toast = {
-				title = hearsay_intel_step_3_toast
-				left_icon = scope:hearsay_intel_target
-			}
 		}
+		hearsay_intel_report_effect = { STEP = 3 }
 	}
 	else_if = {
 		limit = { hearsay_intel_next_step = 4 }
-		set_variable = { name = hearsay_intel_step value = 4 }
 		ordered_vassal = {
-				limit = {
-					is_landed = yes
-					hearsay_cert < 3
-				}
-				order_by = current_military_strength
-				max = 5
-				check_range_bounds = no
-				hearsay_set_cert_at_least_effect = { LEVEL = 3 }
+			limit = {
+				is_landed = yes
+				hearsay_cert < 3
 			}
-		global_var:hearsay_player = {
-			send_interface_toast = {
-				title = hearsay_intel_step_4_toast
-				left_icon = scope:hearsay_intel_target
-			}
+			order_by = current_military_strength
+			max = 5
+			check_range_bounds = no
+			hearsay_set_cert_at_least_effect = { LEVEL = 3 }
 		}
+		hearsay_intel_report_effect = { STEP = 4 }
 	}
 	else_if = {
 		limit = { hearsay_intel_next_step = 5 }
-		set_variable = { name = hearsay_intel_step value = 5 }
 		hearsay_set_mil_at_least_effect = { LEVEL = 3 }
-		global_var:hearsay_player = {
-			send_interface_toast = {
-				title = hearsay_intel_step_5_toast
-				left_icon = scope:hearsay_intel_target
-			}
+		hearsay_intel_report_effect = { STEP = 5 }
+	}
+}
+
+# Root = the target. The step is done.
+hearsay_intel_report_effect = {
+	set_variable = { name = hearsay_intel_step value = $STEP$ }
+	global_var:hearsay_player = {
+		send_interface_toast = {
+			title = hearsay_intel_step_$STEP$_toast
+			left_icon = scope:hearsay_intel_target
 		}
 	}
 }
