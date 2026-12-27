@@ -110,6 +110,7 @@ knowledge:
   monthly check.
 - Pace: 15 + spymaster intrigue − ½ × target spymaster intrigue + 2 × spy level per month, minimum 5, out of 100
   per report. The spy level (`hearsay_intel_spy_level`) is 1 + the aptitude level of the Foreign Spy (1–5), 0 with none.
+  A spy who speaks the ruler's language adds 3, one who shares their culture 3 more (`hearsay_intel_spy_blends_in`).
   The progress tooltip breaks this into Base, the councillor's intrigue, and their spymaster's intrigue halved.
 - Discovery: a monthly roll of 5 + target spymaster intrigue/5 − spy level, clamped 1–8%.
   - The live percentage shows in the task tooltip through `SCOPE.ScriptValue('hearsay_intel_catch_pct')`.
@@ -137,7 +138,7 @@ knowledge:
   - player only;
   - only an unlanded courtier of the player, both to be listed and to stay in office;
   - aptitude as vanilla does it: intrigue gives at most 50, traits the rest (deceitful, schemer, shrewd… against honest,
-    trusting… and looks that people remember);
+    trusting, craven… and looks that people remember);
   - uses the vanilla validity trigger and hooks, and vanilla candidate scoring;
   - Translator's sealed-letters icon, copied under our key;
   - shows "Initial Enemy Hostile Scheme Success Chance −2…−10%" and "Chance of discovery while gathering
@@ -235,7 +236,7 @@ knowledge:
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 179 tests
+cd tools && python3 -m unittest discover -s tests   # 180 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)
