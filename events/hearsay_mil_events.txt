@@ -1,6 +1,6 @@
 ﻿namespace = hearsay
 
-# Military reports, triggered from hearsay_mil_report_effect with scope:hearsay_subject (and
+# Military reports, triggered from hearsay_rumor_roll_effect with scope:hearsay_subject (and
 # scope:hearsay_messenger for the letter). Each improves the player's intelligence on that realm.
 
 hearsay.0011 = {

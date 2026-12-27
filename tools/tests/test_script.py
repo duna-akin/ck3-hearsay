@@ -183,15 +183,16 @@ class TestScript(unittest.TestCase):
     def test_roll_shares_budget(self):
         eff = blocks("common/scripted_effects/hearsay_effects.txt")
         roll = eff["hearsay_rumor_roll_effect"]
-        for gate in ("hearsay_rumor_cd", "hearsay_rumor_month", "chance = 20"):
+        for gate in ("hearsay_rumor_cd", "hearsay_rumor_month", "chance = 20", "every_character_war"):
             self.assertIn(gate, roll)
-        self.assertRegex(roll, r"50 = \{\s*trigger = \{ any_in_list = \{ list = hearsay_mil_pool hearsay_mil_candidate_trigger = yes \} \}\s*hearsay_mil_report_effect = yes")
-        self.assertIn("add_to_list = hearsay_mil_pool", roll)
-        self.assertIn("every_character_war", roll)
-        report = eff["hearsay_mil_report_effect"]
-        self.assertIn("days = 90", report)
-        for eid in ("hearsay.0011", "hearsay.0012", "hearsay.0013"):
-            self.assertIn(eid, report)
+        self.assertRegex(roll, r"50 = \{\s*trigger = \{ any_in_list = \{ list = hearsay_report_pool hearsay_mil_candidate_trigger = yes \} \}")
+        # The weekly ticker triggers itself, so it would carry a permanent list, or an earlier subject, for good.
+        self.assertNotIn("add_to_list", roll)
+        for pool, (merchant, traveler, letter) in {"report": (12, 11, 13), "rumor": (1, 2, 3)}.items():
+            self.assertRegex(roll, rf"random_in_list = \{{\s*list = hearsay_{pool}_pool\s*limit = \{{ hearsay_\w+_candidate_trigger = yes \}}\s*"
+                             r"save_scope_as = hearsay_subject\s*root = \{ hearsay_send_rumor_effect = \{ "
+                             rf"MERCHANT = hearsay\.{merchant:04} TRAVELER = hearsay\.{traveler:04} LETTER = hearsay\.{letter:04} \}} \}}")
+        self.assertIn("days = 90", eff["hearsay_send_rumor_effect"])
         trig = blocks("common/scripted_triggers/hearsay_triggers.txt")["hearsay_mil_candidate_trigger"]
         self.assertIn("hearsay_mil_level < 3", trig)
         self.assertIn("is_landed = yes", trig)
