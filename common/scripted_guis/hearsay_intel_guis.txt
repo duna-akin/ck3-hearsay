@@ -1,4 +1,5 @@
-﻿# Root = the player. Colors the map for picking a county (tools/gen_intel_map.py).
+﻿# Root = the player. Color the map for picking a county (tools/gen_intel_map.py): for Gather Intelligence, and for the
+# other tasks that share the map.
 hearsay_intel_paint_map = {
 	scope = character
 
@@ -7,44 +8,10 @@ hearsay_intel_paint_map = {
 	}
 }
 
-# Root = the player, scope:target = the ruler whose window is open. Does what clicking a county does for other tasks.
-hearsay_intel_send = {
+hearsay_intel_paint_realm = {
 	scope = character
-	saved_scopes = { target }
-
-	is_valid = {
-		custom_tooltip = {
-			text = hearsay_intel_send_no_target
-			scope:target = {
-				hearsay_intel_target_trigger = yes
-				any_held_title = {
-					tier = tier_county
-					is_landless_type_title = no
-				}
-			}
-		}
-		custom_tooltip = {
-			text = hearsay_intel_nothing_left
-			scope:target = { hearsay_intel_next_step > 0 }
-		}
-		custom_tooltip = {
-			text = hearsay_intel_send_already
-			NOT = {
-				scope:target = {
-					any_held_title = {
-						tier = tier_county
-						is_target_of_council_task = task_hearsay_gather_intel
-					}
-				}
-			}
-		}
-		custom_tooltip = {
-			text = hearsay_intel_send_no_spymaster
-			exists = cp:councillor_spymaster
-		}
-	}
 
 	effect = {
-		hearsay_intel_send_effect = yes
+		hearsay_intel_paint_realm_effect = yes
 	}
 }

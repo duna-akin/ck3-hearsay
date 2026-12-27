@@ -122,7 +122,18 @@ hearsay_intel_paint_map_effect = {
 			}
 		}
 	}
-	# Better Goods Map paints the same baronies, and only when it thinks it has to.
+	hearsay_intel_forget_goods_map_effect = yes
+}
+
+# Root = the player.
+hearsay_intel_paint_realm_effect = {
+	every_county = { hearsay_intel_paint_county_effect = { R = 205 G = 203 B = 198 } }
+	every_realm_county = { hearsay_intel_paint_county_effect = { R = 95 G = 95 B = 140 } }
+	hearsay_intel_forget_goods_map_effect = yes
+}
+
+# Better Goods Map paints the same baronies, and only when it thinks it has to.
+hearsay_intel_forget_goods_map_effect = {
 	if = {
 		limit = { has_global_variable = bgm_painted }
 		remove_global_variable = bgm_painted

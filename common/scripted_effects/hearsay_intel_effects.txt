@@ -1,35 +1,5 @@
 ﻿# Gather Intelligence (spymaster task).
 
-# Root = the player, scope:target = a ruler. Sends the spymaster to their capital, or to any county they hold.
-hearsay_intel_send_effect = {
-	scope:target = {
-		if = {
-			limit = { capital_county.holder ?= scope:target }
-			capital_county = { save_scope_as = hearsay_intel_county }
-		}
-		else = {
-			random_held_title = {
-				limit = {
-					tier = tier_county
-					is_landless_type_title = no
-				}
-				save_scope_as = hearsay_intel_county
-			}
-		}
-	}
-	cp:councillor_spymaster ?= {
-		# A task that already runs elsewhere is ended first.
-		if = {
-			limit = { is_performing_council_task = task_hearsay_gather_intel }
-			hidden_effect = { start_default_task = yes }
-		}
-		set_council_task = {
-			task_type = task_hearsay_gather_intel
-			target = scope:hearsay_intel_county.title_province
-		}
-	}
-}
-
 # Root = the target. Applies the next useful step, stores it, and tells the player what was learned.
 hearsay_intel_apply_step_effect = {
 	save_scope_as = hearsay_intel_target

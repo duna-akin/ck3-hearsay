@@ -93,7 +93,7 @@ class TestGui(unittest.TestCase):
 
     def test_generated_files_are_the_expected_set(self):
         found = {p.relative_to(ROOT).as_posix() for p in (ROOT / "gui").rglob("*.gui")}
-        self.assertEqual(found - {gen_traits.TYPES_FILE, "gui/hearsay_intel_map.gui"}, EXPECTED)
+        self.assertEqual(found - {gen_traits.TYPES_FILE}, EXPECTED)
         self.assertEqual(set(BASES), EXPECTED)
 
     def test_generated_files_have_no_raw_foreign_strength(self):

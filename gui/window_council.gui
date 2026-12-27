@@ -215,6 +215,7 @@ widget = {
 
 	state = {
 		name = _show
+		on_start = "[GetScriptedGui( Select_CString( EqualTo_string( PotentialTaskLocationWindow.GetTaskType.GetName, Localize('task_hearsay_gather_intel') ), 'hearsay_intel_paint_map', 'hearsay_intel_paint_realm' ) ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
 		using = Animation_FadeIn_Standard
 		# position_x = 0
 	}
@@ -309,6 +310,14 @@ widget = {
 
 		text_label_center = {
 			text = "COUNCIL_WINDOW_MAP_INSTRUCTION"
+			parentanchor = hcenter
+			align = nobaseline|hcenter
+			margin = { 50 4 }
+		}
+
+		text_label_center = {
+			visible = "[EqualTo_string( PotentialTaskLocationWindow.GetTaskType.GetName, Localize('task_hearsay_gather_intel') )]"
+			text = "hearsay_intel_map_legend"
 			parentanchor = hcenter
 			align = nobaseline|hcenter
 			margin = { 50 4 }
@@ -1092,25 +1101,7 @@ types CouncilWindow
 											}
 
 										}
-
-	button = {
-		name = "hearsay_open_intel_map"
-		visible = "[And( ObjectsEqual( GetCouncilTaskType('task_hearsay_gather_intel'), GuiPotentialCouncilTask.GetCouncilTaskType.Self ), GuiPotentialCouncilTask.CanSelect )]"
-		size = { 100% 100% }
-		onclick = "[GetScriptedGui( 'hearsay_intel_paint_map' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-		onclick = "[SetMapMode( 'hearsay_intel_map' )]"
-		onclick = "[GetVariableSystem.Set( 'hearsay_picking', 'yes' )]"
-		onclick = "[CouncilWindow.Close]"
-		using = tooltip_ws
-		tooltipwidget = {
-			council_task_icon_tooltip_widget = {
-				using = DefaultTooltipBackground
-				using = GeneralTooltipSetup
-				alwaystransparent = no
-			}
-		}
-	}
-}
+									}
 
 									widget = {
 										size = { 40 40 }
@@ -1214,18 +1205,7 @@ types CouncilWindow
 						}
 					}
 				}
-
-	button = {
-		name = "hearsay_open_intel_map"
-		visible = "[And( ObjectsEqual( GetCouncilTaskType('task_hearsay_gather_intel'), GuiPotentialCouncilTask.GetCouncilTaskType.Self ), GuiPotentialCouncilTask.CanSelect )]"
-		size = { 100% 100% }
-		onclick = "[GetScriptedGui( 'hearsay_intel_paint_map' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-		onclick = "[SetMapMode( 'hearsay_intel_map' )]"
-		onclick = "[GetVariableSystem.Set( 'hearsay_picking', 'yes' )]"
-		onclick = "[CouncilWindow.Close]"
-		tooltip = "[CouncilTaskType.GetEffectDesc( ActiveCouncilTask.GetScopes )]"
-	}
-}
+			}
 		}
 	}
 	
