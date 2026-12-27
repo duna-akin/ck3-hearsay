@@ -76,6 +76,10 @@ task_hearsay_gather_intel = {
 				trigger = { scope:councillor_liege = { hearsay_intel_has_agent_trigger = yes } }
 				desc = hearsay_intel_side_agent_caught
 			}
+			triggered_desc = {
+				trigger = { scope:councillor_liege = { hearsay_intel_has_agent_trigger = no } }
+				desc = hearsay_intel_side_spymaster_caught
+			}
 		}
 	}
 
@@ -113,6 +117,14 @@ task_hearsay_gather_intel = {
 			add = {
 				value = scope:councillor.intrigue
 				desc = SCALED_COUNCILLOR_INTRIGUE_VALUE
+			}
+			if = {
+				limit = { scope:councillor_liege = { hearsay_intel_has_agent_trigger = yes } }
+				add = {
+					value = scope:councillor_liege.hearsay_intel_spy_level
+					multiply = 2
+					desc = hearsay_intel_progress_spy
+				}
 			}
 			add = {
 				value = hearsay_intel_target_spymaster_intrigue

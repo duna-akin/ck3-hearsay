@@ -1,5 +1,6 @@
 import os
 import pathlib
+import re
 import sys
 import unittest
 
@@ -7,7 +8,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import lint  # noqa: E402
 from hearsay_intel import (  # noqa: E402
-    AGENT_CUTS, CATCH_BASE, CATCH_MAX, CATCH_MIN, MAIN_VASSALS, PROGRESS_BASE, PROGRESS_MIN,
+    AGENT_CUTS, CATCH_BASE, CATCH_MAX, CATCH_MIN, MAIN_VASSALS, PROGRESS_BASE, PROGRESS_MIN, SPY_SPEED,
     catch_pct, monthly_progress, months_per_step,
 )
 
@@ -52,6 +53,8 @@ class TestIntel(unittest.TestCase):
         self.assertLess(months_per_step(20, 10), months_per_step(10, 10))
         self.assertEqual(monthly_progress(10, 10, True), 0)
         self.assertEqual(monthly_progress(0, 40, False), PROGRESS_MIN)
+        self.assertEqual([monthly_progress(10, 10, False, n) for n in (None, 0, 2, 4)], [20, 22, 26, 30])
+        self.assertEqual(monthly_progress(10, 10, True, 4), 0)
 
     def test_catch_chance(self):
         self.assertEqual(catch_pct(None, 10), 7)   # nameless informants
@@ -66,8 +69,10 @@ class TestIntel(unittest.TestCase):
         t = tasks()["task_hearsay_gather_intel"]
         self.assertIn(f"value = {PROGRESS_BASE}", t)
         self.assertIn(f"min = {PROGRESS_MIN}", t)
+        self.assertRegex(t, rf"hearsay_intel_has_agent_trigger = yes \}} \}}\s*add = \{{\s*"
+                            rf"value = scope:councillor_liege\.hearsay_intel_spy_level\s*multiply = {SPY_SPEED}\s*desc = hearsay_intel_progress_spy")
         self.assertIn(f"value = {CATCH_BASE}", body["hearsay_intel_catch_pct"])
-        self.assertIn("add = aptitude:hearsay_foreign_agent_court_position", body["hearsay_intel_agent_cut"])
+        self.assertIn("add = aptitude:hearsay_foreign_agent_court_position", body["hearsay_intel_spy_level"])
         self.assertIn(f"min = {CATCH_MIN}", body["hearsay_intel_catch_pct"])
         self.assertIn(f"max = {CATCH_MAX}", body["hearsay_intel_catch_pct"])
 
@@ -142,7 +147,7 @@ class TestIntel(unittest.TestCase):
                     "hearsay_intel_nothing_left"):
             self.assertIn(f" {key}:", yml)
 
-    # --- Task 4: Foreign Agent and discovery ---
+    # --- Task 4: Foreign Spy and discovery ---
     def test_position_player_only(self):
         p = positions()["hearsay_foreign_agent_court_position"]
         self.assertIn("max_available_positions = 1", p)
@@ -172,8 +177,19 @@ class TestIntel(unittest.TestCase):
         cruel = triggers()["hearsay_intel_cruel_target_trigger"]
         for trait in ("sadistic", "callous", "paranoid", "vengeful", "wrathful"):
             self.assertIn(f"has_trait = {trait}", cruel)
-        for ev in ("hearsay.0021", "hearsay.0022", "hearsay.0023"):
-            self.assertIn(ev, eff)
+        with_spy, without = eff.split("else = {\n\t\tscope:councillor = { save_scope_as = hearsay_intel_agent }")
+        self.assertEqual([re.findall(r"trigger_event = (hearsay\.\d+)", part) for part in (with_spy, without)],
+                         [["hearsay.0022", "hearsay.0023"], ["hearsay.0024", "hearsay.0021"]])
+        ev24 = _blocks("events/hearsay_intel_events.txt")["hearsay.0024"]
+        self.assertIn("imprison = {", ev24)
+        self.assertNotIn("revoke_court_position", ev24)
+        self.assertNotIn("fire_councillor", ev24)
+        self.assertIn("hearsay_disgraced_agent_modifier", _blocks("events/hearsay_intel_events.txt")["hearsay.0021"])
+        yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
+        for ev in ("hearsay.0021", "hearsay.0022", "hearsay.0023", "hearsay.0024"):
+            for part in ("t", "desc", "a"):
+                self.assertIn(f" {ev}.{part}: ", yml)
+        self.assertNotRegex(yml, r"(?i)foreign agent|our agent|your agent")
         ev22 = _blocks("events/hearsay_intel_events.txt")["hearsay.0022"]
         self.assertIn("imprison", ev22)
         self.assertIn("revoke_court_position", ev22)
@@ -238,6 +254,7 @@ class TestIntel(unittest.TestCase):
             self.assertIn(f"hearsay_foreign_agent_discovery_{level}", p)
             line = yml.split(f" hearsay_foreign_agent_discovery_{level}:")[1].splitlines()[0]
             self.assertIn(f"-{cut}%", line)
+            self.assertIn(f"+{SPY_SPEED * cut}#!", line)
         self.assertIn(f"-{AGENT_CUTS[0]}% to -{AGENT_CUTS[-1]}%", yml.split(" hearsay_foreign_agent_discovery_range:")[1].splitlines()[0])
 
     def test_task_flavor_text(self):
@@ -263,19 +280,20 @@ class TestIntel(unittest.TestCase):
         ed = t[t.index("effect_desc = {"):t.index("is_shown = {")]
         for key in ("hearsay_intel_effect_at_100", "hearsay_intel_effect_risk", "hearsay_intel_effect_lying_low",
                     "council_task_possible_side_effects", "hearsay_intel_side_opinion", "hearsay_intel_side_pause",
-                    "hearsay_intel_side_agent_caught"):
+                    "hearsay_intel_side_agent_caught", "hearsay_intel_side_spymaster_caught"):
             self.assertIn(f"desc = {key}", ed)
         for k in range(1, 6):
             self.assertIn(f"desc = hearsay_intel_report_{k}", ed)
         self.assertNotIn("hearsay_intel_cruel_target_trigger", ed)
-        self.assertIn("hearsay_intel_has_agent_trigger = yes", ed)
+        self.assertRegex(ed, r"has_agent_trigger = yes \} \}\s*desc = hearsay_intel_side_agent_caught")
+        self.assertRegex(ed, r"has_agent_trigger = no \} \}\s*desc = hearsay_intel_side_spymaster_caught")
         yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
         self.assertIn("SCOPE.ScriptValue('hearsay_intel_catch_pct')", yml)
         self.assertNotIn("Plant ears", yml)
 
     def test_catch_pct_needs_no_root(self):
         body = values()["hearsay_intel_catch_pct"]
-        self.assertIn("scope:councillor.liege.hearsay_intel_agent_cut", body)
+        self.assertIn("scope:councillor.liege.hearsay_intel_spy_level", body)
         self.assertNotIn("hearsay_intel_has_agent_trigger", body)
 
     # --- skill-based side effects, vanilla style ---

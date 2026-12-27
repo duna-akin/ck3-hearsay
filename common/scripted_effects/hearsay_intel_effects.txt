@@ -78,7 +78,8 @@ hearsay_intel_apply_step_effect = {
 	}
 }
 
-# Root = the player, with scope:county. Our network in the county holder's court was discovered.
+# Root = the player, with scope:county and scope:councillor (our spymaster). Our network in the county holder's court was
+# discovered: the Foreign Spy is caught, or without one the spymaster.
 hearsay_intel_discovered_effect = {
 	scope:county.holder = { save_scope_as = hearsay_intel_target }
 	scope:hearsay_intel_target = {
@@ -93,10 +94,7 @@ hearsay_intel_discovered_effect = {
 		months = 3
 	}
 	if = {
-		limit = { hearsay_intel_has_agent_trigger = no }
-		trigger_event = hearsay.0021
-	}
-	else = {
+		limit = { hearsay_intel_has_agent_trigger = yes }
 		random_court_position_holder = {
 			type = hearsay_foreign_agent_court_position
 			limit = { is_available_adult = yes }
@@ -110,6 +108,18 @@ hearsay_intel_discovered_effect = {
 		}
 		else = {
 			trigger_event = hearsay.0023
+		}
+	}
+	else = {
+		scope:councillor = { save_scope_as = hearsay_intel_agent }
+		if = {
+			limit = {
+				scope:hearsay_intel_target = { hearsay_intel_cruel_target_trigger = yes }
+			}
+			trigger_event = hearsay.0024
+		}
+		else = {
+			trigger_event = hearsay.0021
 		}
 	}
 }

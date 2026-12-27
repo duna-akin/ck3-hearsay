@@ -13,9 +13,9 @@ hearsay_intel_target_spymaster_intrigue = {
 	}
 }
 
-# Root = the player. How much an available Foreign Agent cuts the discovery chance: 1 + their
-# aptitude level (0 terrible .. 4 excellent), so 1-5. 0 with no available agent.
-hearsay_intel_agent_cut = {
+# Root = the player. How good an available Foreign Spy is: 1 + their aptitude level (0 terrible .. 4 excellent),
+# so 1-5. 0 with no available spy. Each level cuts the monthly discovery chance by 1% and adds 2 to the progress.
+hearsay_intel_spy_level = {
 	value = 0
 	every_court_position_holder = {
 		type = hearsay_foreign_agent_court_position
@@ -33,7 +33,7 @@ hearsay_intel_catch_pct = {
 		value = hearsay_intel_target_spymaster_intrigue
 		divide = 5
 	}
-	subtract = scope:councillor.liege.hearsay_intel_agent_cut
+	subtract = scope:councillor.liege.hearsay_intel_spy_level
 	min = 1
 	max = 8
 }

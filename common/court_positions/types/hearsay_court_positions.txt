@@ -1,5 +1,5 @@
-﻿# Foreign Agent: works the player's Gather Intelligence task abroad. Lowers the monthly chance of
-# being discovered (see hearsay_intel_catch_pct) and, by aptitude, guards against enemy schemes.
+﻿# Foreign Spy (the key still says agent, for old saves): works the player's Gather Intelligence task abroad.
+# Speeds it up, lowers the monthly chance of being discovered (see hearsay_intel_spy_level) and, by aptitude, guards against enemy schemes.
 # Player courts only.
 hearsay_foreign_agent_court_position = {
 	sort_order = 249

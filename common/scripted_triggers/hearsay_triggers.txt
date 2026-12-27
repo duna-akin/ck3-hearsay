@@ -61,7 +61,7 @@ hearsay_intel_target_trigger = {
 	hearsay_mil_auto_exact_trigger = no
 }
 
-# Root = the player. A Foreign Agent who can actually work (not imprisoned, away or a child).
+# Root = the player. A Foreign Spy who can actually work (not imprisoned, away or a child).
 hearsay_intel_has_agent_trigger = {
 	any_court_position_holder = {
 		type = hearsay_foreign_agent_court_position
