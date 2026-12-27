@@ -87,7 +87,10 @@ task_hearsay_gather_intel = {
 
 	potential_county = {
 		scope:county = { is_landless_type_title = no }
-		scope:county.holder = { hearsay_intel_target_trigger = yes }
+		custom_tooltip = {
+			text = hearsay_intel_nothing_left
+			scope:county.holder = { hearsay_intel_target_trigger = yes }
+		}
 	}
 
 	valid_county = {
