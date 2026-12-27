@@ -2467,17 +2467,19 @@ widget = {
 																}
 															}
 														}
-														fixedgridbox = {
+														dynamicgridbox = {
+ignoreinvisible = yes
 															name = "traits_grid"
 															datamodel = "[Character.GetTraitsForCharacter]"
 															flipdirection = yes
 															size = { 150 35 }
-															addcolumn = 30
-															addrow = 35
 															maxhorizontalslots = 5
 															maxverticalslots = 1
 															item = {
-																widget = {
+widget = {
+size = { 30 35 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+widget = {
 																	visible = "[Trait.IsValid]"
 																	size = { 35 35 }
 																	icon_trait = {
@@ -2496,7 +2498,8 @@ widget = {
 																		}
 																	}
 																}
-															}
+}
+}
 														}
 														expand = {}
 													}
@@ -3098,17 +3101,19 @@ widget = {
 																}
 															}
 														}
-														fixedgridbox = {
+														dynamicgridbox = {
+ignoreinvisible = yes
 															name = "traits_grid"
 															datamodel = "[Character.GetTraitsForCharacter]"
 															flipdirection = yes
 															size = { 150 35 }
-															addcolumn = 30
-															addrow = 35
 															maxhorizontalslots = 5
 															maxverticalslots = 1
 															item = {
-																widget = {
+widget = {
+size = { 30 35 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+widget = {
 																	visible = "[Trait.IsValid]"
 																	size = { 35 35 }
 																	icon_trait = {
@@ -3127,7 +3132,8 @@ widget = {
 																		}
 																	}
 																}
-															}
+}
+}
 														}
 														expand = {}
 													}
@@ -3729,17 +3735,19 @@ widget = {
 																}
 															}
 														}
-														fixedgridbox = {
+														dynamicgridbox = {
+ignoreinvisible = yes
 															name = "traits_grid"
 															datamodel = "[Character.GetTraitsForCharacter]"
 															flipdirection = yes
 															size = { 150 35 }
-															addcolumn = 30
-															addrow = 35
 															maxhorizontalslots = 5
 															maxverticalslots = 1
 															item = {
-																widget = {
+widget = {
+size = { 30 35 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+widget = {
 																	visible = "[Trait.IsValid]"
 																	size = { 35 35 }
 																	icon_trait = {
@@ -3758,7 +3766,8 @@ widget = {
 																		}
 																	}
 																}
-															}
+}
+}
 														}
 														expand = {}
 													}

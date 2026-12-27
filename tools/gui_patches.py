@@ -8,6 +8,7 @@ import pathlib
 import re
 
 import masks
+from trait_rows import close_gaps
 from gen_sort import CHUNK, SKILLS, SORTED
 
 
@@ -428,29 +429,53 @@ def box(who: str):
 
 PICKED = "CharacterListItem.GetCharacter"
 CLAIMANT = "Character"  # the row's datacontext
+# A "?" here would tell which education they have.
+EDUCATION_SLOTS = [
+    (r'visible = "\[Character\.HasTrait\( Trait\.Self \)\]"', 2,
+     f'visible = "[And( Character.HasTrait( Trait.Self ), StringIsEmpty( {_VEIL} ) )]"'),
+]
+
 PATCHES = {
     # Windows that print true values of people who may be strangers.
     "gui/00_esr_portrait_opinion.gui": [masked],  # the player's own opinion, next to a portrait
     "gui/multie_window.gui": [masked],
     "gui/shared/cooltip.gui": [masked],  # a template: the hover text of an army
     "gui/shared/RewReg_cooltip.gui": [masked],  # opinions of a liege or regent
-    "gui/sotc_curia_window.gui": [masked],
+    "gui/sotc_curia_window.gui": [masked, close_gaps],
     "gui/window_intrigue_potential_faction_member.gui": [masked],
     "gui/window_accolade.gui": [masked],
     "gui/window_domicile.gui": [masked],  # the estate or camp of anyone
-    "gui/window_migration.gui": [masked],
+    "gui/window_migration.gui": [masked, close_gaps],
     "gui/window_title.gui": [masked] + [
         (r'(name = "holder_treasury"[^{}]*?max_width = 70)', 1, r"\1\n\tfontsize_min = 10"),
     ],
-    "gui/window_army.gui": [masked],
+    "gui/window_army.gui": [masked, close_gaps],
     "gui/window_battle_summary.gui": [masked],
-    "gui/window_combat.gui": [masked],
-    "gui/window_ledger.gui": [masked] + [
+    "gui/window_combat.gui": [masked, close_gaps],
+    "gui/window_ledger.gui": [masked, close_gaps] + EDUCATION_SLOTS + [
         (rf'hbox_soldiers_and_quality_ledger = \{{(?=\s*\n\s*datacontext = "\[LedgerWarItem\.Get{side.title()}Composition\]")', 1,
          estimate_text(f"Not( {side_exact('War', side)} )", side_range("War", side)).replace("\tlayoutpolicy_vertical = expanding\n", "")  # level with the shield
          + f'\\g<0>\n\tvisible = "[{side_exact("War", side)}]"')
         for side in ("attackers", "defenders")
+    ] + [
+        # A word such as "Modest" would touch the monthly balance beside it.
+        (r'(?<=text = "\[Character\.Custom\(\'HearsayTreasuryAmount\'\)\]"\n)(\t+)(?=default_format = "#clickable")', 1,
+         r"\1margin_right = 6\n\1fontsize_min = 10\n\1"),
     ],
+    # Only the rows of traits.
+    **{f"gui/{name}.gui": [close_gaps] for name in (
+        "00_sotc_story_list",
+        "window_activity_guest_list",
+        "window_appoint_tax_collector",
+        "window_army_select_commander",
+        "window_court_position_appoint",
+        "window_hired_troops_detail",
+        "window_organization",
+        "window_situation_list",
+        "window_title_election",
+        "window_trade",
+        "window_travel_planner",
+    )},
     "gui/window_ghw.gui": [
         (r'hbox_soldiers_and_quality_small = \{(?=\s*\n\s*datacontext = "\[GreatHolyWarWindow)', 2, box("Character")),
     ],
@@ -469,8 +494,8 @@ PATCHES = {
     ],
     "gui/window_character_finder.gui": FINDER,
     "gui/interaction_marriage.gui": MARRIAGE,
-    "gui/interaction_concubine.gui": CONCUBINE,
-    "gui/interaction_templates.gui": CHOSEN_ROW + [
+    "gui/interaction_concubine.gui": CONCUBINE + [close_gaps],
+    "gui/interaction_templates.gui": CHOSEN_ROW + [close_gaps] + [
         # The strength of whoever is picked, as when calling an ally to war.
         (r'visible = "\[CharacterInteractionConfirmationWindow\.GetInteraction\.ShowsMilitaryStrength\]"(?=\s*\n\s*datacontext)', 1,
          f'visible = "[And( CharacterInteractionConfirmationWindow.GetInteraction.ShowsMilitaryStrength, {lvl(PICKED)} )]"'),
@@ -479,9 +504,10 @@ PATCHES = {
             f"{PICKED}.Custom('HearsayMilStrength')", f"{PICKED}.Custom('HearsayMilQuality')")),
     ],
     # our path: (base mod hint for humans, patches)
-    "gui/window_character.gui": CHARACTER_WINDOW + TRAIT_NAMES + [masked],
+    "gui/window_character.gui": CHARACTER_WINDOW + TRAIT_NAMES + [masked, close_gaps],
     "gui/more_family_relations_window_character.gui": CHARACTER_WINDOW + [masked],
     "gui/shared/lists.gui": [
+        close_gaps,
         (r'text = "\[Character\.GetCurrentMilitaryStrength\]"(\s*\n\s*)tooltip = "\[CharacterListItem\.GetMilitaryStrengthTooltip\]"', 1,
          "text = \"[Character.Custom('HearsayMilStrength')]\"\\1tooltip = \"[Select_CString( "
          + lvl("Character") + ", CharacterListItem.GetMilitaryStrengthTooltip, Character.Custom('HearsayMilQuality') )]\""),
@@ -499,6 +525,7 @@ PATCHES = {
         (r"declare_war_progressbar = \{\}", 1, f'declare_war_progressbar = {{ visible = "[{DW_EXACT}]" }}'),
     ],
     "gui/window_war_overview.gui": [
+        close_gaps,
         guard_box(r"WarOverviewWindow\.GetLeftSideComposition", LEFT_EXACT,
                   estimate_text(f"Not( {LEFT_EXACT} )", LEFT_RANGE, margin_left=7)),  # in line with the label above
         guard_box(r"WarOverviewWindow\.GetRightSideComposition", RIGHT_EXACT,

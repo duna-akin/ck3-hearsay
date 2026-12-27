@@ -3633,18 +3633,20 @@ types WarOverView
 
 								# Traits
 
-								fixedgridbox = {
+								dynamicgridbox = {
+ignoreinvisible = yes
 									name = "traits_grid"
 									datamodel = "[CharacterListItem.GetTraits]"
 									flipdirection = yes
 									size = { 150 60 }
-									addcolumn = 30
-									addrow = 45
 									maxhorizontalslots = 8
 									maxverticalslots = 1
 
 									item = {
-										container = {
+widget = {
+size = { 30 45 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+container = {
 											visible = "[Trait.IsValid]"
 
 											icon_trait = {
@@ -3664,7 +3666,8 @@ types WarOverView
 												}
 											}
 										}
-									}
+}
+}
 								}
 
 								block "bottom_middle_box" {

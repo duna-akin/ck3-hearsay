@@ -2,6 +2,588 @@
 # Whole GUI types with small edits; the first definition of a type wins.
 types HearsayTypes
 {
+# hbox_traits_list from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3856221484/gui/shared/00_edu_qol_traits.gui
+type hbox_traits_list = hbox
+	{
+		layoutpolicy_horizontal = expanding
+
+		widget = {
+			layoutpolicy_horizontal = expanding
+			size = { 0 55 }
+
+			hbox = {
+				name = "3_personality_traits"
+				visible = "[LessThanOrEqualTo_int32(GetDataModelSize(TraitArrays.GetPersonalityTraits), '(int32)3')]"
+
+				fixedgridbox = {
+					name = "personality_traits"
+					datamodel = "[TraitArrays.GetPersonalityTraits]"
+					flipdirection = yes
+					addcolumn = 54
+					addrow = 55
+					maxhorizontalslots = 3
+
+					item = {
+						icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 55 55 }
+							}
+						}
+					}
+				}
+
+				hbox = {
+					visible = "[GreaterThan_int32( Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)0' )]"
+					layoutpolicy_vertical = expanding
+					margin = { 5 10 }
+
+					divider_light = {
+						layoutpolicy_vertical = expanding
+					}
+				}
+
+				dynamicgridbox = {
+ignoreinvisible = yes
+					name = "traits_big"
+					datamodel = "[TraitArrays.GetTraits]"
+					visible = "[LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)5')]"
+					flipdirection = yes
+					maxhorizontalslots = 5
+					maxverticalslots = 1
+
+					item = {
+widget = {
+size = { 52 55 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 55 55 }
+							}
+						}
+}
+}
+				}
+
+				dynamicgridbox = {
+ignoreinvisible = yes
+					name = "traits_medium"
+					datamodel = "[TraitArrays.GetTraits]"
+					visible = "[And(GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)5'), LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)7'))]"
+					flipdirection = yes
+					maxhorizontalslots = 7
+					maxverticalslots = 1
+
+					item = {
+widget = {
+size = { 37 40 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 40 40 }
+							}
+
+							blockoverride "glow_radius"
+							{
+								glow_radius = 4
+							}
+						}
+}
+}
+				}
+
+				dynamicgridbox = {
+ignoreinvisible = yes
+					name = "traits_small"
+					datamodel = "[TraitArrays.GetTraits]"
+					visible = "[And(GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)7'), LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)9'))]"
+					flipdirection = yes
+					maxhorizontalslots = 9
+					maxverticalslots = 1
+
+					item = {
+widget = {
+size = { 29 29 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 29 29 }
+							}
+
+							blockoverride "glow_radius"
+							{
+								glow_radius = 3
+							}
+						}
+}
+}
+				}
+
+				dynamicgridbox = {
+ignoreinvisible = yes
+					name = "traits_tiny"
+					datamodel = "[TraitArrays.GetTraits]"
+					visible = "[GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)9')]"
+					flipdirection = yes
+					maxhorizontalslots = 11
+					datamodel_wrap = 11
+					maxverticalslots = 2
+
+					item = {
+widget = {
+size = { 24 25 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 25 25 }
+							}
+
+							blockoverride "glow_radius"
+							{
+								glow_radius = 2
+							}
+						}
+}
+}
+				}
+
+				edu_qol_ghost_triplet_panel = {}
+
+				expand = {}
+			}
+
+			hbox = {
+				name = "4_personality_traits"
+				visible = "[GreaterThan_int32(GetDataModelSize(TraitArrays.GetPersonalityTraits), '(int32)3')]"
+
+				fixedgridbox = {
+					name = "personality_traits"
+					datamodel = "[TraitArrays.GetPersonalityTraits]"
+					flipdirection = yes
+					addcolumn = 54
+					addrow = 55
+					maxhorizontalslots = 4
+
+					item = {
+						icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 55 55 }
+							}
+						}
+					}
+				}
+
+				hbox = {
+					visible = "[GreaterThan_int32( Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)0' )]"
+					layoutpolicy_vertical = expanding
+					margin = { 5 10 }
+
+					divider_light = {
+						layoutpolicy_vertical = expanding
+					}
+				}
+
+				dynamicgridbox = {
+ignoreinvisible = yes
+					name = "traits_big"
+					datamodel = "[TraitArrays.GetTraits]"
+					visible = "[LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)4')]"
+					flipdirection = yes
+					maxhorizontalslots = 5
+					maxverticalslots = 1
+
+					item = {
+widget = {
+size = { 52 55 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 55 55 }
+							}
+						}
+}
+}
+				}
+
+				dynamicgridbox = {
+ignoreinvisible = yes
+					name = "traits_medium"
+					datamodel = "[TraitArrays.GetTraits]"
+					visible = "[And(GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)4'), LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)6'))]"
+					flipdirection = yes
+					maxhorizontalslots = 7
+					maxverticalslots = 1
+
+					item = {
+widget = {
+size = { 35 40 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 38 38 }
+							}
+
+							blockoverride "glow_radius"
+							{
+								glow_radius = 4
+							}
+						}
+}
+}
+				}
+
+				dynamicgridbox = {
+ignoreinvisible = yes
+					name = "traits_small"
+					datamodel = "[TraitArrays.GetTraits]"
+					visible = "[And(GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)6'), LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)8'))]"
+					flipdirection = yes
+					maxhorizontalslots = 8
+					maxverticalslots = 1
+
+					item = {
+widget = {
+size = { 26 29 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 29 29 }
+							}
+
+							blockoverride "glow_radius"
+							{
+								glow_radius = 3
+							}
+						}
+}
+}
+				}
+
+				dynamicgridbox = {
+ignoreinvisible = yes
+					name = "traits_tiny"
+					datamodel = "[TraitArrays.GetTraits]"
+					visible = "[GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)8')]"
+					flipdirection = yes
+					maxhorizontalslots = 8
+					datamodel_wrap = 8
+					maxverticalslots = 2
+
+					item = {
+widget = {
+size = { 25 25 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 25 25 }
+							}
+
+							blockoverride "glow_radius"
+							{
+								glow_radius = 2
+							}
+						}
+}
+}
+				}
+
+				expand = {}
+			}
+		}
+		expand = {}
+	}
+# hbox_traits_list_small from /home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/lists.gui
+type hbox_traits_list_small = hbox
+	{
+		layoutpolicy_horizontal = expanding
+
+		widget = {
+			layoutpolicy_horizontal = expanding
+			size = { 0 55 }
+
+			hbox = {
+				name = "3_personality_traits"
+				visible = "[LessThanOrEqualTo_int32(GetDataModelSize(TraitArrays.GetPersonalityTraits), '(int32)3')]"
+
+				fixedgridbox = {
+					name = "personality_traits"
+					datamodel = "[TraitArrays.GetPersonalityTraits]"
+					flipdirection = yes
+					addcolumn = 54
+					addrow = 55
+					maxhorizontalslots = 3
+
+					item = {
+						icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 55 55 }
+							}
+						}
+					}
+				}
+
+				hbox = {
+					visible = "[GreaterThan_int32( Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)0' )]"
+					layoutpolicy_vertical = expanding
+					margin = { 5 10 }
+
+					divider_light = {
+						layoutpolicy_vertical = expanding
+					}
+				}
+
+				dynamicgridbox = {
+ignoreinvisible = yes
+					name = "traits_big"
+					datamodel = "[TraitArrays.GetTraits]"
+					visible = "[LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)4')]"
+					flipdirection = yes
+					maxhorizontalslots = 4
+					maxverticalslots = 1
+
+					item = {
+widget = {
+size = { 39 40 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 40 40 }
+							}
+						}
+}
+}
+				}
+
+				dynamicgridbox = {
+ignoreinvisible = yes
+					name = "traits_small"
+					datamodel = "[TraitArrays.GetTraits]"
+					visible = "[And(GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)4'), LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)6'))]"
+					flipdirection = yes
+					maxhorizontalslots = 6
+					maxverticalslots = 1
+
+					item = {
+widget = {
+size = { 28 29 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 29 29 }
+							}
+
+							blockoverride "glow_radius"
+							{
+								glow_radius = 3
+							}
+						}
+}
+}
+				}
+
+				dynamicgridbox = {
+ignoreinvisible = yes
+					name = "traits_tiny"
+					datamodel = "[TraitArrays.GetTraits]"
+					visible = "[GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)6')]"
+					flipdirection = yes
+					maxhorizontalslots = 7
+					datamodel_wrap = 7
+					maxverticalslots = 2
+
+					item = {
+widget = {
+size = { 24 25 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 25 25 }
+							}
+
+							blockoverride "glow_radius"
+							{
+								glow_radius = 2
+							}
+						}
+}
+}
+				}
+
+				expand = {}
+			}
+
+			hbox = {
+				name = "4_personality_traits"
+				visible = "[GreaterThan_int32(GetDataModelSize(TraitArrays.GetPersonalityTraits), '(int32)3')]"
+
+				fixedgridbox = {
+					name = "personality_traits"
+					datamodel = "[TraitArrays.GetPersonalityTraits]"
+					flipdirection = yes
+					addcolumn = 54
+					addrow = 55
+					maxhorizontalslots = 4
+
+					item = {
+						icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 55 55 }
+							}
+						}
+					}
+				}
+
+				hbox = {
+					visible = "[GreaterThan_int32( Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)0' )]"
+					layoutpolicy_vertical = expanding
+					margin = { 5 10 }
+
+					divider_light = {
+						layoutpolicy_vertical = expanding
+					}
+				}
+
+				dynamicgridbox = {
+ignoreinvisible = yes
+					name = "traits_big"
+					datamodel = "[TraitArrays.GetTraits]"
+					visible = "[LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)4')]"
+					flipdirection = yes
+					maxhorizontalslots = 4
+					maxverticalslots = 1
+
+					item = {
+widget = {
+size = { 39 40 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 40 40 }
+							}
+						}
+}
+}
+				}
+
+				dynamicgridbox = {
+ignoreinvisible = yes
+					name = "traits_small"
+					datamodel = "[TraitArrays.GetTraits]"
+					visible = "[And(GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)4'), LessThanOrEqualTo_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)6'))]"
+					flipdirection = yes
+					maxhorizontalslots = 6
+					maxverticalslots = 1
+
+					item = {
+widget = {
+size = { 28 29 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 29 29 }
+							}
+
+							blockoverride "glow_radius"
+							{
+								glow_radius = 3
+							}
+						}
+}
+}
+				}
+
+				dynamicgridbox = {
+ignoreinvisible = yes
+					name = "traits_tiny"
+					datamodel = "[TraitArrays.GetTraits]"
+					visible = "[GreaterThan_int32(Select_int32( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), GetDataModelSize(TraitArrays.GetTraits), FixedPointToInt( Character.MakeScope.ScriptValue('hearsay_traits_shown') ) ), '(int32)6')]"
+					flipdirection = yes
+					maxhorizontalslots = 6
+					datamodel_wrap = 6
+					maxverticalslots = 2
+
+					item = {
+widget = {
+size = { 24 25 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+icon_trait = {
+							blockoverride "icon_size"
+							{
+								size = { 25 25 }
+							}
+
+							blockoverride "glow_radius"
+							{
+								glow_radius = 2
+							}
+						}
+}
+}
+				}
+
+				expand = {}
+			}
+		}
+		expand = {}
+	}
+# fixedgrid_traits_list from /home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/lists.gui
+type fixedgrid_traits_list = dynamicgridbox {
+ignoreinvisible = yes
+		datamodel = "[CharacterListItem.GetTraits]"
+		flipdirection = yes
+		size = { 150 35 }
+		block "horizontal_slots"
+		{
+			maxhorizontalslots = 8
+		}
+		maxverticalslots = 1
+		
+		item = {
+widget = {
+size = { 30 35 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+widget = {
+				visible = "[Trait.IsValid]"
+				size = { 35 35 }
+				
+				icon_trait = {
+					parentanchor = center
+					
+					blockoverride "icon_size"
+					{
+						size = { 30 30 }
+					}
+					
+					blockoverride "tooltip_placement"
+					{
+						using = tooltip_se
+					}
+					
+					blockoverride "glow_radius"
+					{
+						glow_radius = 3
+					}
+				}
+			}
+}
+}
+	}
 # edu_qol_adult_guardian_badge from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3856221484/gui/00_edu_qol_character.gui
 type edu_qol_adult_guardian_badge = hbox
 	{
@@ -1920,25 +2502,26 @@ type widget_character_list_item_finder = widget {
 											hbox = {
 												layoutpolicy_horizontal = expanding
 
-												fixedgridbox = {
+												dynamicgridbox = {
+ignoreinvisible = yes
 													name = "traits_grid"
 													datamodel = "[CharacterListItem.GetTraits]"
-													datamodel_reuse_widgets = yes
 													flipdirection = yes
 													layoutpolicy_horizontal = expanding
 													layoutpolicy_vertical = expanding
-													addcolumn = 30
-													addrow = 28
 
 													block "gridbox_items"
 													{
-														min_width = 210
+														minimumsize = { 210 -1 }
 														datamodel_wrap = 7
 														maxverticalslots = 2
 													}
 
 													item = {
-														icon_trait = {
+widget = {
+size = { 30 28 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+icon_trait = {
 															visible = "[Trait.IsValid]"
 
 															blockoverride "icon_size"
@@ -1956,7 +2539,8 @@ type widget_character_list_item_finder = widget {
 																glow_radius = 3
 															}
 														}
-													}
+}
+}
 												}
 											}
 										}
@@ -2050,7 +2634,7 @@ type icon_trait = container
 
 		container = {
 	name = "hearsay_unknown_trait"
-	block "hearsay_trait_unknown" { visible = "[Not( StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitVeil') ) )]" }
+	block "hearsay_trait_unknown" { visible = "[And( Not( StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitVeil') ) ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') ) )]" }
 	alwaystransparent = yes
 	tooltip = "[GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitVeil')]"
 	block "tooltip_placement"

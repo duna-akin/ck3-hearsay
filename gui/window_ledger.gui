@@ -6127,7 +6127,7 @@ hbox_soldiers_and_quality_ledger = {
 					widget = {
 						size = { 30 30 }
 						datacontext = "[Character.GetTraitFromGroup( GetTraitGroup('education_stewardship') )]"
-						visible = "[Character.HasTrait( Trait.Self )]"
+						visible = "[And( Character.HasTrait( Trait.Self ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitVeil') ) )]"
 						icon_trait = {
 							blockoverride "icon_size" {
 								size = { 30 30 }
@@ -6252,6 +6252,8 @@ hbox_soldiers_and_quality_ledger = {
 					text_ledger = {
 						size = { @num5 20 }
 						text = "[Character.Custom('HearsayTreasuryAmount')]"
+						margin_right = 6
+						fontsize_min = 10
 						default_format = "#clickable"
 					}
 
@@ -6308,7 +6310,7 @@ hbox_soldiers_and_quality_ledger = {
 					widget = {
 						size = { 30 30 }
 						datacontext = "[Character.GetTraitFromGroup( GetTraitGroup('education_martial') )]"
-						visible = "[Character.HasTrait( Trait.Self )]"
+						visible = "[And( Character.HasTrait( Trait.Self ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitVeil') ) )]"
 						icon_trait = {
 							blockoverride "icon_size" {
 								size = { 30 30 }
@@ -6321,18 +6323,19 @@ hbox_soldiers_and_quality_ledger = {
 						block "no_sort" {
 							blockoverride "trait_glow" {}
 							overlappingitembox = {
+ignoreinvisible = yes
 								parentanchor = vcenter
 								size = { 100% 30 }
 								datacontext = "[LedgerCharacterItem.GetTraitArrays]"
 								datamodel = "[TraitArrays.GetTraits]"
 								item = {
-									icon_trait = {
-										visible = "[Trait.HasFlag('commander_trait_flag')]"
+icon_trait = {
+										visible = "[And( Trait.HasFlag('commander_trait_flag'), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') ) )]"
 										blockoverride "icon_size" {
 											size = { 30 30 }
 										}
 									}
-								}
+}
 							}
 						}
 					}

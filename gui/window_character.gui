@@ -4508,16 +4508,18 @@ window = {
 						text = "TRAITS"
 					}
 
-					fixedgridbox = {
+					dynamicgridbox = {
+ignoreinvisible = yes
 						name = "traits_grid"
 						datamodel = "[TraitArrays.GetTraits]"
-						addcolumn = 90
-						addrow = 105
 						flipdirection = yes
 						datamodel_wrap = 6
 
 						item = {
-							widget = {
+widget = {
+size = { 90 105 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+widget = {
 								size = { 90 105 }
 								icon_trait = {
 									parentanchor = top|hcenter
@@ -4538,7 +4540,8 @@ window = {
 									}
 								}
 							}
-						}
+}
+}
 					}
 				}
 			}

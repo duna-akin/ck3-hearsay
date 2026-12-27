@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import gen_traits  # noqa: E402
 import lint  # noqa: E402
 import playset  # noqa: E402
+import trait_rows  # noqa: E402
 from hearsay_traits import RUMORS  # noqa: E402
 
 ROOT = lint.ROOT
@@ -70,6 +71,57 @@ class TestTraits(unittest.TestCase):
                                    rf"hearsay_cert < {need}\s*\}}\s*localization_key = hearsay_veil_{layer}\b")
         self.assertRegex(body, r"fallback = yes\s+localization_key = hearsay_veil_none")
         self.assertIn(' hearsay_veil_none: ""', read("localization/english/hearsay_traits_l_english.yml"))
+
+    def test_only_personality_and_education_keep_a_question_mark(self):
+        loc = blocks("common/customizable_localization/hearsay_trait_loc.txt")
+        gone, veil = (re.findall(r"hearsay_trait_(\w+)_trigger = yes.*?hearsay_cert < (\d)", loc[n], re.S)
+                      for n in ("HearsayTraitGone", "HearsayTraitVeil"))
+        self.assertEqual(gone, veil)
+        self.assertEqual(re.findall(r"has_trait_category = (\w+)", loc["HearsayTraitGone"]),
+                         ["personality", "childhood", "education"])
+
+    def test_size_of_the_row_counts_only_drawn_traits(self):
+        value = blocks("common/script_values/hearsay_values.txt")["hearsay_traits_shown"]
+        named = [t for n in ("nature", "upbringing") for t in re.findall(r"this = trait:(\w+)", self.layers[n])]
+        self.assertEqual(re.findall(r"has_trait = (\w+)", value), named)
+        text = read(gen_traits.TYPES_FILE)
+        for name in ("hbox_traits_list", "hbox_traits_list_small"):
+            row = gen_traits.extract_type(text, name)
+            self.assertNotIn("GetDataModelSize(TraitArrays.GetTraits)", row.replace(trait_rows.SHOWN, ""))
+            self.assertNotIn("IsDataModelEmpty( TraitArrays.GetTraits )", row)
+
+    def test_no_row_of_traits_leaves_a_gap(self):
+        for rel, path in gen_traits.gui_files():
+            if any(w in rel for w in ("multiplayer_lobby", "ruler_designer")):
+                continue
+            ours = ROOT / rel
+            text = (ours if ours.exists() else path).read_text(encoding="utf-8-sig", errors="replace")
+            for m in re.finditer(r"\bfixedgridbox = \{", text):
+                body = text[m.end():trait_rows._end(text, m.end())]
+                if "icon_trait" in body and re.search(rf'datamodel = "\[{trait_rows.MODELS}\]"', trait_rows._direct(body)):
+                    # An unpatched type may remain only where ours, defined first, replaces it.
+                    self.assertIn("edu_qol_traits", rel, f"{rel}: {text[:m.start()].count(chr(10)) + 1}")
+
+    def test_closing_gaps(self):
+        row = trait_rows.close_gaps("""fixedgridbox = {
+	datamodel = "[TraitArrays.GetTraits]"
+	addcolumn = 30
+	addrow = 28
+	item = { icon_trait = { visible = "[Trait.IsValid]" } }
+}
+hbox = {
+	datamodel = "[CharacterListItem.GetTraits]"
+	item = { icon_trait = { visible = "[Trait.IsValid]" blockoverride "x" { visible = no } } }
+}""")
+        self.assertNotIn("fixedgridbox", row)
+        self.assertNotIn("addcolumn", row)
+        self.assertIn("size = { 30 28 }", row)
+        self.assertEqual(row.count("ignoreinvisible = yes"), 2)
+        self.assertIn(f'visible = "[And( Trait.IsValid, {trait_rows.DRAWN} )]"', row)
+        self.assertEqual(row.count("{"), row.count("}"))
+
+    def test_ledger_does_not_tell_the_kind_of_education(self):
+        self.assertNotIn('visible = "[Character.HasTrait( Trait.Self )]"', read("gui/window_ledger.gui"))
 
     def test_custom_loc_keys_defined(self):
         defined = set()

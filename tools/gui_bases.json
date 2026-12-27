@@ -3,6 +3,10 @@
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3832951727/gui/00_esr_portrait_opinion.gui",
     "sha256": "75bc34cd278594741b978d2e9caadb15fc6b7e9c997f7dae1fce6bffe544aead"
   },
+  "gui/00_sotc_story_list.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3827420629/gui/00_sotc_story_list.gui",
+    "sha256": "664e9e14ae232acc530f75bfddcd27c83bf0a2cf98a8da043785cb1ac3e254b4"
+  },
   "gui/interaction_concubine.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/interaction_concubine.gui",
     "sha256": "2170e9bdfe96f841abf43248eb46d44ddccd85b174a53742c256460b98a323c2"
@@ -47,9 +51,21 @@
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2712590542/gui/window_accolade.gui",
     "sha256": "89ecf0d19a5d154720047842e8971683c8588e03c9484ad76fe7e010656cbd26"
   },
+  "gui/window_activity_guest_list.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_activity_guest_list.gui",
+    "sha256": "6ddeae9b30822da0be73b55a9f6d725f7e0a1187a8166899722661e14e53b9ce"
+  },
+  "gui/window_appoint_tax_collector.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_appoint_tax_collector.gui",
+    "sha256": "5130c8db17311cbdc951cf151a1b7a5c37bdee3ed0357fc165f7c40c4da457e4"
+  },
   "gui/window_army.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3836988455/gui/window_army.gui",
     "sha256": "c1f772d2fcd62ff42512e3fa52b40cc08919dab59808f51aebd53b534b1ff1ab"
+  },
+  "gui/window_army_select_commander.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3836988455/gui/window_army_select_commander.gui",
+    "sha256": "f54d9ec294af1c0b16ac1cdbf0a52003395e3f347636c71f7ba875dd28325e7c"
   },
   "gui/window_artifact_details.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_artifact_details.gui",
@@ -71,6 +87,10 @@
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_combat.gui",
     "sha256": "a6ba6c51b116eaa99fdead44d04d190498f20c944f9f040c4bdd3c6750f7bd22"
   },
+  "gui/window_court_position_appoint.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_court_position_appoint.gui",
+    "sha256": "feef80f6c620b3032732d6579a454f4d637f8b56acfde1bdfc59124bef89a658"
+  },
   "gui/window_domicile.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_domicile.gui",
     "sha256": "16593673ffe9bf33df32005abadc86b7ef025e478bb15fc720c0f3ae9e39f03c"
@@ -78,6 +98,10 @@
   "gui/window_ghw.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_ghw.gui",
     "sha256": "b6253c964601b20ec71972231937032f61d23a0b3a469883fbb97a02a0078ea8"
+  },
+  "gui/window_hired_troops_detail.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_hired_troops_detail.gui",
+    "sha256": "01b9c41e3310df4a359617eaac0e73276316fae2ca3a148f117d8cf6d6017797"
   },
   "gui/window_intrigue_potential_faction_member.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_intrigue_potential_faction_member.gui",
@@ -91,6 +115,14 @@
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_migration.gui",
     "sha256": "bc9660dee75a160a510fc166e6997cc98ee37ae913becbc296a4d3ce7c4c30d8"
   },
+  "gui/window_organization.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_organization.gui",
+    "sha256": "45a89ae55b11d7d612caa49ed61e54b1c878af2afc16da822d3e801bf58959e4"
+  },
+  "gui/window_situation_list.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3599748822/gui/window_situation_list.gui",
+    "sha256": "89ceb14a430b28b40149bb4321a6bf46ee8fc1b802d19ed421e787b178dc178a"
+  },
   "gui/window_the_great_steppe.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_the_great_steppe.gui",
     "sha256": "201983f3a94b4329ec9e378a40830797165c7b0ed75a251fd98bdcda732c6513"
@@ -102,6 +134,18 @@
   "gui/window_title_claimants.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_title_claimants.gui",
     "sha256": "d016aab2a3b1af332fbb0739492a1495949887a2330eb01149596016f858754e"
+  },
+  "gui/window_title_election.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_title_election.gui",
+    "sha256": "ea29168175991309e886e3a0c9876c65b9ecea5806d2248c37277660c21055a7"
+  },
+  "gui/window_trade.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_trade.gui",
+    "sha256": "f84f48d725ea2a6c4f8bd0f57f49dabbe9888dfb94d7aee6bfed1764529b53e2"
+  },
+  "gui/window_travel_planner.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3847082291/gui/window_travel_planner.gui",
+    "sha256": "06ae9afea328a2f6afbe2a71223e66e590bffe1dc8a0c52cfd45ab21fdd77c61"
   },
   "gui/window_war_declared_overview.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_war_declared_overview.gui",

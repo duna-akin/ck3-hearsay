@@ -229,6 +229,7 @@ types CharacterInteraction
 				}
 
 				overlappingitembox = {
+ignoreinvisible = yes
 					size = { 240 55}
 
 					name = "traits"
@@ -236,9 +237,10 @@ types CharacterInteraction
 					visible = "[Not(IsDataModelEmpty(MatchOffer.GetInheritableTraitItems))]"
 
 					item = {
-						container = {
+container = {
 							datacontext = "[MatchmakerTraitInfo.GetTrait]"
 							datacontext = "[MatchmakerTraitInfo.GetCharacter]"
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
 
 							icon_trait = {
 								blockoverride "actual_description_text"
@@ -264,7 +266,7 @@ types CharacterInteraction
 								}
 							}
 						}
-					}
+}
 				}
 			}
 		}
@@ -385,14 +387,16 @@ types CharacterInteraction
 			}
 
 			hbox = {
+ignoreinvisible = yes
 				name = "traits"
 				datamodel = "[MatchOffer.GetInheritableTraitItems]"
 				visible = "[Not(IsDataModelEmpty(MatchOffer.GetInheritableTraitItems))]"
 
 				item = {
-					container = {
+container = {
 						datacontext = "[MatchmakerTraitInfo.GetTrait]"
 						datacontext = "[MatchmakerTraitInfo.GetCharacter]"
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
 
 						icon_trait = {
 							blockoverride "actual_description_text"
@@ -418,7 +422,7 @@ types CharacterInteraction
 							}
 						}
 					}
-				}
+}
 			}
 
 			text_single = {

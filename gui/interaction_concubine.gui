@@ -1377,6 +1377,7 @@ types ConcubineInteraction {
 			}
 
 			flowcontainer = {
+ignoreinvisible = yes
 				name = "traits"
 				datamodel = "[MatchOffer.GetInheritableTraitItems]"
 				visible = "[Not(IsDataModelEmpty(MatchOffer.GetInheritableTraitItems))]"
@@ -1384,9 +1385,10 @@ types ConcubineInteraction {
 				spacing = 4
 
 				item = {
-					container = {
+container = {
 						datacontext = "[MatchmakerTraitInfo.GetTrait]"
 						datacontext = "[MatchmakerTraitInfo.GetCharacter]"
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
 
 						icon_trait = {
 							blockoverride "actual_description_text"
@@ -1412,7 +1414,7 @@ types ConcubineInteraction {
 							}
 						}
 					}
-				}
+}
 			}
 
 			text_single = {

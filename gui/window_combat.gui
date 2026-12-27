@@ -296,6 +296,7 @@ window = {
 				}
 
 				dynamicgridbox = {
+ignoreinvisible = yes
 					datamodel = "[CombatWindow.GetLeftCommanderTraits]"
 					visible = "[LessThanOrEqualTo_int32(GetDataModelSize(CombatWindow.GetLeftCommanderTraits), '(int32)3')]"
 
@@ -305,16 +306,18 @@ window = {
 					datamodel_wrap = 3
 
 					item = {
-						icon_trait = {
+icon_trait = {
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
 							blockoverride "icon_size"
 							{
 								size = { 50 50 }
 							}
 						}
-					}
+}
 				}
 
 				dynamicgridbox = {
+ignoreinvisible = yes
 					datamodel = "[CombatWindow.GetLeftCommanderTraits]"
 					visible = "[EqualTo_int32(GetDataModelSize(CombatWindow.GetLeftCommanderTraits), '(int32)4')]"
 
@@ -323,16 +326,18 @@ window = {
 					flipdirection = yes
 
 					item = {
-						icon_trait = {
+icon_trait = {
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
 							blockoverride "icon_size"
 							{
 								size = { 45 45 }
 							}
 						}
-					}
+}
 				}
 
 				dynamicgridbox = {
+ignoreinvisible = yes
 					datamodel = "[CombatWindow.GetLeftCommanderTraits]"
 					visible = "[EqualTo_int32(GetDataModelSize(CombatWindow.GetLeftCommanderTraits), '(int32)5')]"
 
@@ -341,16 +346,18 @@ window = {
 					flipdirection = yes
 
 					item = {
-						icon_trait = {
+icon_trait = {
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
 							blockoverride "icon_size"
 							{
 								size = { 36 36 }
 							}
 						}
-					}
+}
 				}
 
 				dynamicgridbox = {
+ignoreinvisible = yes
 					datamodel = "[CombatWindow.GetLeftCommanderTraits]"
 					visible = "[GreaterThanOrEqualTo_int32(GetDataModelSize(CombatWindow.GetLeftCommanderTraits), '(int32)6')]"
 
@@ -360,13 +367,14 @@ window = {
 					datamodel_wrap = 6
 
 					item = {
-						icon_trait = {
+icon_trait = {
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
 							blockoverride "icon_size"
 							{
 								size = { 30 30 }
 							}
 						}
-					}
+}
 				}
 
 				flowcontainer = {
@@ -505,6 +513,7 @@ window = {
 				}
 
 				dynamicgridbox = {
+ignoreinvisible = yes
 					datamodel = "[CombatWindow.GetRightCommanderTraits]"
 					visible = "[LessThanOrEqualTo_int32(GetDataModelSize(CombatWindow.GetRightCommanderTraits), '(int32)3')]"
 
@@ -514,16 +523,18 @@ window = {
 					datamodel_wrap = 3
 
 					item = {
-						icon_trait = {
+icon_trait = {
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
 							blockoverride "icon_size"
 							{
 								size = { 50 50 }
 							}
 						}
-					}
+}
 				}
 
 				dynamicgridbox = {
+ignoreinvisible = yes
 					datamodel = "[CombatWindow.GetRightCommanderTraits]"
 					visible = "[EqualTo_int32(GetDataModelSize(CombatWindow.GetRightCommanderTraits), '(int32)4')]"
 
@@ -532,16 +543,18 @@ window = {
 					flipdirection = yes
 
 					item = {
-						icon_trait = {
+icon_trait = {
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
 							blockoverride "icon_size"
 							{
 								size = { 45 45 }
 							}
 						}
-					}
+}
 				}
 
 				dynamicgridbox = {
+ignoreinvisible = yes
 					datamodel = "[CombatWindow.GetRightCommanderTraits]"
 					visible = "[EqualTo_int32(GetDataModelSize(CombatWindow.GetRightCommanderTraits), '(int32)5')]"
 
@@ -550,16 +563,18 @@ window = {
 					flipdirection = yes
 
 					item = {
-						icon_trait = {
+icon_trait = {
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
 							blockoverride "icon_size"
 							{
 								size = { 36 36 }
 							}
 						}
-					}
+}
 				}
 
 				dynamicgridbox = {
+ignoreinvisible = yes
 					datamodel = "[CombatWindow.GetRightCommanderTraits]"
 					visible = "[GreaterThanOrEqualTo_int32(GetDataModelSize(CombatWindow.GetRightCommanderTraits), '(int32)6')]"
 
@@ -569,13 +584,14 @@ window = {
 					datamodel_wrap = 6
 
 					item = {
-						icon_trait = {
+icon_trait = {
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
 							blockoverride "icon_size"
 							{
 								size = { 30 30 }
 							}
 						}
-					}
+}
 				}
 
 				flowcontainer = {

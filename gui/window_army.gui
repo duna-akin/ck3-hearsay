@@ -702,16 +702,18 @@ window = {
 										layoutpolicy_vertical = expanding
 										expand = {}
 
-										fixedgridbox = {
+										dynamicgridbox = {
+ignoreinvisible = yes
 											name = "commander_traits"
 											datamodel = "[ArmyWindow.GetCommanderTraits]"
 											setitemsizefromcell = yes
-											addcolumn = 40
-											addrow = 40
 											datamodel_wrap = 3
 
 											item = {
-												container = {
+widget = {
+size = { 40 40 }
+visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') )]"
+container = {
 													visible = "[Trait.IsValid]"
 
 													icon_trait = {
@@ -723,7 +725,8 @@ window = {
 														}
 													}
 												}
-											}
+}
+}
 										}
 
 										hbox = {

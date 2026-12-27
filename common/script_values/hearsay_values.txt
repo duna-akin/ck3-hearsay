@@ -73,3 +73,123 @@ hearsay_mil_level = {
 		value = var:hearsay_mil
 	}
 }
+
+# How many traits besides the personality the interface draws for a character (HearsayTraitGone), to size the row.
+# The fame of a stranger cannot be counted, so theirs is always the same.
+hearsay_traits_shown = {
+	value = 6
+	if = {
+		limit = { hearsay_cert >= 1 }
+		value = number_of_traits
+		subtract = number_of_personality_traits
+		if = {
+			limit = { has_trait = depressed_1 }
+			subtract = 1
+		}
+		if = {
+			limit = { has_trait = depressed_genetic }
+			subtract = 1
+		}
+		if = {
+			limit = { has_trait = lunatic_1 }
+			subtract = 1
+		}
+		if = {
+			limit = { has_trait = lunatic_genetic }
+			subtract = 1
+		}
+		if = {
+			limit = { has_trait = possessed_1 }
+			subtract = 1
+		}
+		if = {
+			limit = { has_trait = possessed_genetic }
+			subtract = 1
+		}
+		if = {
+			limit = { has_trait = impotent }
+			subtract = 1
+		}
+		if = {
+			limit = { has_trait = infertile }
+			subtract = 1
+		}
+		if = {
+			limit = { has_trait = fecund }
+			subtract = 1
+		}
+		if = {
+			limit = { hearsay_cert < 2 }
+			subtract = number_of_commander_traits
+			if = {
+				limit = { has_trait = education_martial_prowess_1 }
+				subtract = 1
+			}
+			if = {
+				limit = { has_trait = education_martial_prowess_2 }
+				subtract = 1
+			}
+			if = {
+				limit = { has_trait = education_martial_prowess_3 }
+				subtract = 1
+			}
+			if = {
+				limit = { has_trait = education_martial_prowess_4 }
+				subtract = 1
+			}
+			if = {
+				limit = { has_trait = education_republican_knowledge_1 }
+				subtract = 1
+			}
+			if = {
+				limit = { has_trait = education_republican_knowledge_2 }
+				subtract = 1
+			}
+			if = {
+				limit = { has_trait = education_republican_knowledge_3 }
+				subtract = 1
+			}
+			if = {
+				limit = { has_trait = education_republican_knowledge_4 }
+				subtract = 1
+			}
+			if = {
+				limit = { has_trait = education_republican_knowledge_5 }
+				subtract = 1
+			}
+			if = {
+				limit = { has_trait = intellect_good_1 }
+				subtract = 1
+			}
+			if = {
+				limit = { has_trait = intellect_good_2 }
+				subtract = 1
+			}
+			if = {
+				limit = { has_trait = intellect_good_3 }
+				subtract = 1
+			}
+			if = {
+				limit = { has_trait = intellect_bad_1 }
+				subtract = 1
+			}
+			if = {
+				limit = { has_trait = intellect_bad_2 }
+				subtract = 1
+			}
+			if = {
+				limit = { has_trait = intellect_bad_3 }
+				subtract = 1
+			}
+			if = {
+				limit = { has_trait = shrewd }
+				subtract = 1
+			}
+			if = {
+				limit = { has_trait = dull }
+				subtract = 1
+			}
+		}
+		min = 1
+	}
+}

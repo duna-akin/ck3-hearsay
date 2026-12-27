@@ -13,6 +13,7 @@ import sys
 
 import playset
 import masks
+import trait_rows
 from gui_patches import CHARACTER_WINDOW, SKILL_SORT
 from hearsay_traits import RUMORS
 
@@ -85,7 +86,7 @@ def patch_icon_trait(text: str) -> str:
     veil = (
         "container = {\n"
         '\tname = "hearsay_unknown_trait"\n'
-        f'\tblock "hearsay_trait_unknown" {{ visible = "[Not( {TRAIT_KNOWN} )]" }}\n'
+        f'\tblock "hearsay_trait_unknown" {{ visible = "[And( Not( {TRAIT_KNOWN} ), {trait_rows.DRAWN} )]" }}\n'
         "\talwaystransparent = yes\n"
         f'\ttooltip = "[{VEIL}]"\n'
         '\tblock "tooltip_placement"\n\t{\n\t\tusing = tooltip_se\n\t}\n'
@@ -198,13 +199,21 @@ def patch_education_bar(text: str) -> str:
                 lambda m: f'{m[1]}\n\t\tvisible = "[{masks.nature_known("Character")}]"')
 
 
+def patch_traits_row(text: str) -> str:
+    """The traits next to a portrait: no gaps, and a size that does not tell how many are hidden."""
+    return trait_rows.close_gaps(trait_rows.size_by_shown(text))
+
+
 TYPES = {
+    "hbox_traits_list": patch_traits_row,
+    "hbox_traits_list_small": patch_traits_row,
+    "fixedgrid_traits_list": trait_rows.close_gaps,
     "edu_qol_adult_guardian_badge": patch_teacher_badge,
     "edu_qol_character_edu_bar_content": patch_education_bar,
     "hbox_character_view_secondary_stats_bar": patch_stats_bar,
     "dropdown_sort_characterlist": patch_sort_dropdown,
     "widget_character_list_item": lambda t: patch_list_row("widget_character_list_item", t),
-    "widget_character_list_item_finder": lambda t: patch_list_row("widget_character_list_item_finder", t),
+    "widget_character_list_item_finder": lambda t: trait_rows.close_gaps(patch_list_row("widget_character_list_item_finder", t)),
     "icon_trait": patch_icon_trait,
     "hbox_character_relation_and_ai": lambda t: _patch_personality("hbox_character_relation_and_ai", t, 6, 4),
     "window_character_filter": patch_character_filter,

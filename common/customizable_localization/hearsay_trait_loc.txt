@@ -38,6 +38,52 @@ HearsayTraitVeil = {
 	}
 }
 
+# Root = character, scope:trait = one of their traits. Not empty when it is hidden and not even a "?" is drawn, so
+# that nobody can count their traits. Everyone has a personality and an education, so those keep their "?".
+HearsayTraitGone = {
+	type = character
+	text = {
+		trigger = {
+			exists = this
+			exists = scope:trait
+			hearsay_trait_nature_trigger = yes
+			scope:trait = {
+				NOR = {
+					has_trait_category = personality
+					has_trait_category = childhood
+				}
+			}
+			hearsay_cert < 3
+		}
+		localization_key = hearsay_veil_flag
+	}
+	text = {
+		trigger = {
+			exists = this
+			exists = scope:trait
+			hearsay_trait_upbringing_trigger = yes
+			scope:trait = {
+				NOT = { has_trait_category = education }
+			}
+			hearsay_cert < 2
+		}
+		localization_key = hearsay_veil_flag
+	}
+	text = {
+		trigger = {
+			exists = this
+			exists = scope:trait
+			hearsay_trait_renown_trigger = yes
+			hearsay_cert < 1
+		}
+		localization_key = hearsay_veil_flag
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_veil_none
+	}
+}
+
 # Root = character. Not empty while their personality is unknown.
 HearsayNatureVeil = {
 	type = character
