@@ -25,4 +25,4 @@
  hearsay.0013.t: "Word of Their Forces"
  hearsay.0013.desc: "A letter from [hearsay_messenger.GetTitledFirstName] passes on what [hearsay_messenger.GetSheHe] has learned of the forces of [hearsay_subject.GetTitledFirstName]: who leads them, how many they number, and what kind of soldiers stand among them."
  hearsay.0013.a: "I shall weigh this carefully."
- hearsay_mil_learned_tt: "Your intelligence on the forces of [hearsay_subject.GetTitledFirstName] improves."
+ hearsay_mil_learned_tt: "Your intelligence on the forces and wealth of [hearsay_subject.GetTitledFirstName] improves."
