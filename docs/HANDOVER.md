@@ -5,7 +5,7 @@ letter-grade ranges, and foreign army strength shows as estimates. Knowledge imp
 war and a spymaster task. Read this file first, then the specs in `docs/superpowers/specs/` for the reasoning
 behind each feature.
 
-## Status (2026-12-26)
+## Status (2026-12-27)
 
 | Version | What | State |
 |---|---|---|
@@ -14,14 +14,12 @@ behind each feature.
 | 1.2.0 | Gather Intelligence spymaster task, Foreign Agent position, side effects | on `main`, pushed |
 | 1.2.1 | Battles teach about every enemy ruler, side totals in K | on `main`, pushed |
 | 1.3.0 | Hidden traits and personalities, revealed in layers | on `main`, pushed |
-| 1.3.1 | Character search and skill sorting cannot reveal what is hidden | merged; seen in game |
-| 1.3.2 | The same for the marriage and concubine windows; sorting by a skill keeps strangers, at the bottom; no tooltip or list prints true values | merged; seen in game, except rival strengths in the Social Relations window |
-| 1.4.0 | Hidden wealth: gold, treasury, herd, barter goods and monthly balance. Hidden number of traits | on `feat/wealth`; wealth words, debt, exact own realm, estates and the ledger seen in game; trait rows too. Not yet seen in game: gold ranges, the stricter trait lists, the map of Gather Intelligence |
+| 1.3.1 | Character search and skill sorting cannot reveal what is hidden | on `main`, pushed |
+| 1.3.2 | The same for the marriage and concubine windows; sorting by a skill keeps strangers, at the bottom; no tooltip or list prints true values | on `main`, pushed |
+| 1.4.0 | Hidden wealth and number of traits, the colored map of Gather Intelligence, the Foreign Spy, meeting guests at activities | on `feat/wealth`, not merged; seen in game except for the list under "Open items" |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
-  `git@github.com:duna-akin/ck3-hearsay.git`. Work is on `main`; feature branches were merged and deleted.
-- The player tested 1.2.0 in game and approved it ("Ok now it is good"). The last session's `error.log` had no
-  Hearsay errors. All 135 tests pass and lint is OK.
+  `git@github.com:duna-akin/ck3-hearsay.git`.
 - The launcher descriptor `../hearsay.mod` (outside the repo) is already at `version="1.4.0"`.
 
 ## Environment
@@ -32,14 +30,13 @@ behind each feature.
   - Logs: `~/.local/share/Paradox Interactive/Crusader Kings III/logs/error.log`
 - The generators and `check_gui_bases.py` read the playset active in the launcher. Switch back to "IHC  new" before running
   them, or they build for the wrong mods.
-- Playset: "IHC  new" (two spaces), 166 mods, read from the launcher DB by `tools/playset.py`.
+- Playset: "IHC  new" (two spaces), 166 mods with Hearsay, read from the launcher DB by `tools/playset.py`. The tools leave
+  Hearsay out of that list and add this repo, so they work the same while it is switched off there. A save made without
+  Hearsay only loses the weekly event, which the next quarterly pulse starts again.
   - IHC - Mega Compatch (3828582426) is at position 162. Hearsay is last, at 165.
   - More Interactive Vassals (2712590542) supplies the base of our declare-war GUI.
 - Player's game: Wáng Shí Xiāng, ruler of the celestial realm Guó of Shí. He is independent, not a Tang vassal.
   - The celestial spymaster is called the Grand Censor (key `councillor_spymaster`).
-  - Clean save to test from: `Wang_Shi_Xiang_of_Shi_919_11_24.ck3`.
-  - Do **not** use autosaves from the spike period. They reference a deleted council task, which breaks the
-    spymaster seat on load (see engine lessons).
 - Never edit Workshop files. Override them by copying into this mod.
 
 ## How knowledge works (the core model)
@@ -120,7 +117,7 @@ knowledge:
 - Pace: 15 + spymaster intrigue − ½ × target spymaster intrigue + 2 × spy level per month, minimum 5, out of 100
   per report. The spy level (`hearsay_intel_spy_level`) is 1 + the aptitude level of the Foreign Spy (1–5), 0 with none.
   A spy who speaks the ruler's language adds 3, one who shares their culture 3 more (`hearsay_intel_spy_blends_in`).
-  The progress tooltip breaks this into Base, the councillor's intrigue, and their spymaster's intrigue halved.
+  The progress tooltip has a line for each part.
 - Discovery: a monthly roll of 5 + target spymaster intrigue/5 − spy level, clamped 1–8%.
   - The live percentage shows in the task tooltip through `SCOPE.ScriptValue('hearsay_intel_catch_pct')`.
   - When caught: −25 opinion (`hearsay_caught_spying_opinion`, decays over 5 years) and the network lies low
@@ -134,8 +131,8 @@ knowledge:
   - Otherwise sent home with `hearsay_disgraced_agent_modifier` (−2 intrigue, 5 years): the spy `hearsay.0023`,
     the spymaster `hearsay.0021`.
   - A caught spymaster also costs `minor_prestige_loss` (75 prestige); a caught spy does not.
-  - The tooltip only says who is caught ; what follows from it (opinion, pause, prestige, prison)
-    is told by the events. The player wants no consequences among the side effects. That was the player's choice: the outcome is not revealed in advance.
+  - The tooltip only says who is caught. The events tell what follows from it (opinion, pause, prestige, prison): the player
+    wants no consequences among the side effects.
 - Side effects, the vanilla way:
   - Each month, `random_events` rolls with `chance_to_happen = 10`, and there is a 365-day cooldown
     (`var:hearsay_intel_side_effect_cd`).
@@ -143,7 +140,8 @@ knowledge:
     Their Family (spouses and children → certainty 3).
   - Bad, for intrigue < `high_skill_rating` (15): `hearsay.0033` Wasted Bribes.
   - Each is weighted with `compare_modifier`, exactly like vanilla chancellor and spymaster tasks.
-- Foreign Spy court position (called Foreign Agent before 1.4.0; the keys still say so, as saves store them) (`common/court_positions/types/hearsay_court_positions.txt`):
+- Foreign Spy court position (`common/court_positions/types/hearsay_court_positions.txt`; called Foreign Agent before 1.4.0,
+  and the keys still say so, as saves store them):
   - player only;
   - only an unlanded courtier of the player, both to be listed and to stay in office;
   - aptitude as vanilla does it: intrigue gives at most 50, traits the rest (deceitful, schemer, shrewd… against honest,
@@ -154,19 +152,21 @@ knowledge:
     intelligence −1…−5%" and "Monthly progress +2…+10" per aptitude level, through `custom_scaling_employer_modifier_description`.
 - The county is picked in the game's own picker, recolored: the hue says how many reports are left (green five, red one,
   grey none), the strength of the color how great the ruler is (`hearsay_intel_reports_left`, `hearsay_intel_rank`).
+  `tools/gen_intel_map.py` writes the map mode and the paintings.
   - The picker shows the map mode `council_county_task` for each county task without a mode of its own (binary, function
-    at 0x3381a10). Most vanilla tasks have their own. Ours shares it with the kurultai tasks, Convince De Jure and
-    KEI's Accept Culture.
-  - `zz_hearsay_map_modes.txt` redefines that mode with `color_mode = baronies`. It must sort after `map_modes.txt`: the
-    last definition counts (seen in game).
-  - The `_show` state of `potential_task_location_window` runs a scripted GUI that sets the title color of every barony:
-    intelligence for our task, the player's realm against the rest for the others. It runs twice per opening; one
-    painting takes less than 0.1 s.
+    at 0x3381a10). `zz_hearsay_map_modes.txt` redefines that mode with `color_mode = baronies`, so that it shows the title
+    colors of the baronies. It must sort after `map_modes.txt`: the last definition counts.
+  - The `_show` state of `potential_task_location_window` runs a scripted GUI that sets those title colors. It runs twice per
+    opening; one painting takes less than 0.1 s.
+  - 22 other tasks of the playset show the same mode. The window knows its task only by name, which chooses the painting:
+    `map` (ours), `abroad` (copies of Fabricate Claim), `de_jure` (Convince De Jure), `realm` (all others, such as the
+    kurultai tasks or KEI's Accept Culture). They use the game's colors, but mark the whole realm, or everything outside it,
+    where the game marks only the counties that can be picked. The hover text still says which ones can.
   - `SetMapMode` does nothing while a county is picked (`CanChangeMapMode` is false), so the map cannot be switched there.
-  - The colors stay in the save. Two other mods of the playset (KEI CAFG, Better Goods Map) paint the same baronies; we
-    clear `bgm_painted` so that Better Goods Map paints again.
-  - `tools/gen_intel_map.py` writes the mode and the paint effects.
-- Formulas are mirrored in `tools/hearsay_intel.py`, and the tests check script against mirror.
+  - The colors stay in the save. Three other mods of the playset paint the same baronies. Better Goods Map paints again when
+    `bgm_painted` is missing, so we clear it. SOTC paints each time it is opened. KEI CAFG paints on a click only: a map of
+    it that was open before the picker shows our colors until its button is clicked again.
+- Formulas are mirrored in `tools/hearsay_intel.py`; the tests compare its constants with the script.
 
 **Hidden traits (v1.3)**, design in `docs/superpowers/specs/2026-12-26-hearsay-traits-design.md`
 - Traits reuse skill certainty: body always visible, renown at 1, upbringing at 2, nature at 3. The lists `BODY`,
@@ -174,13 +174,12 @@ knowledge:
   traits shown. A trait in no list (also any that a mod adds) is upbringing, so it is never plain by mistake.
   - Body is only what one could see. Renown is only what the whole world talks about, scandals included. Habits,
     lifestyles, exam degrees and unseen illnesses are upbringing. The player chose this.
-  - `HearsayTraitVeil` hides, `HearsayTraitMark` draws the "?" (personality, childhood, education), `HearsayTraitGone`
-    drops the icon.
-- `HearsayTraitVeil` (custom loc, root = character, `scope:trait`) is not empty when a trait is hidden. The
-  GUI only checks whether it is empty; the tooltip of the "?" comes from `HearsayTraitMark`.
-- `gui/!!!!!!!!!!!!!!!!_hearsay_types.gui` is generated by `tools/gen_traits.py`. It holds patched copies of GUI
-  types (`icon_trait`, `hbox_character_relation_and_ai`, `cooltip_type`, `window_character_filter`, `filter_item`); bases are pinned per type in
-  `tools/gui_type_bases.json`. GUI types are first-definition-wins across all files, hence the name.
+- `hearsay_trait_hidden_trigger` is the rule. Custom locs (root = character, `scope:trait`) bring it to the GUI, which only
+  checks whether they are empty: `HearsayTraitVeil` hides, `HearsayTraitMark` draws the "?" (personality, childhood,
+  education) and gives its tooltip, `HearsayTraitGone` drops the icon.
+- `gui/!!!!!!!!!!!!!!!!_hearsay_types.gui` is generated by `tools/gen_traits.py`. It holds patched copies of the GUI types in
+  `TYPES` and `MASKED`; bases are pinned per type in `tools/gui_type_bases.json`. The first definition of a type counts,
+  hence the name.
 - Only personality, childhood and education traits keep a "?". Any other hidden trait is not drawn (`HearsayTraitGone`),
   so that nobody can count them. `tools/trait_rows.py` turns the rows of traits into `flowcontainer`s that skip
   hidden icons (a `fixedgridbox` leaves a gap; a `dynamicgridbox` puts the icon after a hidden one on top of the first,
@@ -215,32 +214,30 @@ knowledge:
   - in texts: `zzz_hearsay_masked_lines_l_english.yml`, made by `gen_traits.py masked`;
   - in GUI types: `MASKED` in `gen_traits.py`. A type that uses `@constants` of its file needs the whole file instead;
   - in whole windows: entries with `masked` in `gui_patches.PATCHES`.
+  - sums that show what a payer has (ransoms, demanded payments): `PAID`, each with a custom loc that knows who pays.
   - `tools/tests/test_masks.py` scans every live window and text of the playset. After a mod update, a failure there
     names the new leak. Windows that only show people the player always knows are listed in `OWN_PEOPLE`.
   - An opinion line names a trait only when `HearsayTraitSeen` says that they have it and the player knows it.
   - Views the engine calls general or attraction opinion ("Sadistic: -10") carry the bare trait name, so no text can mask
     them. The whole breakdown of the player's opinion of someone is hidden until their nature is known; the total stays.
-  - Another mod can define a type ahead of the window that Hearsay patches (IHC did on 2026-12-27 with the gold and
-    strength bar). `test_no_changed_type_is_shadowed` finds that; the fix is an entry in `gen_traits.TYPES`.
+  - Another mod can define a type or template ahead of the window that Hearsay patches, and the game then ignores our change.
+    `test_no_changed_type_is_shadowed` finds that; the fix is an entry in `gen_traits.TYPES`.
   - Other mods also show values that they work out from skills or traits: the teacher badge and education bar of Child
     Education QoL, governor efficiency, strengths in the Social Relations window. `test_masks.py` cannot find new ones.
-- Not Hearsay: since the IHC update of 2026-12-27 rulers show no clothes unless Renovatio is enabled (it now is). IHC's clothing files use
-  `renov_roman_portrait_trigger`, which only the mod Renovatio (3798537678) defines. Without it the Roman outfits apply to
-  everyone and their models are missing (`renov_roman_toga` errors in `error.log`).
 - Accepted leaks (the player chose to keep army sizes on the map exact and prestige, piety and influence visible): the order of
   the ledger and herd leaderboard when sorted by wealth, taxes of single holdings and titles, prices and refusals in
-  interactions, strength totals of houses, faiths and confederations, a commander's traits on the army tooltip, presets with a trait outside the finder, skill sorting in windows with their own row
-  layout, the vassal stance filter, interaction acceptance reasons, conditions such as "has the trait", event text that
-  names a trait.
-- Seen in game on 2026-12-27 in the "IHC  new" playset: character window, opinion tooltips, army hover, education bar,
-  finder sorted by a skill. The one error, `'merit' (hbox)` in our types file, comes from code copied unchanged from IHC.
-
+  interactions, strength totals of houses, faiths and confederations, a commander's traits on the army tooltip, presets
+  with a trait outside the finder, skill sorting in windows with their own row layout, the vassal stance filter, interaction
+  acceptance reasons, conditions such as "has the trait", event text that names a trait.
+- Harmless lines in `error.log`: `'merit' (hbox)` in our types file (copied unchanged from IHC), and `hearsay_row`, `hearsay_place`
+  and `hearsay_candidate` "used but never set" (the GUI sets them).
 
 **Hidden wealth (v1.4)**
 - Wealth follows military intelligence: `hearsay_wealth_level` is `hearsay_mil_level`, but 4 (exact) for the player's own
   court and spouses too. There is no new variable and no new task; Gather Intelligence steps 1 and 5 teach both.
   - 0: `?`, not even a debt. 1: a word ("Poor", "Debt"). Meeting someone or a rumor about their character does not
-    change this; reports on forces, wars and Gather Intelligence do. The landless of other courts stay `?`. 2-3: a range and the monthly balance as a range.
+    change this; reports on forces, wars and Gather Intelligence do. The landless of other courts stay `?`.
+    2-3: a range and the monthly balance as a range.
 - `tools/gen_wealth.py` writes `hearsay_wealth_values.txt`, `hearsay_wealth_loc.txt` and `hearsay_wealth_l_english.yml`.
   Words and their limits are in `KINDS`. Per kind: `Hearsay<Kind>Amount` (the cell), `Hearsay<Kind>` (the tooltip),
   `Hearsay<Kind>Month` (the balance).
@@ -252,29 +249,34 @@ knowledge:
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 181 tests
+cd tools && python3 -m unittest discover -s tests   # 171 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
-python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)
+python3 tools/gen_mil.py [values|loc|lines|quality|gui]   # regenerate military files; gui: all window copies
 python3 tools/gen_wealth.py                         # regenerate wealth files
 python3 tools/gen_layers.py                         # regenerate the trait layers (after a change of the lists or the playset)
 python3 tools/gen_intel_map.py                      # regenerate the map of Gather Intelligence
-python3 tools/gen_traits.py [types|lines|rumors]    # regenerate hidden-trait files
+python3 tools/gen_traits.py [types|lines|masked|rumors]   # regenerate the GUI types, hidden-trait files, masked texts
+python3 tools/gen_sort.py                           # regenerate searching by trait and sorting by skill
 python3 tools/gen_loc.py                            # regenerate the skill loc replace file
 ```
 
 - Every `common/` and `events/` file needs exactly one UTF-8 BOM. Loc files start with BOM + `l_english:`.
 - Generated files are committed. Never hand-edit them; change the generator and regenerate.
-- After a game or mod update, run `check_gui_bases.py`. If it fails, run `gen_mil.py gui` or, for a GUI type, `gen_traits.py types`; review the diff, then
-  commit.
+- After a game or mod update, run `check_gui_bases.py`. If it fails, run `gen_mil.py gui` or, for a GUI type, `gen_traits.py types`;
+  review the diff, then commit.
 - Every in-game check costs the player a restart. Batch changes, ask for specific screenshots, then read
   `error.log` yourself (filter out the `ME_GetNomadicCouncilName` noise from another mod).
+- A second copy of the game can be tested without the player: sealed with `bwrap` (own user folder, no network, game and mods
+  read-only), on an `Xvfb` display, driven with XTest. It needs 8 GB of memory, so never beside the player's own game, and
+  has no DLC. With the whole playset, start it without `-debug_mode` (which then reads all files once per mod) and lay tiny
+  textures over the models of the mods.
 - Development docs: specs, plans, and spike results (in the v1.2 plan) are in `docs/superpowers/`.
 
 ## Engine lessons learned (hard-won; trust these)
 
 1. **GUI `MakeScope.ScriptValue` can disagree with loc.** For unknown rulers, `hearsay_mil_level` read 4 through
-   GUI `MakeScope.ScriptValue` while the custom loc path read 0. All GUI exact-checks now use custom loc flags:
+   GUI `MakeScope.ScriptValue` while the custom loc path read 0. The GUI asks for exact strength and wealth through flags:
    `Not( StringIsEmpty( X.Custom('HearsayMilExactFlag') ) )`. In loc, `SCOPE.ScriptValue` inside a council
    task's `effect_desc` works and carries the task scopes, as vanilla Find Secrets does.
 2. **GUI `And`/`Or` do not short-circuit.** Touching a missing scope (for example the top liege of an
@@ -317,6 +319,13 @@ python3 tools/gen_loc.py                            # regenerate the skill loc r
    extra.
 10. **UI sizes.** The character window strength cell is 72px wide. Long ranges overflow, so we use a small icon,
     shrink-to-fit text and K format.
+11. **GUI load order.** The first definition of a type or template counts. Files load by name, those of a folder before its
+    subfolders; of files with the same path only the last mod's is read.
+12. **Toasts.** The title is one line; a whole sentence is shrunk and cut off. Put it in `desc`, with
+    `type = event_toast_text_good|neutral|bad`.
+13. **A repeating event keeps its scopes.** Saved scopes and lists made with `add_to_list` travel on with `trigger_event`. Use
+    `add_to_temporary_list`, and save a scope right before it is needed.
+14. **Console.** `run file.txt` runs effects from the folder `run` of the user folder. `scripted_tests` freezes the game.
 
 ## Player's preferences (design feedback received)
 
@@ -337,8 +346,7 @@ python3 tools/gen_loc.py                            # regenerate the skill loc r
 
 ## Open items
 
-**Deferred minor findings**
-- Military: `base_types` assumes tab indentation.
-- Military: `maa_share` multiplies before dividing.
-- Military: `top_n` is re-evaluated.
-- Military: possible text clipping in some languages.
+- Not yet seen in game: the maps of the kurultai tasks and of the real Convince De Jure (both need a DLC; stand-in tasks
+  worked), prisoners in the outliner.
+- To decide: the player's own child or spouse, if unlanded, can be the Foreign Spy and goes to the dungeon when a cruel
+  ruler catches them. House arrest is only for the spymaster.
