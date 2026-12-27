@@ -1,8 +1,8 @@
 ﻿# Hidden traits: what the interface shows instead (rules in hearsay_triggers.txt).
 
-# Root = character, scope:trait = one of their traits. Tooltip of the hidden trait; empty when it is known.
+# Root = character, scope:trait = one of their traits. Not empty when it is hidden.
 # The first check covers windows that show a trait with no character.
-# Layer before certainty: a trait is in one layer at most, so the costly certainty check runs once at most.
+# Layer before certainty: a trait is in one layer only, so the costly certainty check runs once at most.
 HearsayTraitVeil = {
 	type = character
 	text = {
@@ -12,7 +12,7 @@ HearsayTraitVeil = {
 			hearsay_trait_nature_trigger = yes
 			hearsay_cert < 3
 		}
-		localization_key = hearsay_veil_nature
+		localization_key = hearsay_veil_flag
 	}
 	text = {
 		trigger = {
@@ -21,7 +21,7 @@ HearsayTraitVeil = {
 			hearsay_trait_upbringing_trigger = yes
 			hearsay_cert < 2
 		}
-		localization_key = hearsay_veil_upbringing
+		localization_key = hearsay_veil_flag
 	}
 	text = {
 		trigger = {
@@ -30,7 +30,7 @@ HearsayTraitVeil = {
 			hearsay_trait_renown_trigger = yes
 			hearsay_cert < 1
 		}
-		localization_key = hearsay_veil_renown
+		localization_key = hearsay_veil_flag
 	}
 	text = {
 		fallback = yes
@@ -38,8 +38,40 @@ HearsayTraitVeil = {
 	}
 }
 
-# Root = character, scope:trait = one of their traits. Not empty when it is hidden and not even a "?" is drawn, so
-# that nobody can count their traits. Everyone has a personality and an education, so those keep their "?".
+# Same scopes. The tooltip of the "?", empty when there is none. Everyone has a personality and an education, so only
+# those show one: more would let people count the traits.
+HearsayTraitMark = {
+	type = character
+	text = {
+		trigger = {
+			exists = this
+			exists = scope:trait
+			scope:trait = {
+				OR = {
+					has_trait_category = personality
+					has_trait_category = childhood
+				}
+			}
+			hearsay_cert < 3
+		}
+		localization_key = hearsay_veil_nature
+	}
+	text = {
+		trigger = {
+			exists = this
+			exists = scope:trait
+			scope:trait = { has_trait_category = education }
+			hearsay_cert < 2
+		}
+		localization_key = hearsay_veil_upbringing
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_veil_none
+	}
+}
+
+# Same scopes. Not empty when it is hidden and not even a "?" is drawn.
 HearsayTraitGone = {
 	type = character
 	text = {
@@ -174,11 +206,7 @@ HearsayTraitSearch = {
 	text = {
 		trigger = {
 			exists = scope:trait
-			OR = {
-				hearsay_trait_nature_trigger = yes
-				hearsay_trait_upbringing_trigger = yes
-				hearsay_trait_renown_trigger = yes
-			}
+			hearsay_trait_body_trigger = no
 		}
 		localization_key = hearsay_veil_flag
 	}

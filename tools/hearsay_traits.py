@@ -45,3 +45,53 @@ RUMORS = {
     "vengeful": f"They say {_S} keeps a list, and that the names on it are only ever crossed out once.",
     "forgiving": f"A man who once betrayed {_M} is said to dine at {_H} table still.",
 }
+
+# --- What tells of each trait (gen_layers.py writes the triggers) ---
+# Whatever is in no list needs talk of them (certainty 2), so that a trait added by a mod is never plain by mistake.
+
+
+def _levels(name: str, *levels) -> list[str]:
+    return [f"{name}_{n}" for n in levels]
+
+
+# Plain for anyone who looks at them.
+BODY = [
+    *_levels("beauty_bad", 1, 2, 3), *_levels("beauty_good", 1, 2, 3), "eoe_beauty_good_4",
+    *_levels("physique_bad", 1, 2, 3), *_levels("physique_good", 1, 2, 3), "strong", "weak", "spindly",
+    "dwarf", "giant", "hunchbacked", "clubfooted", "clubfooted_timur", "scaly", "albino", "lisping", "stuttering",
+    *_levels("wounded", 1, 2, 3), "maimed", "scarred", "disfigured", "one_eyed", "one_legged", "blind", "clouded_eyes",
+    "infirm", "incapable", "pregnant", "beardless_eunuch",
+    "leper", "great_pox", "smallpox", "measles", "bubonic_plague", "ergotism",
+    "hmr_bad_teeth", "hmr_jaundice", "hmr_scrofula", "hmr_goitre", "hmr_palsy", "hmr_dropsy", "hmr_canker_face",
+]
+
+# Who they are, besides the traits of the categories personality and childhood: needs a reliable account.
+NATURE = [
+    "depressed_1", "depressed_genetic", "lunatic_1", "lunatic_genetic", "possessed_1", "possessed_genetic",
+    "impotent", "infertile", "fecund",
+    # Secrets that a mod marks with a trait.
+    *(f"ansf_secret_{s}" for s in ("witch", "deviant", "cannibal", "sodomite", "incestuous")),
+]
+
+# What the whole world talks about: great deeds, high office, birth and open scandal. A faint rumor tells it.
+RENOWN = [
+    # deeds
+    "crusader_king", "faith_warrior", "legend", "viking", "conqueror", "rd_gpt_conqueror", "greatest_of_khans", "paragon",
+    "despoiler_of_byzantium", "campeador", "restitutor_orbis", "legendary_knight", "berserker", "shieldmaiden",
+    "iauh_warlord_trait", "iauh_restorer", "peasant_leader", "populist_leader", "adventurer", "varangian",
+    # holiness
+    "saint", "savior", "saoshyant", "divine_blood", "chakravarti", "reincarnation", "blood_of_prophet", "sayyid",
+    "heresiarch", "excommunicated", "hamimist_prophet", "kaduist_prophet", "ME_ismaili_mahdi", "ME_zakarawayhist_mahdi",
+    "ME_jayshanist_mahdi", "me_twelver_mahdi",
+    # office and standing
+    "cleric", "devoted", "order_member", "augustus", "former_emperor", "eunuch_1", "governor", "concubine", "concubine_elevated",
+    "sotc_cardinal", "sotc_cardinal_bishop", "sotc_inquisitor", "sotc_grand_inquisitor",
+    "tao_sebastokrator", "tao_kaisar", "tao_panhypersebastos", "tao_protosebastos", "tao_sebastos", "tao_nobelissimos",
+    "tao_kouropalates",
+    # birth
+    "born_in_the_purple", "true_heir_of_genghis", "bastard", "legitimized_bastard", "bastard_founder", "disputed_heritage",
+    "disinherited",
+    # scandal
+    "murderer", *_levels("kinslayer", 1, 2, 3), "adulterer", "fornicator", "incestuous", "sodomite", "deviant",
+    "cannibal", "witch", "denounced", "oathbreaker", "decadent",
+]

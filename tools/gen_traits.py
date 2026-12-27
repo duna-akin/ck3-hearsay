@@ -26,6 +26,7 @@ ICON = "gfx/interface/icons/hearsay/unknown_trait.dds"
 
 VEIL = "GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitVeil')"
 TRAIT_KNOWN = f"StringIsEmpty( {VEIL} )"
+MARK = VEIL.replace("HearsayTraitVeil", "HearsayTraitMark")
 NATURE_KNOWN = "StringIsEmpty( Character.Custom('HearsayNatureVeil') )"
 
 
@@ -86,9 +87,9 @@ def patch_icon_trait(text: str) -> str:
     veil = (
         "container = {\n"
         '\tname = "hearsay_unknown_trait"\n'
-        f'\tblock "hearsay_trait_unknown" {{ visible = "[And( Not( {TRAIT_KNOWN} ), {trait_rows.DRAWN} )]" }}\n'
+        f'\tblock "hearsay_trait_unknown" {{ visible = "[Not( StringIsEmpty( {MARK} ) )]" }}\n'
         "\talwaystransparent = yes\n"
-        f'\ttooltip = "[{VEIL}]"\n'
+        f'\ttooltip = "[{MARK}]"\n'
         '\tblock "tooltip_placement"\n\t{\n\t\tusing = tooltip_se\n\t}\n'
         '\ticon = {\n\t\tblock "icon_size"\n\t\t{\n\t\t\tsize = { 50 50 }\n\t\t}\n'
         f'\t\ttexture = "{ICON}"\n\t}}\n'

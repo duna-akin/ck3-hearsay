@@ -2634,9 +2634,9 @@ type icon_trait = container
 
 		container = {
 	name = "hearsay_unknown_trait"
-	block "hearsay_trait_unknown" { visible = "[And( Not( StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitVeil') ) ), StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitGone') ) )]" }
+	block "hearsay_trait_unknown" { visible = "[Not( StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitMark') ) )]" }
 	alwaystransparent = yes
-	tooltip = "[GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitVeil')]"
+	tooltip = "[GuiScope.SetRoot( Character.MakeScope ).AddScope( 'trait', Trait.MakeScope ).Custom('HearsayTraitMark')]"
 	block "tooltip_placement"
 	{
 		using = tooltip_se

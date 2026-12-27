@@ -9,10 +9,12 @@ import gen_traits  # noqa: E402
 import lint  # noqa: E402
 import playset  # noqa: E402
 import trait_rows  # noqa: E402
-from hearsay_traits import RUMORS  # noqa: E402
+import gen_layers  # noqa: E402
+from hearsay_traits import BODY, NATURE, RENOWN, RUMORS  # noqa: E402
 
 ROOT = lint.ROOT
 LAYERS = ("nature", "upbringing", "renown")
+LISTS = {"body": BODY, "nature": NATURE, "renown": RENOWN}
 
 
 def read(rel):
@@ -37,15 +39,16 @@ def traits(dirs):
 class TestTraits(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        trig = blocks("common/scripted_triggers/hearsay_triggers.txt")
-        cls.layers = {n: trig[f"hearsay_trait_{n}_trigger"] for n in LAYERS}
+        trig = blocks(gen_layers.TRIGGERS)
+        cls.layers = {n: trig[f"hearsay_trait_{n}_trigger"] for n in LISTS}
+        cls.rest = trig["hearsay_trait_upbringing_trigger"]
         cls.traits = traits(playset.game_and_mod_dirs())
 
     def layer_of(self, trait):
         category = self.traits[trait]
         return [n for n, body in self.layers.items()
                 if re.search(rf"this = trait:{trait}\b", body)
-                or (category and re.search(rf"has_trait_category = {category}\b", body))]
+                or (category and re.search(rf"has_trait_category = {category}\b", body))] or ["upbringing"]
 
     def test_named_traits_exist(self):
         for body in self.layers.values():
@@ -54,13 +57,25 @@ class TestTraits(unittest.TestCase):
 
     def test_no_trait_in_two_layers(self):
         self.assertEqual([t for t in self.traits if len(self.layer_of(t)) > 1], [])
+        # The shortcut for the most common categories holds only while nothing of them is listed.
+        shortcut = re.findall(r"has_trait_category = (\w+)", self.rest)
+        self.assertEqual([t for names in LISTS.values() for t in names if self.traits.get(t) in shortcut], [])
+        for name in LISTS:
+            self.assertIn(f"hearsay_trait_{name}_trigger = yes", self.rest.split("NOR = {")[1])
+
+    def test_unlisted_traits_are_never_plain(self):
+        plain = [t for t in self.traits if self.layer_of(t) == ["body"]]
+        self.assertEqual(sorted(plain), sorted(t for t in BODY if t in self.traits))
 
     def test_expected_layers(self):
         for trait, layer in {
             "brave": ["nature"], "bossy": ["nature"], "lunatic_1": ["nature"],
             "education_martial_3": ["upbringing"], "intellect_good_3": ["upbringing"], "reaver": ["upbringing"],
-            "drunkard": ["renown"], "lifestyle_hunter": ["renown"],
-            "beauty_good_3": [], "scarred": [], "leper": [], "giant": [], "wounded_1": [],
+            "drunkard": ["upbringing"], "lifestyle_hunter": ["upbringing"], "lifestyle_traveler": ["upbringing"],
+            "confucian_education": ["upbringing"], "exam_degree_s": ["upbringing"], "cancer": ["upbringing"],
+            "crusader_king": ["renown"], "murderer": ["renown"], "saint": ["renown"],
+            "ansf_secret_witch": ["nature"],
+            "beauty_good_3": ["body"], "scarred": ["body"], "leper": ["body"], "giant": ["body"], "wounded_1": ["body"],
         }.items():
             self.assertEqual(self.layer_of(trait), layer, trait)
 
@@ -68,7 +83,10 @@ class TestTraits(unittest.TestCase):
         body = blocks("common/customizable_localization/hearsay_trait_loc.txt")["HearsayTraitVeil"]
         for layer, need in (("nature", 3), ("upbringing", 2), ("renown", 1)):
             self.assertRegex(body, rf"exists = this\s+exists = scope:trait\s+hearsay_trait_{layer}_trigger = yes\s+"
-                                   rf"hearsay_cert < {need}\s*\}}\s*localization_key = hearsay_veil_{layer}\b")
+                                   rf"hearsay_cert < {need}\s*\}}\s*localization_key = hearsay_veil_flag\b")
+        mark = blocks("common/customizable_localization/hearsay_trait_loc.txt")["HearsayTraitMark"]
+        self.assertRegex(mark, r"personality\s.*childhood\s.*hearsay_cert < 3\s*\}\s*localization_key = hearsay_veil_nature\b(?s:.)*"
+                               r"education \}\s*hearsay_cert < 2\s*\}\s*localization_key = hearsay_veil_upbringing\b".replace(".*", r"(?s:.)*?"))
         self.assertRegex(body, r"fallback = yes\s+localization_key = hearsay_veil_none")
         self.assertIn(' hearsay_veil_none: ""', read("localization/english/hearsay_traits_l_english.yml"))
 
@@ -81,9 +99,8 @@ class TestTraits(unittest.TestCase):
                          ["personality", "childhood", "education"])
 
     def test_size_of_the_row_counts_only_drawn_traits(self):
-        value = blocks("common/script_values/hearsay_values.txt")["hearsay_traits_shown"]
-        named = [t for n in ("nature", "upbringing") for t in re.findall(r"this = trait:(\w+)", self.layers[n])]
-        self.assertEqual(re.findall(r"has_trait = (\w+)", value), named)
+        value = blocks(gen_layers.VALUES)["hearsay_traits_shown"]
+        self.assertEqual(re.findall(r"has_trait = (\w+)", value), [t for t in BODY + RENOWN + NATURE if t in self.traits])
         text = read(gen_traits.TYPES_FILE)
         for name in ("hbox_traits_list", "hbox_traits_list_small"):
             row = gen_traits.extract_type(text, name)
@@ -168,8 +185,7 @@ hbox = {
 
     def test_search_cannot_reveal_hidden_traits(self):
         body = blocks("common/customizable_localization/hearsay_trait_loc.txt")["HearsayTraitSearch"]
-        for layer in LAYERS:
-            self.assertIn(f"hearsay_trait_{layer}_trigger = yes", body)
+        self.assertIn("hearsay_trait_body_trigger = no", body)
         text = read(gen_traits.TYPES_FILE)
         search = gen_traits.extract_type(text, "window_character_filter")
         self.assertRegex(search, r'enabled = "\[Or3\( PatternItem\.IsSelected, Not\( PatternItem\.IsTrait \), .*HearsayTraitSearch')
@@ -181,6 +197,7 @@ hbox = {
         types, _ = gen_traits.build_types()
         effect, custom, keys = gen_traits.build_rumors()
         for rel, text in (
+            *gen_layers.files().items(),
             (gen_traits.TYPES_FILE, types),
             ("common/scripted_effects/hearsay_rumor_effects.txt", effect),
             ("common/customizable_localization/hearsay_rumor_loc.txt", custom),
