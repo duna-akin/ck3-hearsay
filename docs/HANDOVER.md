@@ -16,12 +16,13 @@ behind each feature.
 | 1.3.0 | Hidden traits and personalities, revealed in layers | on `main`, pushed |
 | 1.3.1 | Character search and skill sorting cannot reveal what is hidden | merged; seen in game |
 | 1.3.2 | The same for the marriage and concubine windows; sorting by a skill keeps strangers, at the bottom; no tooltip or list prints true values | merged; seen in game, except rival strengths in the Social Relations window |
+| 1.4.0 | Hidden wealth: gold, treasury, herd, barter goods and monthly balance | on `feat/wealth`; not yet seen in game |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`. Work is on `main`; feature branches were merged and deleted.
 - The player tested 1.2.0 in game and approved it ("Ok now it is good"). The last session's `error.log` had no
   Hearsay errors. All 135 tests pass and lint is OK.
-- The launcher descriptor `../hearsay.mod` (outside the repo) is already at `version="1.3.2"`.
+- The launcher descriptor `../hearsay.mod` (outside the repo) is already at `version="1.4.0"`.
 
 ## Environment
 
@@ -185,19 +186,35 @@ knowledge:
 - Not Hearsay: since the IHC update of 2026-12-27 rulers show no clothes unless Renovatio is enabled (it now is). IHC's clothing files use
   `renov_roman_portrait_trigger`, which only the mod Renovatio (3798537678) defines. Without it the Roman outfits apply to
   everyone and their models are missing (`renov_roman_toga` errors in `error.log`).
-- Accepted leaks: strength totals of houses, faiths and confederations, a commander's traits on the army tooltip, presets with a trait outside the finder, skill sorting in windows with their own row
+- Accepted leaks (the player chose to keep army sizes on the map exact and prestige, piety and influence visible): the order of
+  the ledger and herd leaderboard when sorted by wealth, taxes of single holdings and titles, prices and refusals in
+  interactions, strength totals of houses, faiths and confederations, a commander's traits on the army tooltip, presets with a trait outside the finder, skill sorting in windows with their own row
   layout, the vassal stance filter, interaction acceptance reasons, conditions such as "has the trait", event text that
   names a trait.
 - Seen in game on 2026-12-27 in the "IHC  new" playset: character window, opinion tooltips, army hover, education bar,
   finder sorted by a skill. The one error, `'merit' (hbox)` in our types file, comes from code copied unchanged from IHC.
 
+
+**Hidden wealth (v1.4)**
+- Wealth follows military intelligence: `hearsay_wealth_level` is `hearsay_mil_level`, but 4 (exact) for the player's own
+  court and spouses too. There is no new variable and no new task; Gather Intelligence steps 1 and 5 teach both.
+  - 0-1: a word ("Poor", "Rich"). A debt is only told from level 1 on. 2-3: a range and the monthly balance as a range.
+- `tools/gen_wealth.py` writes `hearsay_wealth_values.txt`, `hearsay_wealth_loc.txt` and `hearsay_wealth_l_english.yml`.
+  Words and their limits are in `KINDS`. Per kind: `Hearsay<Kind>Amount` (the cell), `Hearsay<Kind>` (the tooltip),
+  `Hearsay<Kind>Month` (the balance).
+- The place inside the range is a shuffled `hearsay_mil_u`, as army sizes on the map would otherwise give it away.
+- `masks.py` puts them into windows and texts. It also covers the sign checks (`GetTreasury < 0` picks a red text) and
+  hides the income icon of religious heads. GUI checks use `HearsayWealthExactFlag`.
+- Rejected by the player as too complicated for now: false rumors and uncertain scheme odds.
+
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 159 tests
+cd tools && python3 -m unittest discover -s tests   # 166 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)
+python3 tools/gen_wealth.py                         # regenerate wealth files
 python3 tools/gen_traits.py [types|lines|rumors]    # regenerate hidden-trait files
 python3 tools/gen_loc.py                            # regenerate the skill loc replace file
 ```
