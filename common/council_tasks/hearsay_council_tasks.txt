@@ -9,7 +9,7 @@ task_hearsay_gather_intel = {
 	skill = intrigue
 
 	asset = {
-		icon = "gfx/interface/icons/council_task_types/task_find_secrets.dds"
+		icon = "gfx/interface/icons/court_position_task_types/food_taster_court_position_task_ear_to_the_ground.dds"
 		background = "gfx/interface/buttons/button_round_bg.dds"
 		frame = "gfx/interface/buttons/button_round_frame.dds"
 		glow = "gfx/particles/halo.dds"

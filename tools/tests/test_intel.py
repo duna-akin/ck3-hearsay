@@ -246,6 +246,13 @@ class TestIntel(unittest.TestCase):
         self.assertGreater(len(desc), 200)
         self.assertNotIn("Never gives certainty", yml)
 
+    def test_task_icon_exists_and_is_not_find_secrets(self):
+        game = pathlib.Path.home() / ".local/share/Steam/steamapps/common/Crusader Kings III/game"
+        icon = (ROOT / "common/council_tasks/hearsay_council_tasks.txt").read_text(encoding="utf-8-sig")
+        icon = icon.split('icon = "')[1].split('"')[0]
+        self.assertNotIn("find_secrets", icon)
+        self.assertTrue((game / icon).is_file())
+
     def test_agent_icon_is_sealed_letters(self):
         G = pathlib.Path.home() / ".local/share/Steam/steamapps/common/Crusader Kings III/game/gfx/interface/icons/court_position_types"
         ours = (ROOT / "gfx/interface/icons/court_position_types/hearsay_foreign_agent_court_position.dds").read_bytes()
