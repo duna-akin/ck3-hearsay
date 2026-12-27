@@ -6,36 +6,7 @@
 hearsay.0001 = {
 	type = character_event
 	title = hearsay.0001.t
-	desc = {
-		desc = hearsay.0001.desc
-		first_valid = {
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { has_variable = hearsay_rumor } }
-				desc = hearsay_rumor_nature
-			}
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { diplomacy >= martial diplomacy >= stewardship diplomacy >= intrigue diplomacy >= learning diplomacy >= prowess } }
-				desc = hearsay_hint_diplomacy
-			}
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { martial >= diplomacy martial >= stewardship martial >= intrigue martial >= learning martial >= prowess } }
-				desc = hearsay_hint_martial
-			}
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { stewardship >= diplomacy stewardship >= martial stewardship >= intrigue stewardship >= learning stewardship >= prowess } }
-				desc = hearsay_hint_stewardship
-			}
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { intrigue >= diplomacy intrigue >= martial intrigue >= stewardship intrigue >= learning intrigue >= prowess } }
-				desc = hearsay_hint_intrigue
-			}
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { learning >= diplomacy learning >= martial learning >= stewardship learning >= intrigue learning >= prowess } }
-				desc = hearsay_hint_learning
-			}
-			desc = hearsay_hint_prowess
-		}
-	}
+	desc = hearsay.0001.desc
 	theme = court
 	immediate = {
 		scope:hearsay_subject = { hearsay_pick_rumor_effect = yes }
@@ -60,36 +31,7 @@ hearsay.0001 = {
 hearsay.0002 = {
 	type = character_event
 	title = hearsay.0002.t
-	desc = {
-		desc = hearsay.0002.desc
-		first_valid = {
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { has_variable = hearsay_rumor } }
-				desc = hearsay_rumor_nature
-			}
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { diplomacy >= martial diplomacy >= stewardship diplomacy >= intrigue diplomacy >= learning diplomacy >= prowess } }
-				desc = hearsay_hint_diplomacy
-			}
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { martial >= diplomacy martial >= stewardship martial >= intrigue martial >= learning martial >= prowess } }
-				desc = hearsay_hint_martial
-			}
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { stewardship >= diplomacy stewardship >= martial stewardship >= intrigue stewardship >= learning stewardship >= prowess } }
-				desc = hearsay_hint_stewardship
-			}
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { intrigue >= diplomacy intrigue >= martial intrigue >= stewardship intrigue >= learning intrigue >= prowess } }
-				desc = hearsay_hint_intrigue
-			}
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { learning >= diplomacy learning >= martial learning >= stewardship learning >= intrigue learning >= prowess } }
-				desc = hearsay_hint_learning
-			}
-			desc = hearsay_hint_prowess
-		}
-	}
+	desc = hearsay.0002.desc
 	theme = court
 	immediate = {
 		scope:hearsay_subject = { hearsay_pick_rumor_effect = yes }
@@ -114,36 +56,7 @@ hearsay.0002 = {
 hearsay.0003 = {
 	type = character_event
 	title = hearsay.0003.t
-	desc = {
-		desc = hearsay.0003.desc
-		first_valid = {
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { has_variable = hearsay_rumor } }
-				desc = hearsay_rumor_nature
-			}
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { diplomacy >= martial diplomacy >= stewardship diplomacy >= intrigue diplomacy >= learning diplomacy >= prowess } }
-				desc = hearsay_hint_diplomacy
-			}
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { martial >= diplomacy martial >= stewardship martial >= intrigue martial >= learning martial >= prowess } }
-				desc = hearsay_hint_martial
-			}
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { stewardship >= diplomacy stewardship >= martial stewardship >= intrigue stewardship >= learning stewardship >= prowess } }
-				desc = hearsay_hint_stewardship
-			}
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { intrigue >= diplomacy intrigue >= martial intrigue >= stewardship intrigue >= learning intrigue >= prowess } }
-				desc = hearsay_hint_intrigue
-			}
-			triggered_desc = {
-				trigger = { scope:hearsay_subject = { learning >= diplomacy learning >= martial learning >= stewardship learning >= intrigue learning >= prowess } }
-				desc = hearsay_hint_learning
-			}
-			desc = hearsay_hint_prowess
-		}
-	}
+	desc = hearsay.0003.desc
 	theme = court
 	immediate = {
 		scope:hearsay_subject = { hearsay_pick_rumor_effect = yes }

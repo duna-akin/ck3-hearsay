@@ -171,14 +171,6 @@ class TestMasks(unittest.TestCase):
         for key in ("hearsay_breakdown_hidden", "hearsay_w_gold_tip_exact", "hearsay_trait_unnamed", "hearsay_trait_unnamed_is"):
             self.assertIn(key, index)
 
-    def test_named_trait_needs_the_same_knowledge_as_its_icon(self):
-        blocks = lint.top_level_blocks((ROOT / "common/customizable_localization/hearsay_trait_loc.txt").read_text(encoding="utf-8-sig"))
-        veil = re.findall(r"hearsay_trait_(\w+)_trigger = yes\s*hearsay_cert < (\d)", blocks["HearsayTraitVeil"])
-        seen = re.findall(r"hearsay_trait_(\w+)_trigger = yes\s*hearsay_cert < (\d)", blocks["HearsayTraitSeen"].split("NOR = {")[1])
-        self.assertRegex(blocks["HearsayTraitSeen"], r"has_trait = scope:trait")
-        self.assertEqual(len(veil), 3)
-        self.assertEqual(veil, seen)
-
 
 if __name__ == "__main__":
     unittest.main()

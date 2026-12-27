@@ -1,35 +1,10 @@
 ﻿# Hidden traits: what the interface shows instead (rules in hearsay_trait_triggers.txt).
 
 # Root = character, scope:trait = one of their traits. Not empty when it is hidden.
-# The first check covers windows that show a trait with no character.
-# Layer before certainty: a trait is in one layer only, so the costly certainty check runs once at most.
 HearsayTraitVeil = {
 	type = character
 	text = {
-		trigger = {
-			exists = this
-			exists = scope:trait
-			hearsay_trait_nature_trigger = yes
-			hearsay_cert < 3
-		}
-		localization_key = hearsay_veil_flag
-	}
-	text = {
-		trigger = {
-			exists = this
-			exists = scope:trait
-			hearsay_trait_upbringing_trigger = yes
-			hearsay_cert < 2
-		}
-		localization_key = hearsay_veil_flag
-	}
-	text = {
-		trigger = {
-			exists = this
-			exists = scope:trait
-			hearsay_trait_renown_trigger = yes
-			hearsay_cert < 1
-		}
+		trigger = { hearsay_trait_hidden_trigger = yes }
 		localization_key = hearsay_veil_flag
 	}
 	text = {
@@ -76,37 +51,14 @@ HearsayTraitGone = {
 	type = character
 	text = {
 		trigger = {
-			exists = this
-			exists = scope:trait
-			hearsay_trait_nature_trigger = yes
+			hearsay_trait_hidden_trigger = yes
 			scope:trait = {
 				NOR = {
 					has_trait_category = personality
 					has_trait_category = childhood
+					has_trait_category = education
 				}
 			}
-			hearsay_cert < 3
-		}
-		localization_key = hearsay_veil_flag
-	}
-	text = {
-		trigger = {
-			exists = this
-			exists = scope:trait
-			hearsay_trait_upbringing_trigger = yes
-			scope:trait = {
-				NOT = { has_trait_category = education }
-			}
-			hearsay_cert < 2
-		}
-		localization_key = hearsay_veil_flag
-	}
-	text = {
-		trigger = {
-			exists = this
-			exists = scope:trait
-			hearsay_trait_renown_trigger = yes
-			hearsay_cert < 1
 		}
 		localization_key = hearsay_veil_flag
 	}
@@ -239,21 +191,7 @@ HearsayTraitSeen = {
 			exists = this
 			exists = scope:trait
 			has_trait = scope:trait
-			# The same rules as in HearsayTraitVeil.
-			NOR = {
-				AND = {
-					hearsay_trait_nature_trigger = yes
-					hearsay_cert < 3
-				}
-				AND = {
-					hearsay_trait_upbringing_trigger = yes
-					hearsay_cert < 2
-				}
-				AND = {
-					hearsay_trait_renown_trigger = yes
-					hearsay_cert < 1
-				}
-			}
+			hearsay_trait_hidden_trigger = no
 		}
 		localization_key = hearsay_veil_flag
 	}
@@ -263,3 +201,35 @@ HearsayTraitSeen = {
 	}
 }
 
+# Root = the subject of a rumor, after hearsay_pick_rumor_effect: a word about their nature, or else about their best skill.
+HearsayRumorHint = {
+	type = character
+	text = {
+		trigger = { has_variable = hearsay_rumor }
+		localization_key = hearsay_hint_nature
+	}
+	text = {
+		trigger = { diplomacy >= martial diplomacy >= stewardship diplomacy >= intrigue diplomacy >= learning diplomacy >= prowess }
+		localization_key = hearsay_hint_diplomacy
+	}
+	text = {
+		trigger = { martial >= diplomacy martial >= stewardship martial >= intrigue martial >= learning martial >= prowess }
+		localization_key = hearsay_hint_martial
+	}
+	text = {
+		trigger = { stewardship >= diplomacy stewardship >= martial stewardship >= intrigue stewardship >= learning stewardship >= prowess }
+		localization_key = hearsay_hint_stewardship
+	}
+	text = {
+		trigger = { intrigue >= diplomacy intrigue >= martial intrigue >= stewardship intrigue >= learning intrigue >= prowess }
+		localization_key = hearsay_hint_intrigue
+	}
+	text = {
+		trigger = { learning >= diplomacy learning >= martial learning >= stewardship learning >= intrigue learning >= prowess }
+		localization_key = hearsay_hint_learning
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_hint_prowess
+	}
+}

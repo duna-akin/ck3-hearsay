@@ -53,6 +53,28 @@ hearsay_wealth_own_trigger = {
 	}
 }
 
+# Root = a character, scope:trait = a trait. The player cannot tell whether they have it. Windows that show a trait with no
+# character hide nothing. Layer before certainty: a trait is in one layer only (hearsay_trait_triggers.txt), so the costly
+# certainty check runs once at most.
+hearsay_trait_hidden_trigger = {
+	exists = this
+	exists = scope:trait
+	OR = {
+		AND = {
+			hearsay_trait_nature_trigger = yes
+			hearsay_cert < 3
+		}
+		AND = {
+			hearsay_trait_upbringing_trigger = yes
+			hearsay_cert < 2
+		}
+		AND = {
+			hearsay_trait_renown_trigger = yes
+			hearsay_cert < 1
+		}
+	}
+}
+
 # Root = a ruler. Someone a military report can be about: landed, not the player, not well known.
 hearsay_mil_candidate_trigger = {
 	is_alive = yes

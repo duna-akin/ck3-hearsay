@@ -172,10 +172,10 @@ class TestSort(unittest.TestCase):
         self.assertEqual(gen_traits.extract_type(types, "dropdown_sort_characterlist").count('block "hearsay_sort_option"'), 1)
 
     def test_search_asks_for_the_certainty_that_reveals_the_trait(self):
-        veil = lint.top_level_blocks((ROOT / "common/customizable_localization/hearsay_trait_loc.txt")
-                                     .read_text(encoding="utf-8-sig"))["HearsayTraitVeil"]
+        hidden = lint.top_level_blocks((ROOT / "common/scripted_triggers/hearsay_triggers.txt")
+                                       .read_text(encoding="utf-8-sig"))["hearsay_trait_hidden_trigger"]
         body = lint.top_level_blocks(gen_sort.build_guis())["hearsay_picker_trait"]
-        rules = re.findall(r"hearsay_trait_(\w+)_trigger = yes\s+hearsay_cert < (\d)", veil)
+        rules = re.findall(r"hearsay_trait_(\w+)_trigger = yes\s+hearsay_cert < (\d)", hidden)
         self.assertEqual(len(rules), 3)
         self.assertEqual(rules, re.findall(r"hearsay_trait_(\w+)_trigger = yes\s+var:hearsay_picker_cert < (\d)", body))
         self.assertEqual([c for _, c in rules], re.findall(r"value = (\d)", body))

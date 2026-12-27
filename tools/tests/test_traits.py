@@ -68,23 +68,25 @@ class TestTraits(unittest.TestCase):
             self.assertEqual(self.layer_of(trait), layer, trait)
 
     def test_veil_rules(self):
-        body = blocks("common/customizable_localization/hearsay_trait_loc.txt")["HearsayTraitVeil"]
-        for layer, need in (("nature", 3), ("upbringing", 2), ("renown", 1)):
-            self.assertRegex(body, rf"exists = this\s+exists = scope:trait\s+hearsay_trait_{layer}_trigger = yes\s+"
-                                   rf"hearsay_cert < {need}\s*\}}\s*localization_key = hearsay_veil_flag\b")
-        mark = blocks("common/customizable_localization/hearsay_trait_loc.txt")["HearsayTraitMark"]
-        self.assertRegex(mark, r"personality\s.*childhood\s.*hearsay_cert < 3\s*\}\s*localization_key = hearsay_veil_nature\b(?s:.)*"
+        hidden = blocks("common/scripted_triggers/hearsay_triggers.txt")["hearsay_trait_hidden_trigger"]
+        self.assertRegex(hidden, r"^\s*exists = this\s+exists = scope:trait\s+OR = \{")
+        self.assertEqual(re.findall(r"AND = \{\s*hearsay_trait_(\w+)_trigger = yes\s+hearsay_cert < (\d)\s*\}", hidden),
+                         [("nature", "3"), ("upbringing", "2"), ("renown", "1")])
+        loc = blocks("common/customizable_localization/hearsay_trait_loc.txt")
+        for name, rule in (("Veil", "hearsay_trait_hidden_trigger = yes"), ("Gone", "hearsay_trait_hidden_trigger = yes"),
+                           ("Seen", r"has_trait = scope:trait\s+hearsay_trait_hidden_trigger = no")):
+            self.assertRegex(loc[f"HearsayTrait{name}"], rule + r"(?s:.)*localization_key = hearsay_veil_flag\s*\}\s*"
+                                                         r"text = \{\s*fallback = yes\s+localization_key = hearsay_veil_none")
+        self.assertRegex(loc["HearsayTraitMark"], r"personality\s.*childhood\s.*hearsay_cert < 3\s*\}\s*localization_key = hearsay_veil_nature\b(?s:.)*"
                                r"education \}\s*hearsay_cert < 2\s*\}\s*localization_key = hearsay_veil_upbringing\b".replace(".*", r"(?s:.)*?"))
-        self.assertRegex(body, r"fallback = yes\s+localization_key = hearsay_veil_none")
         self.assertIn(' hearsay_veil_none: ""', read("localization/english/hearsay_traits_l_english.yml"))
 
     def test_only_personality_and_education_keep_a_question_mark(self):
-        loc = blocks("common/customizable_localization/hearsay_trait_loc.txt")
-        gone, veil = (re.findall(r"hearsay_trait_(\w+)_trigger = yes.*?hearsay_cert < (\d)", loc[n], re.S)
-                      for n in ("HearsayTraitGone", "HearsayTraitVeil"))
-        self.assertEqual(gone, veil)
-        self.assertEqual(re.findall(r"has_trait_category = (\w+)", loc["HearsayTraitGone"]),
-                         ["personality", "childhood", "education"])
+        gone = blocks("common/customizable_localization/hearsay_trait_loc.txt")["HearsayTraitGone"]
+        self.assertEqual(re.findall(r"has_trait_category = (\w+)", gone), ["personality", "childhood", "education"])
+        # HearsayTraitMark asks for the certainty of their layer.
+        layers = {"personality": ["nature"], "childhood": ["nature"], "education": ["upbringing"]}
+        self.assertEqual([t for t, c in self.traits.items() if self.layer_of(t) != layers.get(c, self.layer_of(t))], [])
 
     def test_size_of_the_row_counts_only_drawn_traits(self):
         value = blocks(gen_layers.VALUES)["hearsay_traits_shown"]
@@ -182,10 +184,12 @@ class TestTraits(unittest.TestCase):
     def test_rumor_only_hints_when_it_reveals(self):
         effect = blocks("common/scripted_effects/hearsay_rumor_effects.txt")["hearsay_pick_rumor_effect"]
         self.assertIn("limit = { hearsay_cert = 2 }", effect)
-        ev = blocks("events/hearsay_rumor_events.txt")
+        ev, texts = blocks("events/hearsay_rumor_events.txt"), read("localization/english/hearsay_l_english.yml")
+        hint = blocks("common/customizable_localization/hearsay_trait_loc.txt")["HearsayRumorHint"]
+        self.assertEqual(re.findall(r"localization_key = hearsay_hint_(\w+)", hint), ["nature", *gen_traits.gen_loc.SKILLS])
         for e in ("hearsay.0001", "hearsay.0002", "hearsay.0003"):
             self.assertIn("hearsay_pick_rumor_effect = yes", ev[e])
-            self.assertLess(ev[e].index("hearsay_rumor_nature"), ev[e].index("hearsay_hint_diplomacy"))
+            self.assertRegex(texts, rf"(?m)^ {e}\.desc: .*\[hearsay_subject\.Custom\('HearsayRumorHint'\)\]\"$")
             self.assertRegex(ev[e], r"hearsay_raise_cert_effect = yes\s+if = \{\s*limit = \{ has_variable = hearsay_rumor \}\s*remove_variable")
 
     def test_types_file_sorts_first(self):
