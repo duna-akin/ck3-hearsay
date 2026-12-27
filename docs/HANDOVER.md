@@ -108,20 +108,20 @@ knowledge:
   5. Military → 3
 - When nothing is left, the task switches the spymaster to Disrupt Schemes, from either the bar finish or the
   monthly check.
-- Pace: 15 + spymaster intrigue − ½ × target spymaster intrigue per month, minimum 5, out of 100 per report.
+- Pace: 15 + spymaster intrigue − ½ × target spymaster intrigue + 2 × spy level per month, minimum 5, out of 100
+  per report. The spy level (`hearsay_intel_spy_level`) is 1 + the aptitude level of the Foreign Spy (1–5), 0 with none.
   The progress tooltip breaks this into Base, the councillor's intrigue, and their spymaster's intrigue halved.
-- Discovery: a monthly roll of 5 + target spymaster intrigue/5 − agent cut, clamped 1–8%. The agent cut is
-  1 + aptitude level (1–5).
+- Discovery: a monthly roll of 5 + target spymaster intrigue/5 − spy level, clamped 1–8%.
   - The live percentage shows in the task tooltip through `SCOPE.ScriptValue('hearsay_intel_catch_pct')`.
   - When caught: −25 opinion (`hearsay_caught_spying_opinion`, decays over 5 years) and the network lies low
     for 3 months (`var:hearsay_intel_lying_low` on the player; no progress and no rolls).
-  - No agent → `hearsay.0021`.
-  - Target is sadistic, callous, paranoid, vengeful or wrathful (`hearsay_intel_cruel_target_trigger`) → the
-    agent is imprisoned, `hearsay.0022`.
-  - Otherwise the agent is sent home with `hearsay_disgraced_agent_modifier` (−2 intrigue, 5 years),
-    `hearsay.0023`.
-  - The tooltip only says "Our Foreign Agent is caught". That was the player's choice: the outcome is not
-    revealed in advance.
+  - The Foreign Spy is caught. With no available spy the spymaster is caught instead, with the same two outcomes.
+  - Target is sadistic, callous, paranoid, vengeful or wrathful (`hearsay_intel_cruel_target_trigger`) → imprisoned:
+    the spy `hearsay.0022`, the spymaster `hearsay.0024`. The game then vacates the council seat by itself;
+    `fire_councillor` would make them resent the player.
+  - Otherwise sent home with `hearsay_disgraced_agent_modifier` (−2 intrigue, 5 years): the spy `hearsay.0023`,
+    the spymaster `hearsay.0021`.
+  - The tooltip only says who is caught. That was the player's choice: the outcome is not revealed in advance.
 - Side effects, the vanilla way:
   - Each month, `random_events` rolls with `chance_to_happen = 10`, and there is a 365-day cooldown
     (`var:hearsay_intel_side_effect_cd`).
@@ -129,12 +129,12 @@ knowledge:
     Their Family (spouses and children → certainty 3).
   - Bad, for intrigue < `high_skill_rating` (15): `hearsay.0033` Wasted Bribes.
   - Each is weighted with `compare_modifier`, exactly like vanilla chancellor and spymaster tasks.
-- Foreign Agent court position (`common/court_positions/types/hearsay_court_positions.txt`):
+- Foreign Spy court position (called Foreign Agent before 1.4.0; the keys still say so, as saves store them) (`common/court_positions/types/hearsay_court_positions.txt`):
   - player only;
   - uses the vanilla validity trigger and hooks, and vanilla candidate scoring;
   - Translator's sealed-letters icon, copied under our key;
   - shows "Initial Enemy Hostile Scheme Success Chance −2…−10%" and "Chance of discovery while gathering
-    intelligence −1…−5%" per aptitude level, through `custom_scaling_employer_modifier_description`.
+    intelligence −1…−5%" and "Monthly progress +2…+10" per aptitude level, through `custom_scaling_employer_modifier_description`.
 - Picking a county opens our own map mode. The hue says how many reports are left (green five, red one, grey none), the
   strength of the color how great the ruler is (`hearsay_intel_reports_left`, `hearsay_intel_rank`).
   - The engine's colors for council tasks cannot be scripted, so the mode uses `color_mode = baronies` and a scripted GUI
@@ -301,7 +301,7 @@ python3 tools/gen_loc.py                            # regenerate the skill loc r
   - Read the vanilla code before designing anything similar.
 - Flavor matters, but tooltips must be short and informative. Put flavor in event text and letters.
 - Icons must match what the role actually does. A violent icon (dagger, sword) only suits a role that does
-  violent work. The Foreign Agent gathers information, so it uses sealed letters.
+  violent work. The Foreign Spy gathers information, so it uses sealed letters.
 - The declare-war screen must look balanced: mirror the player's box rather than shrinking the enemy's.
 - Text must never overflow its cell. Use K for big numbers.
 - Never reveal hidden values through UI side channels (ratios, scales, exact breakdowns).
