@@ -123,6 +123,35 @@ hearsay.0024 = {
 	}
 }
 
+# The same, but a landed vassal or the player's own family: held as a hostage.
+hearsay.0025 = {
+	type = character_event
+	title = hearsay.0025.t
+	desc = hearsay.0025.desc
+	theme = intrigue
+	left_portrait = {
+		character = scope:hearsay_intel_target
+		animation = anger
+	}
+	right_portrait = {
+		character = scope:hearsay_intel_agent
+		animation = worry
+	}
+	immediate = {
+		scope:hearsay_intel_target = {
+			imprison = {
+				target = scope:hearsay_intel_agent
+				type = house_arrest
+			}
+		}
+	}
+	option = {
+		name = hearsay.0025.a
+		add_prestige = minor_prestige_loss
+		custom_tooltip = hearsay_intel_lying_low_tt
+	}
+}
+
 # --- Side effects of Gather Intelligence (from hearsay_intel_monthly's random_events). ---
 # Root = the player; scope:councillor = our spymaster, scope:county = the target county.
 

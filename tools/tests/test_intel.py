@@ -181,16 +181,19 @@ class TestIntel(unittest.TestCase):
             self.assertIn(f"has_trait = {trait}", cruel)
         with_spy, without = eff.split("else = {\n\t\tscope:councillor = { save_scope_as = hearsay_intel_agent }")
         self.assertEqual([re.findall(r"trigger_event = (hearsay\.\d+)", part) for part in (with_spy, without)],
-                         [["hearsay.0022", "hearsay.0023"], ["hearsay.0024", "hearsay.0021"]])
+                         [["hearsay.0022", "hearsay.0023"], ["hearsay.0025", "hearsay.0024", "hearsay.0021"]])
         ev24 = _blocks("events/hearsay_intel_events.txt")["hearsay.0024"]
         self.assertIn("imprison = {", ev24)
         events = _blocks("events/hearsay_intel_events.txt")
-        self.assertEqual([e for e in sorted(events) if "add_prestige = minor_prestige_loss" in events[e]], ["hearsay.0021", "hearsay.0024"])
+        self.assertEqual([e for e in sorted(events) if "add_prestige = minor_prestige_loss" in events[e]], ["hearsay.0021", "hearsay.0024", "hearsay.0025"])
+        self.assertIn("type = dungeon", ev24)
+        self.assertIn("type = house_arrest", events["hearsay.0025"])
+        self.assertRegex(without, r"hearsay_intel_noble_captive_trigger = yes \}\s*\}\s*trigger_event = hearsay\.0025")
         self.assertNotIn("revoke_court_position", ev24)
         self.assertNotIn("fire_councillor", ev24)
         self.assertIn("hearsay_disgraced_agent_modifier", _blocks("events/hearsay_intel_events.txt")["hearsay.0021"])
         yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
-        for ev in ("hearsay.0021", "hearsay.0022", "hearsay.0023", "hearsay.0024"):
+        for ev in ("hearsay.0021", "hearsay.0022", "hearsay.0023", "hearsay.0024", "hearsay.0025"):
             for part in ("t", "desc", "a"):
                 self.assertIn(f" {ev}.{part}: ", yml)
         self.assertNotRegex(yml, r"(?i)foreign agent|our agent|your agent")

@@ -92,6 +92,16 @@ hearsay_intel_step_5_useful_trigger = {
 	hearsay_mil_level < 3
 }
 
+# Root = our spymaster. Too valuable a hostage for a dungeon?
+hearsay_intel_noble_captive_trigger = {
+	OR = {
+		is_landed = yes
+		is_consort_of = global_var:hearsay_player
+		is_close_family_of = global_var:hearsay_player
+		global_var:hearsay_player.primary_heir ?= this
+	}
+}
+
 # Root = a ruler. Would they throw a caught spy in the dungeon rather than send them home?
 hearsay_intel_cruel_target_trigger = {
 	OR = {
