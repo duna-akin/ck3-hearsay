@@ -176,8 +176,14 @@ knowledge:
   - `tools/tests/test_masks.py` scans every live window and text of the playset. After a mod update, a failure there
     names the new leak. Windows that only show people the player always knows are listed in `OWN_PEOPLE`.
   - An opinion line names a trait only when `HearsayTraitSeen` says that they have it and the player knows it.
-- Accepted leaks: strength totals of houses, faiths and confederations, a commander's advantage number, a commander's
-  traits on the army tooltip, presets with a trait outside the finder, skill sorting in windows with their own row
+  - Views the engine calls general or attraction opinion ("Sadistic: -10") carry the bare trait name, so no text can mask
+    them. The whole breakdown of the player's opinion of someone is hidden until their nature is known; the total stays.
+  - Another mod can define a type ahead of the window that Hearsay patches (IHC did on 2026-12-27 with the gold and
+    strength bar). `test_no_changed_type_is_shadowed` finds that; the fix is an entry in `gen_traits.TYPES`.
+- Not Hearsay: since the IHC update of 2026-12-27 many rulers show no clothes. IHC's clothing files use
+  `renov_roman_portrait_trigger`, which only the mod Renovatio (3798537678) defines. Without it the Roman outfits apply to
+  everyone and their models are missing (`renov_roman_toga` errors in `error.log`).
+- Accepted leaks: strength totals of houses, faiths and confederations, a commander's traits on the army tooltip, presets with a trait outside the finder, skill sorting in windows with their own row
   layout, the vassal stance filter, interaction acceptance reasons, conditions such as "has the trait", event text that
   names a trait.
 - Seen in game on 2026-12-26 with no Hearsay errors in `error.log`: character window, "?" tooltip, finder list. The
@@ -186,7 +192,7 @@ knowledge:
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 155 tests
+cd tools && python3 -m unittest discover -s tests   # 158 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|gui]     # regenerate military files (all targets if none given)
