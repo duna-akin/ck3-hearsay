@@ -63,6 +63,25 @@ def _owner(who: str) -> str:
     return who.removesuffix(".GetDomicile") if who.endswith(".GetDomicile") else f"{who}.GetOwner"
 
 
+# Script values that tell how much of a sum someone can pay ("40/100"), so what they have, and the custom loc that is empty
+# unless the player knows it. Where the text gives no character of the value, the payer is the recipient.
+PAID = {
+    "current_situation_gold_ransom": "HearsayRansomExactFlag",
+    "unop_current_situation_gold_increased_ransom": "HearsayRansomExactFlag",
+    "better_outliner_total_current_ransom_value": "HearsayRansomsExactFlag",
+    "golden_obligation_value_check_current_situation": "HearsayWealthExactFlag",
+    "demand_payment_current_gold_value": "HearsayWealthExactFlag",
+    "demand_payment_gold_to_pay": "HearsayWealthExactFlag",
+    "hth_gold_amount": "HearsayWealthExactFlag",
+}
+
+
+def _paid(m) -> str:
+    who = re.search(r"([\w.]+)\.MakeScope", m["value"])
+    return _either(f"Not( StringIsEmpty( {who[1] if who else 'recipient'}.Custom('{PAID[m['name']]}') ) )",
+                   f"IntToString( FixedPointToInt( {m['value']} ) )", UNKNOWN)
+
+
 def _wealth_tip(m, custom: str) -> str:
     who = _owner(m["who"]) if m["who"].endswith("Domicile") else m["who"]
     return _either(wealth_known(who), f"{m['who']}.{m['call']}", f"{who}.Custom('{custom}')")
@@ -131,6 +150,7 @@ RULES = [(re.compile(r"\[" + regex + r"(?:\|[^\[\]]*)?\]"), repl) for regex, rep
     (DOMICILE + r"\.(?P<call>GetGoldResourceTooltip)", lambda m: _wealth_tip(m, "HearsayGold")),
     (PERSON + r"\.(?P<call>" + "|".join(map(re.escape, AMOUNTS)) + ")",
      lambda m: f"[{m['who']}.Custom('{AMOUNTS[m['call']]}')]"),
+    (r"(?P<value>[^\[\]|]*\.ScriptValue\(\s*'(?P<name>" + "|".join(PAID) + r")'\s*\))", _paid),
     (DOMICILE + r"\.GetHerd", lambda m: f"[{_owner(m['who'])}.Custom('HearsayHerdAmount')]"),
     (WHO + rf"\.(?P<call>{OF_SKILLS})", lambda m: _either(exact(m["who"]), f"{m['who']}.{m['call']}", HIDDEN)),
 )] + [

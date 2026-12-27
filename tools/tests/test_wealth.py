@@ -41,9 +41,11 @@ class TestWealth(unittest.TestCase):
             for used in re.findall(r"\$(\w+)\$", text):
                 self.assertIn(used, KEYS)
         for used in {*masks.AMOUNTS.values(), "HearsayGold", "HearsayTreasury", "HearsayHerd", "HearsayBarter", "HearsayHerdAmount",
-                     "HearsayWealthExactFlag"}:
+                     "HearsayWealthExactFlag", *masks.PAID.values()}:
             self.assertIn(used, names)
-        self.assertIn("hearsay_wealth_own_trigger", (ROOT / "common/scripted_triggers/hearsay_triggers.txt").read_text(encoding="utf-8"))
+        triggers = lint.top_level_blocks((ROOT / "common/scripted_triggers/hearsay_triggers.txt").read_text(encoding="utf-8-sig"))
+        for used in ("hearsay_wealth_own_trigger", "hearsay_ransom_known_trigger"):
+            self.assertIn(used, triggers)
 
     def test_exact_amounts_need_exact_knowledge(self):
         for name in lint.top_level_blocks(CUSTOM):
@@ -94,6 +96,24 @@ class TestWealth(unittest.TestCase):
                     "[MyRealmWindowVassalItem.GetHerdBreakdown]", "[CharacterItem.GetGold|0]",
                     "[LessThan_CFixedPoint(GetPlayer.GetGold, '(CFixedPoint)0')]"):
             self.assertEqual(masks.mask(own), own)
+
+    def test_a_payment_does_not_tell_what_the_payer_has(self):
+        for text, flag in (
+            ("[recipient.MakeScope.ScriptValue('current_situation_gold_ransom')|0]", "recipient.Custom('HearsayRansomExactFlag')"),
+            ("[GetPlayer.MakeScope.ScriptValue('better_outliner_total_current_ransom_value')|0]",
+             "GetPlayer.Custom('HearsayRansomsExactFlag')"),
+            ("[GuiScope.SetRoot( recipient.MakeScope ).AddScope( 'actor', actor.MakeScope )"
+             ".ScriptValue( 'golden_obligation_value_check_current_situation' )|0]", "recipient.Custom('HearsayWealthExactFlag')"),
+            ("[SCOPE.ScriptValue('demand_payment_current_gold_value')|0]", "recipient.Custom('HearsayWealthExactFlag')"),
+            ("[GetPlayer.GetDynasty.GetDynast.MakeScope.ScriptValue('hth_gold_amount')]",
+             "GetPlayer.GetDynasty.GetDynast.Custom('HearsayWealthExactFlag')"),
+        ):
+            masked = masks.mask(text)
+            self.assertIn(f"Not( StringIsEmpty( {flag} ) )", masked)
+            self.assertEqual(masks.mask(masked), masked)
+            self.assertEqual(masked.count("("), masked.count(")"))
+        price = "[recipient.MakeScope.ScriptValue('ransom_cost_value')|0]"
+        self.assertEqual(masks.mask(price), price)
 
 
 if __name__ == "__main__":

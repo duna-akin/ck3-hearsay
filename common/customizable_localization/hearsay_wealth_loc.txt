@@ -10,6 +10,28 @@ HearsayWealthExactFlag = {
 		localization_key = hearsay_w_empty
 	}
 }
+HearsayRansomExactFlag = {
+	type = character
+	text = {
+		trigger = { hearsay_ransom_known_trigger = yes }
+		localization_key = hearsay_w_flag
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_w_empty
+	}
+}
+HearsayRansomsExactFlag = {
+	type = character
+	text = {
+		trigger = { NOT = { any_prisoner = { hearsay_ransom_known_trigger = no } } }
+		localization_key = hearsay_w_flag
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_w_empty
+	}
+}
 HearsayGoldRange = {
 	type = character
 	text = {

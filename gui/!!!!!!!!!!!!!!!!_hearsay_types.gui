@@ -7831,4 +7831,1112 @@ type domicile_location_icon = widget
 			}
 		}
 	}
+# outliner_prisoners_info from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/hud_outliner.gui
+type outliner_prisoners_info = vbox {
+		name = "prisoners"
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
+		block "prisoners_visible" {
+			visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('better_outliner_prisoners_shown').GetValue, '(CFixedPoint)0')]"
+		}
+
+		widget = {
+			name = "prisoners_rebuild_on_show"
+			size = { 0 0 }
+
+			state = {
+				name = prisoners_count_changed
+				trigger_when = "[And(GetPlayer.IsValid, NotEqualTo_int32(GetPlayer.GetNumberOfPrisoners, FixedPointToInt(GetPlayer.MakeScope.Var('better_outliner_prisoners_visible_count').GetValue)))]"
+				on_start = "[GetScriptedGui('better_outliner_rebuild_prisoners_order').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			}
+
+			state = {
+				name = on_create
+				trigger_on_create = yes
+				on_start = "[GetScriptedGui('better_outliner_rebuild_prisoners_order').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			}
+
+			state = {
+				name = _show
+				on_start = "[GetScriptedGui('better_outliner_rebuild_prisoners_order').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			}
+		}
+
+		vbox = {
+			name = "prisoners_entries"
+			datamodel = "[GetPlayer.MakeScope.GetList('better_outliner_prisoners_order')]"
+			layoutpolicy_horizontal = expanding
+			ignoreinvisible = yes
+
+			item = {
+				vbox = {
+					name = "prisoner_lifecycle"
+					datacontext = "[Scope.Char]"
+					layoutpolicy_horizontal = expanding
+					ignoreinvisible = yes
+
+					# Also refresh when one prisoner replaces another without changing the count.
+					state = {
+						name = prisoner_no_longer_held
+						trigger_when = "[And(GetPlayer.IsValid, Not(And(Character.IsImprisoned, ObjectsEqual(Character.GetImprisonedBy, GetPlayer))))]"
+						on_start = "[GetScriptedGui('better_outliner_rebuild_prisoners_order').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+					}
+
+					hbox = {
+						name = "prisoner_item"
+						datacontext = "[Scope.Char]"
+						size = { 100% 46 }
+						layoutpolicy_horizontal = expanding
+						ignoreinvisible = yes
+						using = character_tooltip
+						visible = "[And(And(Character.IsImprisoned, ObjectsEqual(Character.GetImprisonedBy, GetPlayer)), Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('better_outliner_compact_prisoners').GetValue, '(CFixedPoint)0')))]"
+
+						state = {
+							name = _mouse_hierarchy_enter
+							on_start = "[PdxGuiWidget.FindChild('move_buttons').Show]"
+							on_start = "[PdxGuiWidget.FindChild('slot_content').Hide]"
+						}
+
+						state = {
+							name = _mouse_hierarchy_leave
+							on_start = "[PdxGuiWidget.FindChild('move_buttons').Hide]"
+							on_start = "[PdxGuiWidget.FindChild('slot_content').Show]"
+						}
+
+						background = {
+							using = Background_Area
+						}
+
+						button_list = {
+							name = "prisoner_button"
+							size = { 0 46 }
+							layoutpolicy_horizontal = expanding
+							onclick = "[DefaultOnCharacterClick(Character.GetID)]"
+							down = "[Character.IsShownInCharacterWindow]"
+							onrightclick = "[DefaultOnCharacterRightClick(Character.GetID)]"
+							button_ignore = none
+
+							hbox = {
+								name = "prisoner_row_hover_area"
+								size = { 100% 46 }
+								layoutpolicy_horizontal = expanding
+								layoutpolicy_vertical = expanding
+
+								widget = {
+									size = { 40 46 }
+									min_width = 40
+
+									widget = {
+										name = "slot_content"
+										size = { 40 46 }
+
+										button = {
+											size = { 40 46 }
+											button_ignore = none
+											alpha = 0.01
+											onclick = "[DefaultOnCharacterClick(Character.GetID)]"
+											down = "[Character.IsShownInCharacterWindow]"
+											onrightclick = "[DefaultOnCharacterRightClick(Character.GetID)]"
+										}
+
+										coa_title_tiny = {
+											visible = "[Character.HasLandedTitles]"
+											datacontext = "[Character.GetPrimaryTitle]"
+											parentanchor = center
+											using = tooltip_ws
+										}
+
+										icon = {
+											visible = "[Not(Character.HasLandedTitles)]"
+											parentanchor = center
+											size = { 32 38 }
+											texture = "gfx/interface/icons/unlanded_realm_flag.dds"
+										}
+										better_outliner_character_role_badge = {
+											position = { -1 -4 }
+										}
+										better_outliner_character_threat_badge = {
+											position = { 1 -4 }
+										}
+									}
+
+									widget = {
+										name = "move_buttons"
+										visible_at_creation = no
+										size = { 40 46 }
+
+										button = {
+											size = { 40 46 }
+											button_ignore = none
+											alpha = 0.01
+										}
+
+										button = {
+											position = { 0 13 }
+											size = { 21 20 }
+											button_ignore = none
+											alpha = 0.72
+											oversound = "event:/SFX/UI/Generic/sfx_ui_generic_pointer_over"
+											clicksound = "event:/SFX/UI/Generic/sfx_ui_generic_icon_select"
+											visible = "[GreaterThan_CFixedPoint( Character.MakeScope.Var('better_outliner_prisoner_can_move_up').GetValue, '(CFixedPoint)0' )]"
+											datacontext = "[GetScriptedGui('better_outliner_move_prisoner_up')]"
+											onclick = "[ScriptedGui.Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'entry', Character.MakeScope ).End )]"
+
+											state = {
+												name = _mouse_enter
+												alpha = 1
+												duration = 0.06
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_leave
+												alpha = 0.72
+												duration = 0.12
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_press
+												alpha = 0.88
+											}
+
+											state = {
+												name = _mouse_release
+												alpha = 1
+												duration = 0.04
+												using = Animation_Curve_Default
+											}
+
+											icon = {
+												parentanchor = center
+												size = { 18 18 }
+												texture = "gfx/interface/icons/symbols/icon_arrow_up.dds"
+											}
+										}
+
+										button = {
+											position = { 0 13 }
+											size = { 21 20 }
+											button_ignore = none
+											alpha = 0.8
+											visible = "[Not( GreaterThan_CFixedPoint( Character.MakeScope.Var('better_outliner_prisoner_can_move_up').GetValue, '(CFixedPoint)0' ) )]"
+
+											state = {
+												name = _mouse_enter
+												alpha = 1
+												duration = 0.06
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_leave
+												alpha = 0.8
+												duration = 0.12
+												using = Animation_Curve_Default
+											}
+
+											icon = {
+												parentanchor = center
+												size = { 18 18 }
+												texture = "gfx/interface/icons/symbols/icon_arrow_red_up.dds"
+											}
+										}
+
+										button = {
+											position = { 19 13 }
+											size = { 21 20 }
+											button_ignore = none
+											alpha = 0.72
+											oversound = "event:/SFX/UI/Generic/sfx_ui_generic_pointer_over"
+											clicksound = "event:/SFX/UI/Generic/sfx_ui_generic_icon_select"
+											visible = "[GreaterThan_CFixedPoint( Character.MakeScope.Var('better_outliner_prisoner_can_move_down').GetValue, '(CFixedPoint)0' )]"
+											datacontext = "[GetScriptedGui('better_outliner_move_prisoner_down')]"
+											onclick = "[ScriptedGui.Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'entry', Character.MakeScope ).End )]"
+
+											state = {
+												name = _mouse_enter
+												alpha = 1
+												duration = 0.06
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_leave
+												alpha = 0.72
+												duration = 0.12
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_press
+												alpha = 0.88
+											}
+
+											state = {
+												name = _mouse_release
+												alpha = 1
+												duration = 0.04
+												using = Animation_Curve_Default
+											}
+
+											icon = {
+												parentanchor = center
+												size = { 18 18 }
+												texture = "gfx/interface/icons/symbols/icon_arrow_up.dds"
+												mirror = vertical
+											}
+										}
+
+										button = {
+											position = { 19 13 }
+											size = { 21 20 }
+											button_ignore = none
+											alpha = 0.8
+											visible = "[Not( GreaterThan_CFixedPoint( Character.MakeScope.Var('better_outliner_prisoner_can_move_down').GetValue, '(CFixedPoint)0' ) )]"
+
+											state = {
+												name = _mouse_enter
+												alpha = 1
+												duration = 0.06
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_leave
+												alpha = 0.8
+												duration = 0.12
+												using = Animation_Curve_Default
+											}
+
+											icon = {
+												parentanchor = center
+												size = { 18 18 }
+												texture = "gfx/interface/icons/symbols/icon_arrow_red_up.dds"
+												mirror = vertical
+											}
+										}
+									}
+								}
+
+	                            widget = {
+	                                name = "prisoner_row_content"
+	                                size = { 0 40 }
+	                                min_width = 0
+	                                max_width = 260
+	                                layoutpolicy_horizontal = expanding
+
+	                                widget = {
+	                                    name = "prisoner_header_row"
+	                                    size = { 100% 20 }
+	                                    parentanchor = left|top
+	                                    background = { using = Background_Area_Dark }
+	                                    text_single = {
+	                                        parentanchor = left|vcenter
+	                                        position = { 5 0 }
+	                                        name = "prisoner_name"
+	                                        max_width = 122
+	                                        size = { 122 20 }
+	                                        layoutpolicy_horizontal = fixed
+	                                        autoresize = no
+	                                        text = "[Character.GetShortUINameNotMeNoTooltip]"
+	                                        align = nobaseline
+	                                        default_format = "#high"
+	                                        fontsize_min = 14
+
+	                                        # A text with its own tooltip swallows the row click; this button opens the character window.
+	                                        button = {
+	                                        	name = "prisoner_name_button"
+	                                        	size = { 100% 100% }
+	                                        	button_ignore = none
+	                                        	alpha = 0.01
+	                                        	onclick = "[DefaultOnCharacterClick(Character.GetID)]"
+	                                        	onrightclick = "[DefaultOnCharacterRightClick(Character.GetID)]"
+	                                        	tooltip = "[Character.GetUINameNoTooltip]"
+	                                        	using = tooltip_ws
+	                                        }
+	                                    }
+
+	                                    widget = {
+	                                        name = "prisoner_header_columns"
+	                                        size = { 100 20 }
+	                                        parentanchor = right|vcenter
+	                                        position = { -10 0 }
+
+	                                        widget = {
+	                                            name = "prisoner_age_slot"
+	                                            position = { 0 0 }
+	                                            size = { 42 20 }
+	                                            parentanchor = left|vcenter
+	                                            text_single = {
+	                                                name = "prisoner_age"
+	                                                size = { 42 20 }
+	                                                autoresize = no
+	                                                text = "BETTER_OUTLINER_CHARACTER_AGE"
+	                                                align = right|nobaseline
+	                                                default_format = "#medium"
+	                                                fontsize_min = 12
+	                                            }
+	                                        }
+	                                        widget = {
+	                                            name = "prisoner_health_slot"
+	                                            size = { 20 20 }
+	                                            parentanchor = left|vcenter
+	                                            position = { 48 0 }
+	                                            icon = {
+	                                                visible = "[Character.IsDeadAndValid]"
+	                                                size = { 20 20 }
+	                                                texture = "[Character.GetDeathReasonIcon]"
+	                                                tooltip = "CHARACTER_DEAD_TOOLTIP"
+	                                            }
+	                                            icon = {
+	                                                visible = "[Not(Character.IsDeadAndValid)]"
+	                                                size = { 20 20 }
+	                                                framesize = { 60 60 }
+	                                                frame = "[Character.GetHealthIconFrame]"
+	                                                tooltip = "[Character.GetHealthInfo]"
+	                                                using = tooltip_ws
+	                                                texture = "gfx/interface/icons/character_status/icon_health.dds"
+	                                            }
+	                                        }
+	                                        widget = {
+	                                            name = "prisoner_opinion_slot"
+	                                            size = { 30 20 }
+	                                            parentanchor = left|vcenter
+	                                            position = { 70 0 }
+	                                            text_single = {
+	                                                text = "[Character.GetOpinionOf( GetPlayer )|=]"
+	                                                fonttintcolor = "[Character.GetOpinionOfTint( GetPlayer )]"
+	                                                default_format = "#medium;glow_color:{0.1,0.1,0.1,1}"
+	                                                align = top|right
+	                                                size = { 30 20 }
+	                                                autoresize = no
+	                                                visible = "[Character.IsAlive]"
+
+	                                                tooltipwidget = character_opinion_tooltip
+	                                                using = tooltip_ws
+	                                            }
+	                                        }
+	                                    }
+	                                }
+
+	                                widget = {
+	                                    name = "prisoner_detail_row"
+	                                    size = { 100% 20 }
+	                                    parentanchor = left|bottom
+
+	                                    hbox = {
+	                                        name = "prisoner_detail_flow"
+	                                        margin_left = 5
+	                                        margin_right = 10
+	                                        ignoreinvisible = yes
+
+	                                        # Shorten custody text under pressure instead of widening the row.
+	                                        widget = {
+	                                            name = "prisoner_custody_label"
+	                                            layoutpolicy_horizontal = shrinking
+	                                            min_width = 0
+	                                            max_width = 82
+	                                            size = { 82 20 }
+
+	                                            text_single = {
+	                                                visible = "[And(Not(StringIsEmpty(Character.Custom('PrisonType'))), And(Character.IsPlayerInteractionShown('move_to_dungeon_interaction'), Character.IsPlayerInteractionValid('move_to_dungeon_interaction')))]"
+	                                                layoutpolicy_horizontal = fixed
+	                                                max_width = 82
+	                                                size = { 100% 20 }
+	                                                autoresize = no
+	                                                text = "[Character.Custom('PrisonType')]"
+	                                                align = nobaseline
+	                                                default_format = "#high"
+	                                                fontsize_min = 14
+	                                                fonttintcolor = { 1 1 1 1 }
+	                                                alwaystransparent = yes
+	                                            }
+
+	                                            button = {
+	                                                visible = "[And(Not(StringIsEmpty(Character.Custom('PrisonType'))), And(Character.IsPlayerInteractionShown('move_to_dungeon_interaction'), Character.IsPlayerInteractionValid('move_to_dungeon_interaction')))]"
+	                                                size = { 100% 20 }
+	                                                button_ignore = none
+	                                                alpha = 0.01
+	                                                onclick = "[Character.OpenPlayerInteraction('move_to_dungeon_interaction')]"
+	                                                tooltip = "[Character.GetPlayerInteractionTooltip('move_to_dungeon_interaction')]"
+	                                                using = tooltip_ws
+	                                            }
+
+	                                            text_single = {
+	                                                visible = "[And(Not(StringIsEmpty(Character.Custom('PrisonType'))), And(Character.IsPlayerInteractionShown('move_to_house_arrest_interaction'), Character.IsPlayerInteractionValid('move_to_house_arrest_interaction')))]"
+	                                                layoutpolicy_horizontal = fixed
+	                                                max_width = 82
+	                                                size = { 100% 20 }
+	                                                autoresize = no
+	                                                text = "[Character.Custom('PrisonType')]"
+	                                                align = nobaseline
+	                                                default_format = "#high"
+	                                                fontsize_min = 14
+	                                                fonttintcolor = { 1 1 1 1 }
+	                                                alwaystransparent = yes
+	                                            }
+
+	                                            button = {
+	                                                visible = "[And(Not(StringIsEmpty(Character.Custom('PrisonType'))), And(Character.IsPlayerInteractionShown('move_to_house_arrest_interaction'), Character.IsPlayerInteractionValid('move_to_house_arrest_interaction')))]"
+	                                                size = { 100% 20 }
+	                                                button_ignore = none
+	                                                alpha = 0.01
+	                                                onclick = "[Character.OpenPlayerInteraction('move_to_house_arrest_interaction')]"
+	                                                tooltip = "[Character.GetPlayerInteractionTooltip('move_to_house_arrest_interaction')]"
+	                                                using = tooltip_ws
+	                                            }
+
+	                                            text_single = {
+	                                                visible = "[And(Not(StringIsEmpty(Character.Custom('PrisonType'))), Not(Or(And(Character.IsPlayerInteractionShown('move_to_dungeon_interaction'), Character.IsPlayerInteractionValid('move_to_dungeon_interaction')), And(Character.IsPlayerInteractionShown('move_to_house_arrest_interaction'), Character.IsPlayerInteractionValid('move_to_house_arrest_interaction')))))]"
+	                                                layoutpolicy_horizontal = fixed
+	                                                max_width = 82
+	                                                size = { 100% 20 }
+	                                                autoresize = no
+	                                                text = "[Character.Custom('PrisonType')]"
+	                                                align = nobaseline
+	                                                default_format = "#high"
+	                                                fontsize_min = 14
+	                                                fonttintcolor = { 1 1 1 1 }
+	                                                alwaystransparent = yes
+	                                            }
+	                                        }
+	                                        spacer = {
+	                                            name = "prisoner_custody_status_gap"
+	                                            visible = "[Not(And(Character.IsAlive, Character.HasTrait(GetTrait('pregnant'))))]"
+	                                            size = { 4 0 }
+	                                        }
+	                                        hbox = {
+	                                            visible = "[ObjectsEqual( Character.Self, GetPlayer.GetPlayerHeir )]"
+	                                            min_width = 20
+
+	                                            icon = {
+	                                                size = { 20 20 }
+	                                                texture = "gfx/interface/icons/message_feed/heir.dds"
+	                                                tooltip = "game_concept_player_heir"
+	                                            }
+	                                        }
+	                                        hbox = {
+	                                            visible = "[And(Character.IsDynastyHead, ObjectsEqual(Character.GetDynasty, GetPlayer.GetDynasty))]"
+	                                            min_width = 20
+
+	                                            icon = {
+	                                                size = { 20 20 }
+	                                                framesize = { 40 40 }
+	                                                frame = 8
+	                                                texture = "gfx/interface/icons/portraits/relation.dds"
+	                                                tooltip = "[Character.GetDynastyHeadTooltip]"
+	                                                using = tooltip_ws
+	                                            }
+	                                        }
+	                                        hbox = {
+	                                            visible = "[And(Character.IsMyPowerfulVassal, Not(Character.IsInFactionTargetingPlayer))]"
+	                                            min_width = 20
+
+	                                            icon = {
+	                                                size = { 20 20 }
+	                                                texture = "gfx/interface/icons/portraits/powerful_vassal_small.dds"
+	                                                framesize = { 28 28 }
+	                                                frame = "[Character.GetPowerfulVassalFrame]"
+	                                                tooltip = "[Character.GetPowerfulVassalTooltip]"
+	                                                using = tooltip_ws
+	                                            }
+	                                        }
+	                                        hbox = {
+	                                            name = "prisoner_hook_pregnancy_status"
+	                                            visible = "[Or(Character.PlayerHasHooksOrHookableSecrets, And(Character.IsAlive, Character.HasTrait(GetTrait('pregnant'))))]"
+	                                            min_width = 20
+	                                            ignoreinvisible = yes
+
+	                                            icon = {
+	                                                visible = "[Character.PlayerHasHooksOrHookableSecrets]"
+	                                                size = { 20 20 }
+	                                                framesize = { 40 40 }
+	                                                texture = "gfx/interface/icons/portraits/hook_secret.dds"
+	                                                frame = "[Character.GetHookOrHookableSecretsFrame]"
+	                                                tooltip = "[Character.HookTooltip]"
+	                                            }
+
+	                                            icon = {
+	                                                name = "prisoner_pregnancy_icon"
+	                                                visible = "[And(Character.IsAlive, Character.HasTrait(GetTrait('pregnant')))]"
+	                                                size = { 20 20 }
+	                                                texture = "gfx/interface/icons/traits/pregnant.dds"
+	                                                tooltip = "trait_pregnant"
+	                                                using = tooltip_ws
+	                                            }
+	                                        }
+	                                        expand = {}
+
+	                                        widget = {
+	                                            name = "prisoner_actions"
+	                                            layoutpolicy_horizontal = fixed
+	                                            size = { 124 20 }
+	                                            # Slot coordinates do not depend on interaction visibility.
+	                                            widget = {
+	                                                name = "prisoner_ransom_slot"
+	                                                parentanchor = left|vcenter
+	                                                position = { 0 0 }
+	                                                layoutpolicy_horizontal = fixed
+	                                                size = { 82 20 }
+
+	                                                widget = {
+	                                                    visible = "[And(Character.IsPlayerInteractionShown('ransom_interaction'), And(Character.IsPlayerInteractionValid('ransom_interaction'), GreaterThan_CFixedPoint(Character.MakeScope.ScriptValue('ransom_cost_value'), '(CFixedPoint)0')))]"
+	                                                    size = { 82 20 }
+
+	                                                    text_single = {
+	                                                        size = { 82 20 }
+	                                                        layoutpolicy_horizontal = fixed
+	                                                        autoresize = no
+	                                                        align = top|right
+	                                                        raw_text = "@gold_icon![Select_CString( Not( StringIsEmpty( Character.Custom('HearsayRansomExactFlag') ) ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue('current_situation_gold_ransom') ) ), Localize( 'hearsay_mil_unknown' ) )]/[Character.MakeScope.ScriptValue('ransom_cost_value')|0]"
+	                                                        default_format = "#high"
+	                                                    }
+
+	                                                    button = {
+	                                                        size = { 82 20 }
+	                                                        button_ignore = none
+	                                                        alpha = 0.01
+	                                                        onclick = "[Character.OpenPlayerInteraction('ransom_interaction')]"
+	                                                        tooltip = "[Character.GetPlayerInteractionTooltip('ransom_interaction')]"
+	                                                        using = tooltip_ws
+	                                                    }
+	                                                }
+	                                            }
+	                                            widget = {
+	                                                name = "prisoner_release_slot"
+	                                                parentanchor = left|vcenter
+	                                                position = { 85 0 }
+	                                                layoutpolicy_horizontal = fixed
+	                                                size = { 18 18 }
+
+	                                                button_round = {
+	                                                    visible = "[And(Character.IsPlayerInteractionShown('release_from_prison_interaction'), Character.IsPlayerInteractionValid('release_from_prison_interaction'))]"
+	                                                    size = { 18 18 }
+	                                                    button_ignore = none
+	                                                    alpha = 0.9
+
+	                                                    button_prison_release = {
+	                                                        parentanchor = center
+	                                                        size = { 14 14 }
+	                                                        onclick = "[Character.OpenPlayerInteraction('release_from_prison_interaction')]"
+	                                                        tooltip = "[Character.GetPlayerInteractionTooltip('release_from_prison_interaction')]"
+	                                                        using = tooltip_ws
+	                                                    }
+	                                                }
+	                                            }
+	                                            widget = {
+	                                                name = "prisoner_execute_slot"
+	                                                parentanchor = left|vcenter
+	                                                position = { 106 0 }
+	                                                layoutpolicy_horizontal = fixed
+	                                                size = { 18 18 }
+
+	                                                button_round = {
+	                                                    visible = "[And(Character.IsPlayerInteractionShown('execute_prisoner_interaction'), Character.IsPlayerInteractionValid('execute_prisoner_interaction'))]"
+	                                                    size = { 18 18 }
+	                                                    button_ignore = none
+	                                                    alpha = 0.9
+
+	                                                    button_prison_execute = {
+	                                                        parentanchor = center
+	                                                        size = { 14 14 }
+	                                                        onclick = "[Character.OpenPlayerInteraction('execute_prisoner_interaction')]"
+	                                                        tooltip = "[Character.GetPlayerInteractionTooltip('execute_prisoner_interaction')]"
+	                                                        using = tooltip_ws
+	                                                    }
+	                                                }
+	                                            }
+	                                        }
+	                                    }
+	                                }
+	                            }
+							}
+						}
+					}
+
+					hbox = {
+						name = "prisoner_compact_item"
+						datacontext = "[Scope.Char]"
+						size = { 100% 28 }
+						layoutpolicy_horizontal = expanding
+						ignoreinvisible = yes
+						using = character_tooltip
+						visible = "[And(And(Character.IsImprisoned, ObjectsEqual(Character.GetImprisonedBy, GetPlayer)), GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('better_outliner_compact_prisoners').GetValue, '(CFixedPoint)0'))]"
+
+						state = {
+							name = _mouse_hierarchy_enter
+							on_start = "[PdxGuiWidget.FindChild('move_buttons').Show]"
+							on_start = "[PdxGuiWidget.FindChild('slot_content').Hide]"
+						}
+
+						state = {
+							name = _mouse_hierarchy_leave
+							on_start = "[PdxGuiWidget.FindChild('move_buttons').Hide]"
+							on_start = "[PdxGuiWidget.FindChild('slot_content').Show]"
+						}
+
+						background = {
+							using = Background_Area
+						}
+
+						button_list = {
+							name = "prisoner_button"
+							size = { 0 28 }
+							layoutpolicy_horizontal = expanding
+							onclick = "[DefaultOnCharacterClick(Character.GetID)]"
+							down = "[Character.IsShownInCharacterWindow]"
+							onrightclick = "[DefaultOnCharacterRightClick(Character.GetID)]"
+							button_ignore = none
+
+							hbox = {
+								name = "prisoner_row_hover_area"
+								size = { 100% 28 }
+								layoutpolicy_horizontal = expanding
+								layoutpolicy_vertical = expanding
+
+								widget = {
+									size = { 40 28 }
+									min_width = 40
+
+									widget = {
+										name = "slot_content"
+										size = { 40 28 }
+
+										button = {
+											size = { 40 28 }
+											button_ignore = none
+											alpha = 0.01
+											onclick = "[DefaultOnCharacterClick(Character.GetID)]"
+											down = "[Character.IsShownInCharacterWindow]"
+											onrightclick = "[DefaultOnCharacterRightClick(Character.GetID)]"
+										}
+
+										better_outliner_coa_title_mini = {
+											visible = "[Character.HasLandedTitles]"
+											datacontext = "[Character.GetPrimaryTitle]"
+											parentanchor = center
+											using = tooltip_ws
+										}
+
+										icon = {
+											visible = "[Not(Character.HasLandedTitles)]"
+											parentanchor = center
+											size = { 20 24 }
+											texture = "gfx/interface/icons/unlanded_realm_flag.dds"
+										}
+										better_outliner_character_role_badge = {
+											position = { -1 0 }
+										}
+										better_outliner_character_threat_badge = {
+											position = { 1 0 }
+										}
+									}
+
+									widget = {
+										name = "move_buttons"
+										visible_at_creation = no
+										size = { 40 28 }
+
+										button = {
+											size = { 40 28 }
+											button_ignore = none
+											alpha = 0.01
+										}
+
+										button = {
+											position = { 0 4 }
+											size = { 21 20 }
+											button_ignore = none
+											alpha = 0.72
+											oversound = "event:/SFX/UI/Generic/sfx_ui_generic_pointer_over"
+											clicksound = "event:/SFX/UI/Generic/sfx_ui_generic_icon_select"
+											visible = "[GreaterThan_CFixedPoint( Character.MakeScope.Var('better_outliner_prisoner_can_move_up').GetValue, '(CFixedPoint)0' )]"
+											datacontext = "[GetScriptedGui('better_outliner_move_prisoner_up')]"
+											onclick = "[ScriptedGui.Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'entry', Character.MakeScope ).End )]"
+
+											state = {
+												name = _mouse_enter
+												alpha = 1
+												duration = 0.06
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_leave
+												alpha = 0.72
+												duration = 0.12
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_press
+												alpha = 0.88
+											}
+
+											state = {
+												name = _mouse_release
+												alpha = 1
+												duration = 0.04
+												using = Animation_Curve_Default
+											}
+
+											icon = {
+												parentanchor = center
+												size = { 18 18 }
+												texture = "gfx/interface/icons/symbols/icon_arrow_up.dds"
+											}
+										}
+
+										button = {
+											position = { 0 4 }
+											size = { 21 20 }
+											button_ignore = none
+											alpha = 0.8
+											visible = "[Not( GreaterThan_CFixedPoint( Character.MakeScope.Var('better_outliner_prisoner_can_move_up').GetValue, '(CFixedPoint)0' ) )]"
+
+											state = {
+												name = _mouse_enter
+												alpha = 1
+												duration = 0.06
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_leave
+												alpha = 0.8
+												duration = 0.12
+												using = Animation_Curve_Default
+											}
+
+											icon = {
+												parentanchor = center
+												size = { 18 18 }
+												texture = "gfx/interface/icons/symbols/icon_arrow_red_up.dds"
+											}
+										}
+
+										button = {
+											position = { 19 4 }
+											size = { 21 20 }
+											button_ignore = none
+											alpha = 0.72
+											oversound = "event:/SFX/UI/Generic/sfx_ui_generic_pointer_over"
+											clicksound = "event:/SFX/UI/Generic/sfx_ui_generic_icon_select"
+											visible = "[GreaterThan_CFixedPoint( Character.MakeScope.Var('better_outliner_prisoner_can_move_down').GetValue, '(CFixedPoint)0' )]"
+											datacontext = "[GetScriptedGui('better_outliner_move_prisoner_down')]"
+											onclick = "[ScriptedGui.Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'entry', Character.MakeScope ).End )]"
+
+											state = {
+												name = _mouse_enter
+												alpha = 1
+												duration = 0.06
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_leave
+												alpha = 0.72
+												duration = 0.12
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_press
+												alpha = 0.88
+											}
+
+											state = {
+												name = _mouse_release
+												alpha = 1
+												duration = 0.04
+												using = Animation_Curve_Default
+											}
+
+											icon = {
+												parentanchor = center
+												size = { 18 18 }
+												texture = "gfx/interface/icons/symbols/icon_arrow_up.dds"
+												mirror = vertical
+											}
+										}
+
+										button = {
+											position = { 19 4 }
+											size = { 21 20 }
+											button_ignore = none
+											alpha = 0.8
+											visible = "[Not( GreaterThan_CFixedPoint( Character.MakeScope.Var('better_outliner_prisoner_can_move_down').GetValue, '(CFixedPoint)0' ) )]"
+
+											state = {
+												name = _mouse_enter
+												alpha = 1
+												duration = 0.06
+												using = Animation_Curve_Default
+											}
+
+											state = {
+												name = _mouse_leave
+												alpha = 0.8
+												duration = 0.12
+												using = Animation_Curve_Default
+											}
+
+											icon = {
+												parentanchor = center
+												size = { 18 18 }
+												texture = "gfx/interface/icons/symbols/icon_arrow_red_up.dds"
+												mirror = vertical
+											}
+										}
+									}
+								}
+
+	widget = {
+		name = "prisoner_compact_row_content"
+		size = { 0 20 }
+		min_width = 0
+		max_width = 260
+		layoutpolicy_horizontal = expanding
+
+		# hbox, so the name only gets the width left of the fixed columns and
+		# is shortened before it can run under the age.
+		hbox = {
+			name = "prisoner_compact_header_row"
+			size = { 100% 20 }
+			parentanchor = left|top
+			margin_left = 5
+			margin_right = 2
+			background = { using = Background_Area_Dark }
+			text_single = {
+				name = "prisoner_name"
+				size = { 0 20 }
+				min_width = 20
+				layoutpolicy_horizontal = expanding
+				autoresize = no
+				text = "[Character.GetShortUINameNotMeNoTooltip]"
+				align = nobaseline
+				default_format = "#high"
+				fontsize_min = 14
+
+				# A text with its own tooltip swallows the row click; this button opens the character window.
+				button = {
+					name = "prisoner_name_button"
+					size = { 100% 100% }
+					button_ignore = none
+					alpha = 0.01
+					onclick = "[DefaultOnCharacterClick(Character.GetID)]"
+					onrightclick = "[DefaultOnCharacterRightClick(Character.GetID)]"
+					tooltip = "[Character.GetUINameNoTooltip]"
+					using = tooltip_ws
+				}
+			}
+
+			widget = {
+				name = "prisoner_header_columns"
+				size = { 82 20 }
+
+				widget = {
+					name = "prisoner_age_slot"
+					position = { 0 0 }
+					size = { 26 20 }
+					parentanchor = left|vcenter
+					text_single = {
+						name = "prisoner_age"
+						size = { 26 20 }
+						autoresize = no
+						text = "BETTER_OUTLINER_CHARACTER_AGE"
+						align = right|nobaseline
+						default_format = "#medium"
+						fontsize_min = 12
+					}
+				}
+				widget = {
+					name = "prisoner_health_slot"
+					size = { 20 20 }
+					parentanchor = left|vcenter
+					position = { 28 0 }
+					icon = {
+						visible = "[Character.IsDeadAndValid]"
+						size = { 20 20 }
+						texture = "[Character.GetDeathReasonIcon]"
+						tooltip = "CHARACTER_DEAD_TOOLTIP"
+					}
+					icon = {
+						visible = "[Not(Character.IsDeadAndValid)]"
+						size = { 20 20 }
+						framesize = { 60 60 }
+						frame = "[Character.GetHealthIconFrame]"
+						tooltip = "[Character.GetHealthInfo]"
+						using = tooltip_ws
+						texture = "gfx/interface/icons/character_status/icon_health.dds"
+					}
+				}
+				widget = {
+					name = "prisoner_opinion_slot"
+					size = { 30 20 }
+					parentanchor = left|vcenter
+					position = { 46 0 } # 6 units of air before the custody icon
+					text_single = {
+						text = "[Character.GetOpinionOf( GetPlayer )|=]"
+						fonttintcolor = "[Character.GetOpinionOfTint( GetPlayer )]"
+						default_format = "#medium;glow_color:{0.1,0.1,0.1,1}"
+						align = top|right
+						size = { 30 20 }
+						autoresize = no
+						visible = "[Character.IsAlive]"
+
+						tooltipwidget = character_opinion_tooltip
+						using = tooltip_ws
+					}
+				}
+			}
+
+			widget = {
+				name = "prisoner_compact_actions"
+				size = { 80 20 }
+				# Same interactions as the full row; custody and ransom details move into tooltips.
+
+				widget = {
+					name = "prisoner_compact_custody_slot"
+					parentanchor = left|vcenter
+					position = { 0 0 }
+					size = { 18 18 }
+
+					button_round = {
+						visible = "[And(Not(StringIsEmpty(Character.Custom('PrisonType'))), And(Character.IsPlayerInteractionShown('move_to_dungeon_interaction'), Character.IsPlayerInteractionValid('move_to_dungeon_interaction')))]"
+						size = { 18 18 }
+						button_ignore = none
+						alpha = 0.9
+						onclick = "[Character.OpenPlayerInteraction('move_to_dungeon_interaction')]"
+						tooltip = "[Character.GetPlayerInteractionTooltip('move_to_dungeon_interaction')]"
+						using = tooltip_ws
+
+						button_icon = {
+							parentanchor = center
+							size = { 14 14 }
+							texture = "gfx/interface/icons/flat_icons/prisoner.dds"
+							alwaystransparent = yes
+						}
+					}
+
+					button_round = {
+						visible = "[And(Not(StringIsEmpty(Character.Custom('PrisonType'))), And(Character.IsPlayerInteractionShown('move_to_house_arrest_interaction'), Character.IsPlayerInteractionValid('move_to_house_arrest_interaction')))]"
+						size = { 18 18 }
+						button_ignore = none
+						alpha = 0.9
+						onclick = "[Character.OpenPlayerInteraction('move_to_house_arrest_interaction')]"
+						tooltip = "[Character.GetPlayerInteractionTooltip('move_to_house_arrest_interaction')]"
+						using = tooltip_ws
+
+						button_icon = {
+							parentanchor = center
+							size = { 14 14 }
+							texture = "gfx/interface/icons/flat_icons/prisoner.dds"
+							alwaystransparent = yes
+						}
+					}
+
+					button_round = {
+						visible = "[And(Not(StringIsEmpty(Character.Custom('PrisonType'))), Not(Or(And(Character.IsPlayerInteractionShown('move_to_dungeon_interaction'), Character.IsPlayerInteractionValid('move_to_dungeon_interaction')), And(Character.IsPlayerInteractionShown('move_to_house_arrest_interaction'), Character.IsPlayerInteractionValid('move_to_house_arrest_interaction')))))]"
+						size = { 18 18 }
+						button_ignore = none
+						alpha = 0.9
+						tooltip = "BETTER_OUTLINER_PRISON_TYPE_TT"
+						using = tooltip_ws
+
+						button_icon = {
+							parentanchor = center
+							size = { 14 14 }
+							texture = "gfx/interface/icons/flat_icons/prisoner.dds"
+							alwaystransparent = yes
+						}
+					}
+				}
+
+				widget = {
+					name = "prisoner_compact_ransom_slot"
+					parentanchor = left|vcenter
+					position = { 20 0 }
+					size = { 18 18 }
+
+					button_round = {
+						visible = "[And(Character.IsPlayerInteractionShown('ransom_interaction'), And(Character.IsPlayerInteractionValid('ransom_interaction'), GreaterThan_CFixedPoint(Character.MakeScope.ScriptValue('ransom_cost_value'), '(CFixedPoint)0')))]"
+						size = { 18 18 }
+						button_ignore = none
+						alpha = 0.9
+
+						button_prison_ransom = {
+							parentanchor = center
+							size = { 14 14 }
+							onclick = "[Character.OpenPlayerInteraction('ransom_interaction')]"
+							tooltip = "BETTER_OUTLINER_PRISONER_RANSOM_TT"
+							using = tooltip_ws
+						}
+					}
+				}
+
+				widget = {
+					name = "prisoner_compact_release_slot"
+					parentanchor = left|vcenter
+					position = { 41 0 }
+					size = { 18 18 }
+
+					button_round = {
+						visible = "[And(Character.IsPlayerInteractionShown('release_from_prison_interaction'), Character.IsPlayerInteractionValid('release_from_prison_interaction'))]"
+						size = { 18 18 }
+						button_ignore = none
+						alpha = 0.9
+
+						button_prison_release = {
+							parentanchor = center
+							size = { 14 14 }
+							onclick = "[Character.OpenPlayerInteraction('release_from_prison_interaction')]"
+							tooltip = "[Character.GetPlayerInteractionTooltip('release_from_prison_interaction')]"
+							using = tooltip_ws
+						}
+					}
+				}
+
+				widget = {
+					name = "prisoner_compact_execute_slot"
+					parentanchor = left|vcenter
+					position = { 62 0 }
+					size = { 18 18 }
+
+					button_round = {
+						visible = "[And(Character.IsPlayerInteractionShown('execute_prisoner_interaction'), Character.IsPlayerInteractionValid('execute_prisoner_interaction'))]"
+						size = { 18 18 }
+						button_ignore = none
+						alpha = 0.9
+
+						button_prison_execute = {
+							parentanchor = center
+							size = { 14 14 }
+							onclick = "[Character.OpenPlayerInteraction('execute_prisoner_interaction')]"
+							tooltip = "[Character.GetPlayerInteractionTooltip('execute_prisoner_interaction')]"
+							using = tooltip_ws
+						}
+					}
+				}
+			}
+		}
+	}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		text_single = {
+			visible = "[And(GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('better_outliner_prisoners_shown').GetValue, '(CFixedPoint)0'), EqualTo_int32(GetPlayer.GetNumberOfPrisoners, '(int32)0'))]"
+			name = "no_prisoners"
+			text = "BETTER_OUTLINER_NO_PRISONERS"
+			default_format = "#light_background;italic"
+			align = hcenter|nobaseline
+			autoresize = no
+			layoutpolicy_horizontal = expanding
+		}
+	}
 }

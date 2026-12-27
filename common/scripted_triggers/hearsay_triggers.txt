@@ -53,6 +53,19 @@ hearsay_wealth_own_trigger = {
 	}
 }
 
+# Root = a prisoner. Is the purse that pays for them open to the player? As in the game's current_situation_gold_ransom:
+# their liege pays, unless they rule or have none.
+hearsay_ransom_known_trigger = {
+	trigger_if = {
+		limit = {
+			is_ruler = no
+			exists = liege
+		}
+		liege = { hearsay_wealth_level >= 4 }
+	}
+	trigger_else = { hearsay_wealth_level >= 4 }
+}
+
 # Root = a character, scope:trait = a trait. The player cannot tell whether they have it. Windows that show a trait with no
 # character hide nothing. Layer before certainty: a trait is in one layer only (hearsay_trait_triggers.txt), so the costly
 # certainty check runs once at most.

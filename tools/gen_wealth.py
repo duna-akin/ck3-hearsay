@@ -97,8 +97,11 @@ def build_loc() -> tuple[str, dict[str, str]]:
         "hearsay_w_debt": "#N Debt#!",
         "hearsay_w_intel": "\\n\\n#S Intelligence:#! [ROOT.Char.Custom('HearsayMilLevelName')]",
     }
-    blocks = [_custom("HearsayWealthExactFlag", "character", [
-        ("hearsay_wealth_level >= 4", "hearsay_w_flag"), ("", "hearsay_w_empty")])]
+    blocks = [_custom(name, "character", [(trigger, "hearsay_w_flag"), ("", "hearsay_w_empty")]) for name, trigger in (
+        ("HearsayWealthExactFlag", "hearsay_wealth_level >= 4"),
+        ("HearsayRansomExactFlag", "hearsay_ransom_known_trigger = yes"),  # of a prisoner
+        ("HearsayRansomsExactFlag", "NOT = { any_prisoner = { hearsay_ransom_known_trigger = no } }"),  # of all prisoners
+    )]
     for kind in KINDS:
         name, big = f"hearsay_w_{kind.name}", f"Hearsay{kind.name.title()}"
         debt = kind.value if kind.balance else ""  # herds and goods cannot be owed
