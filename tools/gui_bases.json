@@ -1,11 +1,15 @@
 {
+  "gui/00_esr_portrait_opinion.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3832951727/gui/00_esr_portrait_opinion.gui",
+    "sha256": "75bc34cd278594741b978d2e9caadb15fc6b7e9c997f7dae1fce6bffe544aead"
+  },
   "gui/interaction_concubine.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/interaction_concubine.gui",
     "sha256": "2170e9bdfe96f841abf43248eb46d44ddccd85b174a53742c256460b98a323c2"
   },
   "gui/interaction_declare_war.gui": {
-    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2712590542/gui/interaction_declare_war.gui",
-    "sha256": "c803885afbac59021fa6f15bd044e299b782ed5ab032baf2b5e3f864f5ef8462"
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/interaction_declare_war.gui",
+    "sha256": "f6d3b6d65ffd9c9d07bb4475dd25fdebdf4fafe1b4d8460200699b6c5fab367d"
   },
   "gui/interaction_marriage.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/interaction_marriage.gui",
@@ -23,9 +27,13 @@
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2756456587/gui/multie_window.gui",
     "sha256": "91ddcd048722f2abf84145a8d3a3dfa2b424703fd14c1406a32eafd6b564601f"
   },
+  "gui/shared/RewReg_cooltip.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3582007365/gui/shared/RewReg_cooltip.gui",
+    "sha256": "6eecc2b1d74074330472dc4bc032dd1a32512e676aa8178c2053e5f055e12dc2"
+  },
   "gui/shared/cooltip.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/shared/cooltip.gui",
-    "sha256": "e7a904fe646d41a115bd40ec70e61c40e974b9f2f38e103fd5bb6fb37c4d1d70"
+    "sha256": "3ee33abe9462ce699711b04eb0608068373fb046033576fc4e7f482e59ba28a4"
   },
   "gui/shared/lists.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/lists.gui",
@@ -66,6 +74,10 @@
   "gui/window_ghw.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_ghw.gui",
     "sha256": "b6253c964601b20ec71972231937032f61d23a0b3a469883fbb97a02a0078ea8"
+  },
+  "gui/window_intrigue_potential_faction_member.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_intrigue_potential_faction_member.gui",
+    "sha256": "1c9010366695424749168cc12a0322fcddf90733ef1c02ba2ae2730432205163"
   },
   "gui/window_ledger.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/window_ledger.gui",

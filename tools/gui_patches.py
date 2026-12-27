@@ -430,9 +430,12 @@ PICKED = "CharacterListItem.GetCharacter"
 CLAIMANT = "Character"  # the row's datacontext
 PATCHES = {
     # Windows that print true values of people who may be strangers.
+    "gui/00_esr_portrait_opinion.gui": [masked],  # the player's own opinion, next to a portrait
     "gui/multie_window.gui": [masked],
     "gui/shared/cooltip.gui": [masked],  # a template: the hover text of an army
+    "gui/shared/RewReg_cooltip.gui": [masked],  # opinions of a liege or regent
     "gui/sotc_curia_window.gui": [masked],
+    "gui/window_intrigue_potential_faction_member.gui": [masked],
     "gui/window_accolade.gui": [masked],
     "gui/window_army.gui": [masked],
     "gui/window_battle_summary.gui": [masked],

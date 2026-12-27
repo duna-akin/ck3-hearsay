@@ -52,7 +52,29 @@ def live_leaks() -> list[str]:
     return out
 
 
+def shadowed_types() -> list[str]:
+    """Types that our copy of a window changes, while another file defines them first: the change never shows."""
+    files = dict(gen_traits.gui_files())
+    ours = {p.relative_to(ROOT).as_posix(): p for p in (ROOT / "gui").rglob("*.gui")}
+    first = {}
+    for rel, path in sorted({**files, **ours}.items()):
+        for m in TYPE.finditer(path.read_text(encoding="utf-8-sig", errors="replace")):
+            first.setdefault(m[1], rel)
+    out = []
+    for rel, path in ours.items():
+        if rel not in files:
+            continue
+        text, base = (p.read_text(encoding="utf-8-sig", errors="replace") for p in (path, files[rel]))
+        for name in TYPE.findall(text):
+            if first[name] not in ours and gen_traits.extract_type(text, name) != gen_traits.extract_type(base, name):
+                out.append(f"{rel}: {name} comes from {first[name]}")
+    return out
+
+
 class TestMasks(unittest.TestCase):
+    def test_no_changed_type_is_shadowed(self):
+        self.assertEqual(shadowed_types(), [])
+
     def test_no_window_prints_a_true_value(self):
         self.assertEqual(live_leaks(), [])
 
@@ -86,6 +108,20 @@ class TestMasks(unittest.TestCase):
         self.assertIn("'HSY_W'", text)
         # The tooltip and the number above it use one code, so they always agree.
         self.assertIn("hearsay_code_prowess", gen_loc.build()["CHARACTER_PROWESS"])
+
+    def test_commander_advantage(self):
+        self.assertEqual(masks.mask("[Character.GetCommanderAdvantage]"),
+                         f"[Select_CString( {masks.exact('Character')}, IntToString( Character.GetCommanderAdvantage ), {masks.UNKNOWN} )]")
+
+    def test_opinion_breakdown_hides_whom_it_is_about(self):
+        for text, who in (
+            ("[GetPlayer.GetOpinionBreakdownText( Character.Self )]", "Character"),
+            ("[Character.GetOpinionBreakdownText( Title.GetHolder )|=]", "Title.GetHolder"),
+            ("[Character.GetOpinionBreakdownText( CharacterWindow.GetCharacter.GetLiege )]", "CharacterWindow.GetCharacter.GetLiege"),
+        ):
+            self.assertIn(masks.nature_known(who), masks.mask(text), text)
+        own = "[Character.GetOpinionBreakdownText( GetPlayer )]"
+        self.assertEqual(masks.mask(own), own)
 
     def test_forms(self):
         for text, who in (

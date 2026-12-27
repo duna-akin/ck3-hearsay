@@ -625,7 +625,7 @@ window = {
 
 						blockoverride "ott_opinion_breakdown_text"
 						{
-							text = "[Character.GetOpinionBreakdownText( CharacterWindow.GetCharacter.GetLiege )]"
+							text = "[Select_CString( StringIsEmpty( CharacterWindow.GetCharacter.GetLiege.Custom('HearsayNatureVeil') ), Character.GetOpinionBreakdownText( CharacterWindow.GetCharacter.GetLiege ), Localize( 'hearsay_breakdown_hidden' ) )]"
 						}
 					}
 					expand = {}
@@ -733,7 +733,7 @@ window = {
 
 						blockoverride "ott_opinion_breakdown_text"
 						{
-							text = "[Character.GetOpinionBreakdownText( CharacterWindow.GetCharacter.GetLiege )]"
+							text = "[Select_CString( StringIsEmpty( CharacterWindow.GetCharacter.GetLiege.Custom('HearsayNatureVeil') ), Character.GetOpinionBreakdownText( CharacterWindow.GetCharacter.GetLiege ), Localize( 'hearsay_breakdown_hidden' ) )]"
 						}
 					}
 					expand = {}
@@ -831,7 +831,7 @@ window = {
 
 						blockoverride "ott_opinion_breakdown_text"
 						{
-							text = "[Character.GetOpinionBreakdownText( CharacterWindow.GetCharacter.GetSuzerain )]"
+							text = "[Select_CString( StringIsEmpty( CharacterWindow.GetCharacter.GetSuzerain.Custom('HearsayNatureVeil') ), Character.GetOpinionBreakdownText( CharacterWindow.GetCharacter.GetSuzerain ), Localize( 'hearsay_breakdown_hidden' ) )]"
 						}
 					}
 					expand = {}
@@ -896,7 +896,7 @@ window = {
 
 					blockoverride "ott_opinion_breakdown_text"
 					{
-						text = "[Character.GetOpinionBreakdownText( CharacterWindow.GetCourtOwner )]"
+						text = "[Select_CString( StringIsEmpty( CharacterWindow.GetCourtOwner.Custom('HearsayNatureVeil') ), Character.GetOpinionBreakdownText( CharacterWindow.GetCourtOwner ), Localize( 'hearsay_breakdown_hidden' ) )]"
 					}
 				}
 			}

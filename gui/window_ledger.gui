@@ -7033,7 +7033,7 @@ hbox_soldiers_and_quality_ledger = {
 		widget_skill_item_ledger = {
 			block "advantage" { visible = no }
 			blockoverride "skill" {
-				text = "[Character.GetCommanderAdvantage]"
+				text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( Character.GetCommanderAdvantage ), Localize( 'hearsay_mil_unknown' ) )]"
 				tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), Character.GetCommanderAdvantageDesc, Localize( 'hearsay_breakdown_hidden' ) )]"
 			}
 			blockoverride "frame" {

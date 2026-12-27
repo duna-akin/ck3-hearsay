@@ -41,10 +41,16 @@ def _either(known: str, call: str, otherwise: str) -> str:
 
 
 HIDDEN = "Localize( 'hearsay_breakdown_hidden' )"
+UNKNOWN = "Localize( 'hearsay_mil_unknown' )"
 # Breakdowns that name traits, and those that also give the exact skill.
 OF_TRAITS = "GetDreadBreakdown|Get(?:Piety|Prestige|Influence)TooltipWithBalance|GetKnightEffectivenessBreakdown"
 OF_SKILLS = r"GetCommanderAdvantageDesc|GetCommanderLeadingOwnAdvantageDesc\( GetPlayer \)|GetGovernorEfficiencyBreakdown"
 OWNER = r"(?P<owner>\w+Window)\.(?P<call>GetMilitaryStrengthTooltip|GetCharacterMilitaryStrengthTooltip)\(\s*(?P<who>Character)\.Self\s*\)"
+
+
+# What someone thinks of a third person, or the player of anyone: the engine writes plain trait names ("Sadistic: -10")
+# into it, which no text key can replace. What others think of the player names the player's traits only.
+OPINION_OF = (r"(?P<call>\w+(?:\.\w+)*\.GetOpinionBreakdownText)\(\s*(?P<who>(?!GetPlayer\b)\w+(?:\.\w+)*?)(?P<self>(?:\.Self)?)\s*\)")
 
 
 def _character(who: str) -> str:
@@ -58,6 +64,10 @@ RULES = [(re.compile(r"\[" + regex + r"(?:\|[^\[\]]*)?\]"), repl) for regex, rep
     (WHO + r"\.GetProwess", lambda m: skill_text(m["who"], "prowess")),
     (WHO + r"\.GetProwessBreakdown", lambda m: _either(
         exact(m["who"]), f"{m['who']}.GetProwessBreakdown", leaf(m["who"], "prowess", "W"))),
+    (WHO + r"\.GetCommanderAdvantage", lambda m: _either(
+        exact(m["who"]), f"IntToString( {m['who']}.GetCommanderAdvantage )", UNKNOWN)),
+    (OPINION_OF, lambda m: _either(nature_known(m["who"]), f"{m['call']}( {m['who']}{m['self']} )", HIDDEN)),
+    (r"CharacterWindow\.GetCachedMilitaryStrengthText", lambda m: "[CharacterWindow.GetCharacter.Custom('HearsayMilStrength')]"),
     (WHO + r"(?<!Window)\.Get(?:Current|Max)?MilitaryStrength(?:Text|WithoutHires)?",
      lambda m: f"[{_character(m['who'])}.Custom('HearsayMilStrength')]"),
     (r"\w+Window\.GetMilitaryStrength\(\s*(?P<who>Character)\.Self\s*\)", lambda m: f"[{m['who']}.Custom('HearsayMilStrength')]"),

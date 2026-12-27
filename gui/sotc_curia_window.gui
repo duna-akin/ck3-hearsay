@@ -356,7 +356,7 @@ widget = {
 										}
 										blockoverride "ott_opinion_breakdown_text"
 										{
-											text = "[Character.GetOpinionBreakdownText( Title.GetHolder )|=]"
+											text = "[Select_CString( StringIsEmpty( Title.GetHolder.Custom('HearsayNatureVeil') ), Character.GetOpinionBreakdownText( Title.GetHolder ), Localize( 'hearsay_breakdown_hidden' ) )]"
 										}
 									}
 
@@ -974,7 +974,7 @@ widget = {
 										}
 										blockoverride "ott_opinion_breakdown_text"
 										{
-											text = "[Character.GetOpinionBreakdownText( Title.GetHolder )|=]"
+											text = "[Select_CString( StringIsEmpty( Title.GetHolder.Custom('HearsayNatureVeil') ), Character.GetOpinionBreakdownText( Title.GetHolder ), Localize( 'hearsay_breakdown_hidden' ) )]"
 										}
 									}
 
@@ -1592,7 +1592,7 @@ widget = {
 										}
 										blockoverride "ott_opinion_breakdown_text"
 										{
-											text = "[Character.GetOpinionBreakdownText( Title.GetHolder )|=]"
+											text = "[Select_CString( StringIsEmpty( Title.GetHolder.Custom('HearsayNatureVeil') ), Character.GetOpinionBreakdownText( Title.GetHolder ), Localize( 'hearsay_breakdown_hidden' ) )]"
 										}
 									}
 

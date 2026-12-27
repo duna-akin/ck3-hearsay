@@ -13,7 +13,7 @@ import sys
 
 import playset
 import masks
-from gui_patches import SKILL_SORT
+from gui_patches import CHARACTER_WINDOW, SKILL_SORT
 from hearsay_traits import RUMORS
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -98,11 +98,12 @@ def patch_icon_trait(text: str) -> str:
     return text[:at] + veil + known + text[at:].rstrip()[:-1] + "}\n}"
 
 
-def _patch_personality(name: str, text: str) -> str:
-    text = _sub(name, text, r"\[Character\.GetAIPersonalityNoTooltip\]", 1, "[Character.Custom('HearsayPersonality')]")
-    text = _sub(name, text, r'visible = "\[Not\(\s*Character\.IsFemale\s*\)\]"', 1,
+def _patch_personality(name: str, text: str, names: int = 1, icons: int = 1) -> str:
+    """names, icons: how often the type prints the personality and draws each orientation icon."""
+    text = _sub(name, text, r"\[Character\.GetAIPersonalityNoTooltip\]", names, "[Character.Custom('HearsayPersonality')]")
+    text = _sub(name, text, r'visible = "\[Not\(\s*Character\.IsFemale\s*\)\]"', icons,
                 f'visible = "[And( Not( Character.IsFemale ), {NATURE_KNOWN} )]"')
-    return _sub(name, text, r'visible = "\[Character\.IsFemale\]"', 1,
+    return _sub(name, text, r'visible = "\[Character\.IsFemale\]"', icons,
                 f'visible = "[And( Character.IsFemale, {NATURE_KNOWN} )]"')
 
 
@@ -173,14 +174,24 @@ def patch_masked(name: str):
 MASKED = ("outliner_pinned_characters_info", "better_outliner_pinned_character_compact_row",
           "skills_hbox", "skill", "duel_overlay", "miv_lb_vassal_tooltip", "barbershop_coa_realm",
           "widget_confederation_title_item", "widget_confederation_member_list_item",
-          "widget_christian_church_character_list_item", "dynastic_cycle_participant_groups")
+          "widget_christian_church_character_list_item", "dynastic_cycle_participant_groups",
+          "widget_councillor_item")
+
+
+def patch_stats_bar(text: str) -> str:
+    """The gold and strength bar of the character window, which other mods define ahead of the window's own file."""
+    for regex, count, repl in CHARACTER_WINDOW:
+        text = _sub("hbox_character_view_secondary_stats_bar", text, regex, count, repl)
+    return patch_masked("hbox_character_view_secondary_stats_bar")(text)
+
 
 TYPES = {
+    "hbox_character_view_secondary_stats_bar": patch_stats_bar,
     "dropdown_sort_characterlist": patch_sort_dropdown,
     "widget_character_list_item": lambda t: patch_list_row("widget_character_list_item", t),
     "widget_character_list_item_finder": lambda t: patch_list_row("widget_character_list_item_finder", t),
     "icon_trait": patch_icon_trait,
-    "hbox_character_relation_and_ai": lambda t: _patch_personality("hbox_character_relation_and_ai", t),
+    "hbox_character_relation_and_ai": lambda t: _patch_personality("hbox_character_relation_and_ai", t, 6, 4),
     "window_character_filter": patch_character_filter,
     "filter_item": patch_filter_item,
     "cooltip_type": lambda t: _patch_personality("cooltip_type", t),

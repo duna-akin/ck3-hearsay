@@ -108,7 +108,7 @@ class TestTraits(unittest.TestCase):
     def test_no_raw_personality_left(self):
         text = read(gen_traits.TYPES_FILE)
         self.assertNotIn("GetAIPersonality", text)
-        self.assertEqual(text.count("Custom('HearsayPersonality')"), 2)
+        self.assertEqual(text.count("Custom('HearsayPersonality')"), 7)
         for name in ("GetSexualityFrame",):
             for m in re.finditer(name, text):
                 self.assertIn("HearsayNatureVeil", text[max(0, m.start() - 400): m.start()])

@@ -29,7 +29,11 @@
   },
   "hbox_character_relation_and_ai": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/!!!!!!!!_ihc_emfr_relation_types.gui",
-    "sha256": "e23f8ef7f55f92eb8958e66aa3d24a79158a907bd782ad9ee517b3a224d35750"
+    "sha256": "43c7640251b98a518940d870d505379b27383ac70c31801c2218f3f8a19f8707"
+  },
+  "hbox_character_view_secondary_stats_bar": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/0000000_ihc_tao_types.gui",
+    "sha256": "8efa3cfb41f8f3c6649faad3925683e9d2333559e7b24a3714ce7ef1b90fe551"
   },
   "icon_trait": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/icons.gui",
@@ -70,6 +74,10 @@
   "widget_confederation_title_item": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3783913999/gui/window_confederation.gui",
     "sha256": "eb41aec1e5e47ef440debaba2738014aca1594d074927911fd10652b9f54e071"
+  },
+  "widget_councillor_item": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/00_iqta_types.gui",
+    "sha256": "05f6a6d6df87fbaa14e07b76dff68f274c4bfacd469a056f286a1a90f60b8edc"
   },
   "window_character_filter": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_character_filter.gui",
