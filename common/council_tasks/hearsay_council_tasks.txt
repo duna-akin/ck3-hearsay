@@ -153,7 +153,7 @@ task_hearsay_gather_intel = {
 		}
 		if = {
 			limit = { scope:county.holder = { hearsay_intel_next_step = 0 } }
-			scope:councillor = { set_council_task = { task_type = task_disrupt_schemes } }
+			scope:councillor_liege = { hearsay_intel_done_effect = yes }
 		}
 	}
 

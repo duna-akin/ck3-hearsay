@@ -1,6 +1,6 @@
 ﻿# Gather Intelligence (spymaster task).
 
-# Root = the target. Applies the next useful step and tells the player what was learned.
+# Root = the target, with scope:county. Applies the next useful step and tells the player what was learned.
 hearsay_intel_apply_step_effect = {
 	save_scope_as = hearsay_intel_target
 	if = {
@@ -48,15 +48,28 @@ hearsay_intel_apply_step_effect = {
 	}
 }
 
-# Root = the target. The step is done.
+# Root = the target. The step is done. The message says the same as the tooltip of the task.
 hearsay_intel_report_effect = {
 	set_variable = { name = hearsay_intel_step value = $STEP$ }
 	global_var:hearsay_player = {
 		send_interface_toast = {
-			title = hearsay_intel_step_$STEP$_toast
+			type = event_toast_text_good
+			title = hearsay_intel_report_toast
+			desc = hearsay_intel_report_$STEP$
 			left_icon = scope:hearsay_intel_target
 		}
 	}
+}
+
+# Root = the player, with scope:county and scope:councillor (our spymaster). Its holder has no secrets left.
+hearsay_intel_done_effect = {
+	send_interface_toast = {
+		type = event_toast_text_neutral
+		title = hearsay_intel_done_toast
+		desc = hearsay_intel_done_toast_desc
+		left_icon = scope:county.holder
+	}
+	scope:councillor = { set_council_task = { task_type = task_disrupt_schemes } }
 }
 
 # Root = the player, with scope:county and scope:councillor (our spymaster). Our network in the county holder's court was

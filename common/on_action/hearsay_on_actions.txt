@@ -135,11 +135,7 @@ hearsay_intel_monthly = {
 		if = {
 			# Nothing left to learn (new holder already known, or rumours filled the gaps): stop now.
 			limit = { scope:county.holder = { hearsay_intel_next_step = 0 } }
-			send_interface_toast = {
-				title = hearsay_intel_done_toast
-				left_icon = scope:county.holder
-			}
-			scope:councillor = { set_council_task = { task_type = task_disrupt_schemes } }
+			hearsay_intel_done_effect = yes
 		}
 		else_if = {
 			limit = { NOT = { has_variable = hearsay_intel_lying_low } }

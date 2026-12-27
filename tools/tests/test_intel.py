@@ -107,10 +107,14 @@ class TestIntel(unittest.TestCase):
         for k in range(1, 6):
             self.assertIn(f"hearsay_intel_step_{k}_useful_trigger = yes", nxt)
 
-    def test_toast_keys_defined(self):
+    def test_messages(self):
         yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
         for k in range(1, 6):
-            self.assertIn(f" hearsay_intel_step_{k}_toast:", yml)
+            self.assertIn(f" hearsay_intel_report_{k}:", yml)
+        for name in ("hearsay_intel_report_effect", "hearsay_intel_done_effect"):
+            title, desc = re.search(r"title = (\w+)\s+desc = ([\w$]+)", effects()[name]).groups()
+            self.assertIn(f" {title}:", yml)
+            self.assertIn(f" {desc.replace('$STEP$', '1')}:", yml)
 
     # --- the council task ---
     def test_task_shape(self):
@@ -135,11 +139,6 @@ class TestIntel(unittest.TestCase):
         for key in ("hearsay_intel_progress_base", "SCALED_COUNCILLOR_INTRIGUE_VALUE",
                     "hearsay_intel_progress_theirs", "hearsay_intel_progress_lying_low"):
             self.assertIn(f"desc = {key}", t)
-
-    def test_task_ends_when_done(self):
-        t = tasks()["task_hearsay_gather_intel"]
-        self.assertIn("hearsay_intel_apply_step_effect = yes", t)
-        self.assertIn("set_council_task = { task_type = task_disrupt_schemes }", t)
 
     def test_task_loc(self):
         yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
@@ -245,11 +244,11 @@ class TestIntel(unittest.TestCase):
     def test_target_spymaster_guards_county(self):
         self.assertIn("exists = scope:county", values()["hearsay_intel_target_spymaster_intrigue"])
 
-    def test_task_stops_when_nothing_left_midbar(self):
-        oa = on_actions()["hearsay_intel_monthly"]
-        self.assertIn("hearsay_intel_next_step = 0", oa)
-        self.assertIn("set_council_task = { task_type = task_disrupt_schemes }", oa)
-        self.assertIn("hearsay_intel_done_toast", oa)
+    def test_task_ends_when_nothing_is_left(self):
+        self.assertIn("set_council_task = { task_type = task_disrupt_schemes }", effects()["hearsay_intel_done_effect"])
+        done = r"limit = \{ scope:county\.holder = \{ hearsay_intel_next_step = 0 \} \}\s+%s"
+        self.assertRegex(on_actions()["hearsay_intel_monthly"], done % "hearsay_intel_done_effect = yes")
+        self.assertRegex(tasks()["task_hearsay_gather_intel"], done % r"scope:councillor_liege = \{ hearsay_intel_done_effect = yes \}")
 
     def test_finish_rechecks_target(self):
         t = tasks()["task_hearsay_gather_intel"]

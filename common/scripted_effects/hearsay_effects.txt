@@ -288,7 +288,9 @@ hearsay_met_toast_effect = {
 	if = {
 		limit = { local_var:hearsay_met_count = $COUNT$ }
 		send_interface_toast = {
-			title = hearsay_met_$COUNT$_toast
+			type = event_toast_text_good
+			title = hearsay_met_toast
+			desc = hearsay_met_$COUNT$_toast_desc
 			left_icon = scope:hearsay_met
 		}
 	}

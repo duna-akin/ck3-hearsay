@@ -90,7 +90,7 @@ class TestScript(unittest.TestCase):
         most = int(re.search(r"max = (\d+)", blocks("common/script_values/hearsay_values.txt")["hearsay_company_size"])[1]) + 1
         self.assertEqual(re.findall(r"COUNT = (\d)", learn), [str(n) for n in range(1, most + 1)])
         for n in range(1, most + 1):
-            self.assertIn(f" hearsay_met_{n}_toast: ", texts)
+            self.assertIn(f" hearsay_met_{n}_toast_desc: ", texts)
 
     def test_no_debug_logging_shipped(self):
         for path in lint.script_files():
