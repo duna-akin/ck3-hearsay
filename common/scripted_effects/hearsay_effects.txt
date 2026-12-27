@@ -188,16 +188,139 @@ hearsay_refresh_effect = {
 	}
 }
 
-# Root = the player. Everyone at the same activity becomes Known.
+# Root = the player, weekly. Notes who is at the same activity: whoever was seen there is at least known by name. Once the
+# activity is over (or the next one has begun) the player gets to know a few of them better, once per activity.
+# The mark is on the activity, as a stored activity would be gone by then. A journey between the stops of a tour ends nothing.
 hearsay_attendance_effect = {
 	if = {
-		limit = { exists = involved_activity }
-		involved_activity = {
-			every_attending_character = {
-				limit = { NOT = { this = root } }
-				hearsay_set_cert_at_least_effect = { LEVEL = 4 }
+		limit = {
+			has_global_variable_list = hearsay_company
+			trigger_if = {
+				limit = { exists = involved_activity }
+				involved_activity = { NOT = { has_variable = hearsay_company_noted } }
 			}
 		}
+		hearsay_company_learn_effect = yes
+	}
+	if = {
+		limit = { exists = involved_activity }
+		if = {
+			# The player has arrived.
+			limit = { NOT = { has_activity_state = travel } }
+			involved_activity = {
+				set_variable = {
+					name = hearsay_company_noted
+					value = yes
+				}
+				every_attending_character = {
+					limit = {
+						is_alive = yes
+						NOT = { this = root }
+						# So have they.
+						NOT = { has_activity_state = travel }
+						hearsay_cert < 3
+						NOT = {
+							is_target_in_global_variable_list = {
+								name = hearsay_company
+								target = this
+							}
+						}
+					}
+					hearsay_set_cert_at_least_effect = { LEVEL = 1 }
+					add_to_global_variable_list = { name = hearsay_company target = this }
+					if = {
+						limit = { root.involved_activity.activity_host = this }
+						set_global_variable = {
+							name = hearsay_company_host
+							value = this
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+# Root = the player. Of those met at the activity, the host and a few others become one step better known, up to a Reliable
+# account. Says nothing of their wealth or army: only hearsay_cert changes.
+hearsay_company_learn_effect = {
+	set_local_variable = { name = hearsay_met_count value = 0 }
+	if = {
+		limit = {
+			exists = global_var:hearsay_company_host
+			global_var:hearsay_company_host = { hearsay_company_candidate_trigger = yes }
+		}
+		global_var:hearsay_company_host = { hearsay_company_meet_effect = yes }
+	}
+	while = {
+		count = hearsay_company_size
+		random_in_global_list = {
+			variable = hearsay_company
+			limit = { hearsay_company_candidate_trigger = yes }
+			weight = {
+				base = 1
+				# One remembers the people who matter.
+				modifier = {
+					add = 2
+					is_ruler = yes
+				}
+			}
+			hearsay_company_meet_effect = yes
+		}
+	}
+	if = {
+		limit = { local_var:hearsay_met_count >= 1 }
+		hearsay_met_toast_effect = { COUNT = 1 }
+		hearsay_met_toast_effect = { COUNT = 2 }
+		hearsay_met_toast_effect = { COUNT = 3 }
+		hearsay_met_toast_effect = { COUNT = 4 }
+		hearsay_met_toast_effect = { COUNT = 5 }
+		hearsay_met_toast_effect = { COUNT = 6 }
+		hearsay_met_toast_effect = { COUNT = 7 }
+		# The ticker passes its scopes on to its next run.
+		clear_saved_scope = hearsay_met
+	}
+	hearsay_company_forget_effect = yes
+}
+
+# Root = the player. One sentence per number of people, as a counted number cannot be printed in a toast.
+hearsay_met_toast_effect = {
+	if = {
+		limit = { local_var:hearsay_met_count = $COUNT$ }
+		send_interface_toast = {
+			title = hearsay_met_$COUNT$_toast
+			left_icon = scope:hearsay_met
+		}
+	}
+}
+
+# Root = the player, scope = someone from hearsay_company. Off the list, so that nobody is chosen twice.
+hearsay_company_meet_effect = {
+	save_temporary_scope_as = hearsay_met_now
+	hearsay_raise_cert_effect = yes
+	# The first one, the host if possible, is named in the message.
+	if = {
+		limit = { local_var:hearsay_met_count = 0 }
+		save_scope_as = hearsay_met
+	}
+	change_local_variable = { name = hearsay_met_count add = 1 }
+	root = {
+		remove_list_global_variable = {
+			name = hearsay_company
+			target = scope:hearsay_met_now
+		}
+	}
+}
+
+# Any scope.
+hearsay_company_forget_effect = {
+	if = {
+		limit = { has_global_variable_list = hearsay_company }
+		clear_global_variable_list = hearsay_company
+	}
+	if = {
+		limit = { exists = global_var:hearsay_company_host }
+		remove_global_variable = hearsay_company_host
 	}
 }
 

@@ -73,3 +73,13 @@ hearsay_mil_level = {
 		value = var:hearsay_mil
 	}
 }
+
+# Root = the player. How many guests, besides the host, one gets to know at an activity: 2 to 6.
+hearsay_company_size = {
+	value = diplomacy
+	divide = 6
+	floor = yes
+	add = 2
+	min = 2
+	max = 6
+}

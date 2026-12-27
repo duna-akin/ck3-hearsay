@@ -51,6 +51,8 @@ hearsay_on_player_change = {
 			scope:previous_player_character = {
 				every_close_family_member = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }
 			}
+			# The heir was not there.
+			hearsay_company_forget_effect = yes
 			hearsay_start_effect = yes
 		}
 	}

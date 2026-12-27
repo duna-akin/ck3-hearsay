@@ -66,6 +66,32 @@ class TestScript(unittest.TestCase):
         roll = blocks("common/scripted_effects/hearsay_effects.txt")["hearsay_rumor_roll_effect"]
         self.assertIn("hearsay_rumor_month", roll)
 
+    def test_company_at_an_activity(self):
+        effects = {k: re.sub(r"#.*", "", v) for k, v in blocks("common/scripted_effects/hearsay_effects.txt").items()}
+        note, learn = effects["hearsay_attendance_effect"], effects["hearsay_company_learn_effect"]
+        # Neither the player nor the guest counts while still on the road.
+        self.assertEqual(note.count("NOT = { has_activity_state = travel }"), 2)
+        self.assertEqual(re.findall(r"LEVEL = (\d)", note), ["1"])
+        # The last activity is settled before the next one is noted.
+        self.assertLess(note.index("hearsay_company_learn_effect"), note.index("every_attending_character"))
+        self.assertIn("count = hearsay_company_size", learn)
+        self.assertTrue(learn.rstrip().rstrip("}").rstrip().endswith("hearsay_company_forget_effect = yes"))
+        self.assertIn("clear_saved_scope = hearsay_met\n", learn)
+        meet = effects["hearsay_company_meet_effect"]
+        self.assertIn("hearsay_raise_cert_effect = yes", meet)  # one step, never exact
+        self.assertIn("remove_list_global_variable", meet)
+        for body in (note, learn, meet):
+            self.assertNotIn("hearsay_mil", body.replace("hearsay_mil_learned_tt", ""))  # no army, no wealth
+        self.assertIn("hearsay_cert < 3", blocks("common/scripted_triggers/hearsay_triggers.txt")["hearsay_company_candidate_trigger"])
+        change = blocks("common/on_action/hearsay_on_actions.txt")["hearsay_on_player_change"]
+        self.assertIn("hearsay_company_forget_effect = yes", change)
+        texts = (ROOT / "localization/english/hearsay_l_english.yml").read_text(encoding="utf-8")
+        # One sentence for each number of people: the host and as many others as hearsay_company_size allows.
+        most = int(re.search(r"max = (\d+)", blocks("common/script_values/hearsay_values.txt")["hearsay_company_size"])[1]) + 1
+        self.assertEqual(re.findall(r"COUNT = (\d)", learn), [str(n) for n in range(1, most + 1)])
+        for n in range(1, most + 1):
+            self.assertIn(f" hearsay_met_{n}_toast: ", texts)
+
     def test_no_debug_logging_shipped(self):
         for path in lint.script_files():
             self.assertNotIn("debug_log", path.read_text(encoding="utf-8"), path)
