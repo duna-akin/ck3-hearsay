@@ -62,10 +62,14 @@ class TestWealth(unittest.TestCase):
             self.assertEqual(starts, sorted(starts, reverse=True))
             self.assertEqual(starts[-1], 0)
 
-    def test_debt_is_a_later_rumor(self):
-        keys = [key for _, key in branches("HearsayGoldAmount")]
-        self.assertEqual(keys[:3], ["hearsay_w_gold_exact", "hearsay_w_gold_word_3", "hearsay_w_debt"])
-        self.assertEqual(branches("HearsayGoldAmount")[1][0], "hearsay_wealth_level <= 0 gold < 0")
+    def test_nothing_is_told_of_a_stranger(self):
+        """Not even a word, and not the debt either: checked before anything that depends on the amount."""
+        for kind in gen_wealth.KINDS:
+            big = f"Hearsay{kind.name.title()}"
+            self.assertEqual(branches(f"{big}Amount")[1], ("hearsay_wealth_level <= 0", "hearsay_mil_unknown"))
+            self.assertEqual(branches(big)[1], ("hearsay_wealth_level <= 0", f"hearsay_w_{kind.name}_tip_unknown"))
+            self.assertNotRegex(KEYS[f"hearsay_w_{kind.name}_tip_unknown"], "Range|Amount|Month|Get")
+        self.assertEqual(branches("HearsayGoldAmount")[2], ("gold < 0", "hearsay_w_debt"))
 
     def test_position_differs_from_the_army_range(self):
         shuffled = [(gen_wealth.U_MULTIPLY * u + gen_wealth.U_ADD) % gen_wealth.U_COUNT for u in range(gen_wealth.U_COUNT)]

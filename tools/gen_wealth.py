@@ -1,6 +1,6 @@
 """Generate what the player knows of a character's wealth. Usage: python3 tools/gen_wealth.py
 
-Wealth follows military intelligence (var:hearsay_mil). By repute only a word is known; an estimate or good
+Wealth follows military intelligence (var:hearsay_mil). At first nothing is known, by repute a word; an estimate or good
 intelligence gives a range as wide as the one for armies; people of the player's own realm and court are exact.
 """
 from dataclasses import dataclass
@@ -109,15 +109,15 @@ def build_loc() -> tuple[str, dict[str, str]]:
         for i, (start, word) in enumerate(kind.words):
             keys[f"{name}_word_{i}"] = word
             words.append((f"hearsay_wealth_level <= 1 {name} >= {start}" if start else "hearsay_wealth_level <= 1", f"{name}_word_{i}"))
-        if debt:  # a stranger's debt is not talked about yet
-            last = f"{name}_word_{len(kind.words) - 1}"
-            words.insert(0, (f"hearsay_wealth_level <= 0 {debt} < 0", last))
-            words.insert(1, (f"{debt} < 0", "hearsay_w_debt"))
+        if debt:
+            words.insert(0, (f"{debt} < 0", "hearsay_w_debt"))
+        words.insert(0, ("hearsay_wealth_level <= 0", "hearsay_mil_unknown"))
         blocks.append(_custom(f"{big}Amount", "character", [
             ("hearsay_wealth_level >= 4", f"{name}_exact"), *words, ("", f"{name}_about")]))
 
         title = f"#T [{kind.concept}|E]#!\\n"
         month = ""
+        keys[f"{name}_tip_unknown"] = title + "#weak We have heard nothing about it.#!$hearsay_w_intel$"
         keys[f"{name}_tip_repute"] = title + f"By repute: [ROOT.Char.Custom('{big}Amount')]$hearsay_w_intel$"
         if kind.balance:
             m = f"{name}_month"
@@ -143,6 +143,7 @@ def build_loc() -> tuple[str, dict[str, str]]:
         keys[f"{name}_tip_about"] = title + f"{kind.label}: [ROOT.Char.Custom('{big}Range')]{month}$hearsay_w_intel$"
         blocks.append(_custom(big, "character", [
             ("hearsay_wealth_level >= 4", f"{name}_tip_exact"),
+            ("hearsay_wealth_level <= 0", f"{name}_tip_unknown"),
             ("hearsay_wealth_level <= 1", f"{name}_tip_repute"),
             *([(f"{debt} < 0", f"{name}_tip_debt")] if debt else []),
             ("", f"{name}_tip_about")]))

@@ -36,8 +36,8 @@ HearsayGoldAmount = {
 		localization_key = hearsay_w_gold_exact
 	}
 	text = {
-		trigger = { hearsay_wealth_level <= 0 gold < 0 }
-		localization_key = hearsay_w_gold_word_3
+		trigger = { hearsay_wealth_level <= 0 }
+		localization_key = hearsay_mil_unknown
 	}
 	text = {
 		trigger = { gold < 0 }
@@ -120,6 +120,10 @@ HearsayGold = {
 		localization_key = hearsay_w_gold_tip_exact
 	}
 	text = {
+		trigger = { hearsay_wealth_level <= 0 }
+		localization_key = hearsay_w_gold_tip_unknown
+	}
+	text = {
 		trigger = { hearsay_wealth_level <= 1 }
 		localization_key = hearsay_w_gold_tip_repute
 	}
@@ -158,8 +162,8 @@ HearsayTreasuryAmount = {
 		localization_key = hearsay_w_treasury_exact
 	}
 	text = {
-		trigger = { hearsay_wealth_level <= 0 treasury < 0 }
-		localization_key = hearsay_w_treasury_word_3
+		trigger = { hearsay_wealth_level <= 0 }
+		localization_key = hearsay_mil_unknown
 	}
 	text = {
 		trigger = { treasury < 0 }
@@ -242,6 +246,10 @@ HearsayTreasury = {
 		localization_key = hearsay_w_treasury_tip_exact
 	}
 	text = {
+		trigger = { hearsay_wealth_level <= 0 }
+		localization_key = hearsay_w_treasury_tip_unknown
+	}
+	text = {
 		trigger = { hearsay_wealth_level <= 1 }
 		localization_key = hearsay_w_treasury_tip_repute
 	}
@@ -280,6 +288,10 @@ HearsayHerdAmount = {
 		localization_key = hearsay_w_herd_exact
 	}
 	text = {
+		trigger = { hearsay_wealth_level <= 0 }
+		localization_key = hearsay_mil_unknown
+	}
+	text = {
 		trigger = { hearsay_wealth_level <= 1 hearsay_w_herd >= 8000 }
 		localization_key = hearsay_w_herd_word_0
 	}
@@ -305,6 +317,10 @@ HearsayHerd = {
 	text = {
 		trigger = { hearsay_wealth_level >= 4 }
 		localization_key = hearsay_w_herd_tip_exact
+	}
+	text = {
+		trigger = { hearsay_wealth_level <= 0 }
+		localization_key = hearsay_w_herd_tip_unknown
 	}
 	text = {
 		trigger = { hearsay_wealth_level <= 1 }
@@ -341,6 +357,10 @@ HearsayBarterAmount = {
 		localization_key = hearsay_w_barter_exact
 	}
 	text = {
+		trigger = { hearsay_wealth_level <= 0 }
+		localization_key = hearsay_mil_unknown
+	}
+	text = {
 		trigger = { hearsay_wealth_level <= 1 hearsay_w_barter >= 2000 }
 		localization_key = hearsay_w_barter_word_0
 	}
@@ -366,6 +386,10 @@ HearsayBarter = {
 	text = {
 		trigger = { hearsay_wealth_level >= 4 }
 		localization_key = hearsay_w_barter_tip_exact
+	}
+	text = {
+		trigger = { hearsay_wealth_level <= 0 }
+		localization_key = hearsay_w_barter_tip_unknown
 	}
 	text = {
 		trigger = { hearsay_wealth_level <= 1 }
