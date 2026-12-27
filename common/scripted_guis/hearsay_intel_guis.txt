@@ -1,0 +1,8 @@
+﻿# Root = the player. Colors the map for picking a county (tools/gen_intel_map.py).
+hearsay_intel_paint_map = {
+	scope = character
+
+	effect = {
+		hearsay_intel_paint_map_effect = yes
+	}
+}

@@ -52,6 +52,7 @@ def lint() -> list[str]:
     recorded = set(json.loads((ROOT / "tools/gui_bases.json").read_text())) if (ROOT / "tools/gui_bases.json").exists() else set()
     if (ROOT / "tools/gui_type_bases.json").exists():
         recorded.add("gui/!!!!!!!!!!!!!!!!_hearsay_types.gui")
+    recorded |= {"gui/hearsay_intel_map.gui", "gui/scripted_widgets/hearsay_intel_map.txt"}  # ours alone
     for path in sorted((ROOT / "gui").rglob("*")) if (ROOT / "gui").exists() else []:
         rel = path.relative_to(ROOT).as_posix()
         if path.is_file() and rel not in recorded:

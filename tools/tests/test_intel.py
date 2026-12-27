@@ -313,3 +313,7 @@ class TestIntel(unittest.TestCase):
             self.assertIn(color, yml.split(f" {key}:")[1].splitlines()[0])
         for e in ("hearsay.0031", "hearsay.0032", "hearsay.0033"):
             self.assertIn(f" {e}.desc:", yml)
+
+
+if __name__ == "__main__":
+    unittest.main()

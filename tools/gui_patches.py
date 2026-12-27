@@ -435,7 +435,33 @@ EDUCATION_SLOTS = [
      f'visible = "[And( Character.HasTrait( Trait.Self ), StringIsEmpty( {_VEIL} ) )]"'),
 ]
 
+# Our task when picking a county for it, by the only name the window offers.
+PICKING = "EqualTo_string( PotentialTaskLocationWindow.GetTaskType.GetName, Localize('task_hearsay_gather_intel') )"
+INTEL_MAP = [
+    (r'(name = "potential_task_location_window"\s*\n\s*size = \{ 100% 100% \}\n)', 1, "\\1" + f"""
+\tstate = {{
+\t\tname = hearsay_intel_map_open
+\t\ttrigger_when = "[And( IsMapMode( 'council_county_task' ), {PICKING} )]"
+\t\ton_start = "[GetScriptedGui( 'hearsay_intel_paint_map' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+\t\ton_start = "[GetVariableSystem.Set( 'hearsay_intel_picking', 'yes' )]"
+\t\ton_finish = "[SetMapMode( 'hearsay_intel_map' )]"
+\t}}
+"""),
+    (r"(name = _hide\n\t\tusing = Animation_FadeOut_Quick\n)(?=\t\t# position_x = -40\n\t\}\n\n\tportrait_council)", 1,
+     r"""\1\t\ton_start = "[GetVariableSystem.Clear( 'hearsay_intel_picking' )]"\n"""),
+    (r'(text = "COUNCIL_WINDOW_MAP_INSTRUCTION"[^{}]*\{ 50 4 \}\n\t\t\})', 1, "\\1" + f"""
+
+\t\ttext_label_center = {{
+\t\t\tvisible = "[{PICKING}]"
+\t\t\ttext = "hearsay_intel_map_legend"
+\t\t\tparentanchor = hcenter
+\t\t\talign = nobaseline|hcenter
+\t\t\tmargin = {{ 50 4 }}
+\t\t}}"""),
+]
+
 PATCHES = {
+    "gui/window_council.gui": INTEL_MAP,
     # Windows that print true values of people who may be strangers.
     "gui/00_esr_portrait_opinion.gui": [masked],  # the player's own opinion, next to a portrait
     "gui/multie_window.gui": [masked],

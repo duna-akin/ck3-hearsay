@@ -1,0 +1,12 @@
+﻿# Leaves the map of Gather Intelligence when no county is being picked any more (see tools/gen_intel_map.py).
+widget = {
+	name = "hearsay_intel_map_watcher"
+	size = { 0 0 }
+	alwaystransparent = yes
+
+	state = {
+		name = hearsay_intel_map_close
+		trigger_when = "[And( IsMapMode( 'hearsay_intel_map' ), Not( GetVariableSystem.Exists( 'hearsay_intel_picking' ) ) )]"
+		on_start = "[SetMapMode( 'realms' )]"
+	}
+}
