@@ -1,1 +1,1 @@
-gui/hearsay_intel_map.gui = hearsay_intel_map_watcher
+﻿gui/hearsay_intel_map.gui = hearsay_intel_map_watcher

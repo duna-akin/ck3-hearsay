@@ -41,14 +41,20 @@ class TestIntelMap(unittest.TestCase):
 
     def test_map_opens_for_our_task_only_and_closes(self):
         council, watcher = read("gui/window_council.gui"), read("gui/hearsay_intel_map.gui")
-        self.assertIn("Localize('task_hearsay_gather_intel')", council)
-        mode = "IsMapMode( 'council_county_task' )"
-        self.assertIn(mode, council)
-        self.assertEqual(council.count(f"SetMapMode( '{gen.MODE}' )"), 1)
-        flag = "'hearsay_intel_picking'"
-        self.assertIn(f"Set( {flag}", council)
-        self.assertIn(f"Clear( {flag}", council)
-        self.assertIn(f"IsMapMode( '{gen.MODE}' ), Not( GetVariableSystem.Exists( {flag} ) )", watcher)
+        self.assertNotIn("SetMapMode", council.split('name = "potential_task_location_window"')[1])
+        self.assertEqual(council.count("Set( 'hearsay_task_placed', PotentialTaskLocationWindow.GetTaskType.GetName )"), 2)
+        self.assertEqual(council.count("Clear( 'hearsay_task_placed' )"), 1)
+        ours = "GetVariableSystem.HasValue( 'hearsay_task_placed', Localize('task_hearsay_gather_intel') )"
+        # In a widget that always exists, by visibility: a state inside the window never fired.
+        self.assertNotIn("trigger_when", watcher)
+        for name, visible, action in (
+            ("paint", ours, "GetScriptedGui( 'hearsay_intel_paint_map' ).Execute("),
+            ("open", f"And( {ours}, Not( IsMapMode( '{gen.MODE}' ) ) )", f"SetMapMode( '{gen.MODE}' )"),
+            ("close", f"And( IsMapMode( '{gen.MODE}' ), Not( GetVariableSystem.Exists( 'hearsay_task_placed' ) ) )", "SetMapMode( 'realms' )"),
+        ):
+            part = watcher.split(f'name = "hearsay_intel_map_{name}"')[1].split("\twidget = {")[0]
+            self.assertIn(f'visible = "[{visible}]"', part)
+            self.assertRegex(part, r"name = _show\s+on_start = \"\[" + re.escape(action))
         self.assertIn("gui/hearsay_intel_map.gui = hearsay_intel_map_watcher", read("gui/scripted_widgets/hearsay_intel_map.txt"))
         self.assertIn('name = "hearsay_intel_map_watcher"', watcher)
         self.assertIn("hearsay_intel_paint_map", lint.top_level_blocks(read("common/scripted_guis/hearsay_intel_guis.txt")))

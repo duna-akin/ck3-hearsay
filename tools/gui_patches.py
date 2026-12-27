@@ -437,18 +437,24 @@ EDUCATION_SLOTS = [
 
 # Our task when picking a county for it, by the only name the window offers.
 PICKING = "EqualTo_string( PotentialTaskLocationWindow.GetTaskType.GetName, Localize('task_hearsay_gather_intel') )"
+# The window only notes which task is being placed; gui/hearsay_intel_map.gui switches the map. States that wait for a
+# condition do not fire reliably inside a window. Noted twice, as the task may not be set yet when the window opens.
+NOTE_TASK = "GetVariableSystem.Set( 'hearsay_task_placed', PotentialTaskLocationWindow.GetTaskType.GetName )"
 INTEL_MAP = [
-    (r'(name = "potential_task_location_window"\s*\n\s*size = \{ 100% 100% \}\n)', 1, "\\1" + f"""
-\tstate = {{
-\t\tname = hearsay_intel_map_open
-\t\ttrigger_when = "[And( IsMapMode( 'council_county_task' ), {PICKING} )]"
-\t\ton_start = "[GetScriptedGui( 'hearsay_intel_paint_map' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-\t\ton_start = "[GetVariableSystem.Set( 'hearsay_intel_picking', 'yes' )]"
-\t\ton_finish = "[SetMapMode( 'hearsay_intel_map' )]"
+    (r'(name = "potential_task_location_window"\s*\n\s*size = \{ 100% 100% \}\n\n\tstate = \{\n\t\tname = _show\n)', 1,
+     "\\1" + f"""\t\ton_start = "[{NOTE_TASK}]"\n"""),
+    (r"(name = _hide\n\t\tusing = Animation_FadeOut_Quick\n)(\t\t# position_x = -40\n\t\}\n)(?=\n\tportrait_council)", 1,
+     r"""\1\t\ton_start = "[GetVariableSystem.Clear( 'hearsay_task_placed' )]"\n\2""" + f"""
+\twidget = {{
+\t\tvisible = "[{PICKING}]"
+\t\tsize = {{ 0 0 }}
+
+\t\tstate = {{
+\t\t\tname = _show
+\t\t\ton_start = "[{NOTE_TASK}]"
+\t\t}}
 \t}}
 """),
-    (r"(name = _hide\n\t\tusing = Animation_FadeOut_Quick\n)(?=\t\t# position_x = -40\n\t\}\n\n\tportrait_council)", 1,
-     r"""\1\t\ton_start = "[GetVariableSystem.Clear( 'hearsay_intel_picking' )]"\n"""),
     (r'(text = "COUNCIL_WINDOW_MAP_INSTRUCTION"[^{}]*\{ 50 4 \}\n\t\t\})', 1, "\\1" + f"""
 
 \t\ttext_label_center = {{

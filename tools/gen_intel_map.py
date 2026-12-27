@@ -2,7 +2,7 @@
 
 The engine's colors for council tasks cannot be scripted. The map mode uses color_mode = baronies instead, and a
 scripted GUI paints the baronies each time it opens: the hue says how much there is to learn, the strength of the color
-how great the ruler is. window_council.gui (gui_patches.py) opens it; hearsay_intel_map.gui closes it.
+how great the ruler is. gui/hearsay_intel_map.gui opens and closes it.
 """
 import colorsys
 import pathlib
