@@ -40,6 +40,41 @@ def _either(known: str, call: str, otherwise: str) -> str:
     return f"[Select_CString( {known}, {call}, {otherwise} )]"
 
 
+def wealth_known(who: str) -> str:
+    return f"Not( StringIsEmpty( {who}.Custom('HearsayWealthExactFlag') ) )"
+
+
+# Items of windows and the player's own top bar have getters of the same names.
+PERSON = r"(?!\w+Item\.|InGameTopbar\.)" + WHO
+DOMICILE = r"(?P<who>(?!GetPlayer\b)(?:\w+\.)*?(?:Get)?Domicile)"
+AMOUNTS = {
+    "GetGold": "HearsayGoldAmount",
+    "GetTreasury": "HearsayTreasuryAmount",
+    "GetCurrency('barter_goods')": "HearsayBarterAmount",
+    "GetBalance": "HearsayGoldMonth",
+    "GetTreasuryBalance": "HearsayTreasuryMonth",
+    "GetHerdAndRaisedHorde": "HearsayHordeAmount",
+}
+
+
+def _owner(who: str) -> str:
+    """Whose domicile it is."""
+    return who.removesuffix(".GetDomicile") if who.endswith(".GetDomicile") else f"{who}.GetOwner"
+
+
+def _wealth_tip(m, custom: str) -> str:
+    who = _owner(m["who"]) if m["who"].endswith("Domicile") else m["who"]
+    return _either(wealth_known(who), f"{m['who']}.{m['call']}", f"{who}.Custom('{custom}')")
+
+
+def _sign(m) -> str:
+    """Unless their wealth is exact, treat the amount as positive: the text itself tells of debt."""
+    who = _owner(m["who"]) if m["who"].endswith("Domicile") else m["who"]
+    if m["sign"] == "GreaterThanOrEqualTo":
+        return f"Or( {m[0]}, StringIsEmpty( {who}.Custom('HearsayWealthExactFlag') ) )"
+    return f"And( {m[0]}, {wealth_known(who)} )"
+
+
 HIDDEN = "Localize( 'hearsay_breakdown_hidden' )"
 UNKNOWN = "Localize( 'hearsay_mil_unknown' )"
 # Breakdowns that name traits, and those that also give the exact skill.
@@ -86,11 +121,31 @@ RULES = [(re.compile(r"\[" + regex + r"(?:\|[^\[\]]*)?\]"), repl) for regex, rep
     (WHO + r"\.GetAIPersonality", lambda m: f"[{m['who']}.Custom('HearsayPersonalityLink')]"),
     (WHO + r"\.GetAIPersonalityNoTooltip", lambda m: f"[{m['who']}.Custom('HearsayPersonality')]"),
     (WHO + rf"\.(?P<call>{OF_TRAITS})", lambda m: _either(nature_known(m["who"]), f"{m['who']}.{m['call']}", HIDDEN)),
-    # Their gold and what they earn stay known; only what it comes from is hidden.
-    (WHO + r"\.(?P<call>GetGoldTooltipWithBalance|GetBalanceBreakdown)", lambda m: _either(
-        nature_known(m["who"]), f"{m['who']}.{m['call']}", f"{m['who']}.Custom('HearsayGold')")),
+    # What their gold comes from names traits, so both must be known.
+    (PERSON + r"\.(?P<call>GetGoldTooltipWithBalance|GetBalanceBreakdown)", lambda m: _either(
+        f"And( {wealth_known(m['who'])}, {nature_known(m['who'])} )", f"{m['who']}.{m['call']}", f"{m['who']}.Custom('HearsayGold')")),
+    (PERSON + r"\.(?P<call>GetTreasuryTooltipWithBalance)", lambda m: _wealth_tip(m, "HearsayTreasury")),
+    (PERSON + r"\.(?P<call>GetBarterGoodsTooltipWithBalance)", lambda m: _wealth_tip(m, "HearsayBarter")),
+    (DOMICILE + r"\.(?P<call>GetHerdBreakdown|GetHerdResourceTooltip)", lambda m: _wealth_tip(m, "HearsayHerd")),
+    (DOMICILE + r"\.(?P<call>GetGoldResourceTooltip)", lambda m: _wealth_tip(m, "HearsayGold")),
+    (PERSON + r"\.(?P<call>" + "|".join(map(re.escape, AMOUNTS)) + ")",
+     lambda m: f"[{m['who']}.Custom('{AMOUNTS[m['call']]}')]"),
+    (DOMICILE + r"\.GetHerd", lambda m: f"[{_owner(m['who'])}.Custom('HearsayHerdAmount')]"),
     (WHO + rf"\.(?P<call>{OF_SKILLS})", lambda m: _either(exact(m["who"]), f"{m['who']}.{m['call']}", HIDDEN)),
-)]
+)] + [
+    # The sign of their gold decides which of two texts is shown, or how pale it is.
+    (re.compile(r"(?<![\w.])(?P<sign>GreaterThanOrEqualTo|LessThan|EqualTo)_CFixedPoint\(\s*" + PERSON
+                + r"\.(?:GetGold|GetTreasury|GetBalance|GetGoldResource|GetHerdResource),\s*'\(CFixedPoint\)0'\s*\)"
+                  r"(?!, (?:Not\( )?StringIsEmpty)"), _sign),
+    (re.compile(r'(?<=text = ")DOMICILE_RESOURCE_(?:GOLD|HERD)_BALANCE(?=")'), lambda m:
+     f"[SelectLocalization( {wealth_known('Domicile.GetOwner')}, '{m[0]}', 'hearsay_mil_unknown' )]"),
+    (re.compile(r'(name = "religious_head_info"\s*\n\s*visible = "\[)Character\.IsReligiousHead(?=\]")'),
+     lambda m: f"{m[1]}And( Character.IsReligiousHead, {wealth_known('Character')} )"),
+    # A word or a range is wider than most amounts.
+    (re.compile(r'(name = "total_(?:gold|herd|barter_goods)"[^{}]*fontsize_min = )12\b'), r"\g<1>10"),
+    (re.compile(r"""max_width = 50(\s*\n\s*)(?=text = "\[Character\.Custom\('HearsayTreasuryAmount'\)\]")"""),
+     r"max_width = 50\g<1>fontsize_min = 10\g<1>"),
+]
 
 
 def mask(text: str) -> str:

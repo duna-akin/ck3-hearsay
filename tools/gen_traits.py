@@ -175,7 +175,7 @@ MASKED = ("outliner_pinned_characters_info", "better_outliner_pinned_character_c
           "skills_hbox", "skill", "duel_overlay", "miv_lb_vassal_tooltip", "barbershop_coa_realm",
           "widget_confederation_title_item", "widget_confederation_member_list_item",
           "widget_christian_church_character_list_item", "dynastic_cycle_participant_groups",
-          "widget_councillor_item")
+          "widget_councillor_item", "domicile_location_icon")
 
 
 def patch_stats_bar(text: str) -> str:

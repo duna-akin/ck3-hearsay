@@ -6161,17 +6161,17 @@ hbox_soldiers_and_quality_ledger = {
 
 		hbox = {
 			block "no_sort" {
-				tooltip = "[Select_CString( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), Character.GetGoldTooltipWithBalance, Character.Custom('HearsayGold') )]"
+				tooltip = "[Select_CString( And( Not( StringIsEmpty( Character.Custom('HearsayWealthExactFlag') ) ), StringIsEmpty( Character.Custom('HearsayNatureVeil') ) ), Character.GetGoldTooltipWithBalance, Character.Custom('HearsayGold') )]"
 				tooltip_visible = "[Character.IsAlive]"
 			}
 			spacing = 5
 			widget = {
 				size = { @num6 @height }
 				block "gold" {
-					alpha = "[Select_float( EqualTo_CFixedPoint(Character.GetGold, '(CFixedPoint)0'), '(float)0.5', '(float)1' )]"
+					alpha = "[Select_float( And( EqualTo_CFixedPoint(Character.GetGold, '(CFixedPoint)0'), Not( StringIsEmpty( Character.Custom('HearsayWealthExactFlag') ) ) ), '(float)0.5', '(float)1' )]"
 					text_ledger_full = {
 						visible = "[Character.IsAlive]"
-						text = "[Character.GetGold|+0]"
+						text = "[Character.Custom('HearsayGoldAmount')]"
 						format_override = { positive_value clickable }
 					}
 				}
@@ -6181,14 +6181,14 @@ hbox_soldiers_and_quality_ledger = {
 				size = { @num6 @height }
 				block "income" {
 					text_ledger_full = {
-						visible = "[Not(EqualTo_CFixedPoint(Character.GetBalance, '(CFixedPoint)0'))]"
-						text = "[Character.GetBalance|=+1]"
+						visible = "[Not(And( EqualTo_CFixedPoint(Character.GetBalance, '(CFixedPoint)0'), Not( StringIsEmpty( Character.Custom('HearsayWealthExactFlag') ) ) ))]"
+						text = "[Character.Custom('HearsayGoldMonth')]"
 						using = tooltip_es
 						tooltipwidget = {
 							container_ledger_tooltip = {
 								blockoverride "top_tt" {
 									text_single = {
-										text = "[Select_CString( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), Character.GetGoldTooltipWithBalance, Character.Custom('HearsayGold') )]"
+										text = "[Select_CString( And( Not( StringIsEmpty( Character.Custom('HearsayWealthExactFlag') ) ), StringIsEmpty( Character.Custom('HearsayNatureVeil') ) ), Character.GetGoldTooltipWithBalance, Character.Custom('HearsayGold') )]"
 									}
 								}
 								blockoverride "tooltipwidget" {
@@ -6196,7 +6196,7 @@ hbox_soldiers_and_quality_ledger = {
 										max_width = 340
 										autoresize = yes
 										alwaystransparent = yes
-										text = "[Select_CString( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), Character.GetBalanceBreakdown, Character.Custom('HearsayGold') )]"
+										text = "[Select_CString( And( Not( StringIsEmpty( Character.Custom('HearsayWealthExactFlag') ) ), StringIsEmpty( Character.Custom('HearsayNatureVeil') ) ), Character.GetBalanceBreakdown, Character.Custom('HearsayGold') )]"
 									}
 								}
 							}
@@ -6247,17 +6247,17 @@ hbox_soldiers_and_quality_ledger = {
 			block "treasury" {
 				hbox = {
 					layoutpolicy_horizontal = expanding
-					tooltip = "[Character.GetTreasuryTooltipWithBalance]"
+					tooltip = "[Select_CString( Not( StringIsEmpty( Character.Custom('HearsayWealthExactFlag') ) ), Character.GetTreasuryTooltipWithBalance, Character.Custom('HearsayTreasury') )]"
 					visible = "[Character.HasTreasury]"
 					text_ledger = {
 						size = { @num5 20 }
-						text = "[Character.GetTreasury|0]"
+						text = "[Character.Custom('HearsayTreasuryAmount')]"
 						default_format = "#clickable"
 					}
 
 					text_ledger = {
 						size = { @num5 20 }
-						text = "[Character.GetTreasuryBalance|=+1]"
+						text = "[Character.Custom('HearsayTreasuryMonth')]"
 					}
 
 					expand = {}
@@ -6480,9 +6480,9 @@ hbox_soldiers_and_quality_ledger = {
 
 					text_ledger_right = {
 						margin_right = 10
-						tooltip = "[Character.GetDomicile.GetHerdBreakdown]"
+						tooltip = "[Select_CString( Not( StringIsEmpty( Character.Custom('HearsayWealthExactFlag') ) ), Character.GetDomicile.GetHerdBreakdown, Character.Custom('HearsayHerd') )]"
 						visible = "[Character.GetDomicile.IsValid]"
-						text = "[Character.GetDomicile.GetHerd]"
+						text = "[Character.Custom('HearsayHerdAmount')]"
 					}
 				}
 			}

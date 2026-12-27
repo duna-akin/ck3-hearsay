@@ -1788,7 +1788,7 @@ window = {
 
 							icon = {
 								name = "religious_head_info"
-								visible = "[Character.IsReligiousHead]"
+								visible = "[And( Character.IsReligiousHead, Not( StringIsEmpty( Character.Custom('HearsayWealthExactFlag') ) ) )]"
 								size = { 30 30 }
 								texture = "gfx/interface/icons/icon_head_of_faith_income.dds"
 								tooltipwidget = {
@@ -1944,7 +1944,7 @@ window = {
 
 								using = Animation_Character_Window_Refresh
 
-								tooltip = "[Character.GetTreasuryTooltipWithBalance]"
+								tooltip = "[Select_CString( Not( StringIsEmpty( Character.Custom('HearsayWealthExactFlag') ) ), Character.GetTreasuryTooltipWithBalance, Character.Custom('HearsayTreasury') )]"
 								using = tooltip_ne
 
 								icon = {
@@ -1955,20 +1955,24 @@ window = {
 
 								text_single = {
 									name = "treasury_value_positive"
-									visible = "[GreaterThanOrEqualTo_CFixedPoint(Character.GetTreasury, '(CFixedPoint)0')]"
+									visible = "[Or( GreaterThanOrEqualTo_CFixedPoint(Character.GetTreasury, '(CFixedPoint)0'), StringIsEmpty( Character.Custom('HearsayWealthExactFlag') ) )]"
 									max_width = 50
 
-									text = "[Character.GetTreasury|0]"
+									fontsize_min = 10
+
+									text = "[Character.Custom('HearsayTreasuryAmount')]"
 									align = nobaseline
 									default_format = "#high"
 								}
 
 								text_single = {
 									name = "treasury_value_negative"
-									visible = "[LessThan_CFixedPoint(Character.GetTreasury, '(CFixedPoint)0')]"
+									visible = "[And( LessThan_CFixedPoint(Character.GetTreasury, '(CFixedPoint)0'), Not( StringIsEmpty( Character.Custom('HearsayWealthExactFlag') ) ) )]"
 									max_width = 50
 
-									text = "[Character.GetTreasury|0]"
+									fontsize_min = 10
+
+									text = "[Character.Custom('HearsayTreasuryAmount')]"
 									align = nobaseline
 									default_format = "#N"
 									using = Font_Size_Medium
@@ -6250,7 +6254,7 @@ types CharacterWindow
 			size = { 72 32 }
 
 			hbox = {
-				tooltip = "[Select_CString( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), Character.GetGoldTooltipWithBalance, Character.Custom('HearsayGold') )]"
+				tooltip = "[Select_CString( And( Not( StringIsEmpty( Character.Custom('HearsayWealthExactFlag') ) ), StringIsEmpty( Character.Custom('HearsayNatureVeil') ) ), Character.GetGoldTooltipWithBalance, Character.Custom('HearsayGold') )]"
 				using = tooltip_se
 				spacing = 3
 
@@ -6264,10 +6268,10 @@ types CharacterWindow
 
 				text_single = {
 					name = "total_gold"
-					text = "[Character.GetGold|0]"
+					text = "[Character.Custom('HearsayGoldAmount')]"
 					default_format = "#high"
 					align = center|nobaseline
-					fontsize_min = 12
+					fontsize_min = 10
 					max_width = 50
 				}
 
@@ -6369,7 +6373,7 @@ types CharacterWindow
 			hbox = {
 				spacing = 3
 
-				tooltip = "[Domicile.GetHerdBreakdown]"
+				tooltip = "[Select_CString( Not( StringIsEmpty( Domicile.GetOwner.Custom('HearsayWealthExactFlag') ) ), Domicile.GetHerdBreakdown, Domicile.GetOwner.Custom('HearsayHerd') )]"
 				using = tooltip_se
 
 				expand = {}
@@ -6382,10 +6386,10 @@ types CharacterWindow
 
 				text_single = {
 					name = "total_herd"
-					text = "[Domicile.GetHerd|0]"
+					text = "[Domicile.GetOwner.Custom('HearsayHerdAmount')]"
 					default_format = "#high"
 					align = center|nobaseline
-					fontsize_min = 12
+					fontsize_min = 10
 					max_width = 50
 				}
 
@@ -6495,7 +6499,7 @@ types CharacterWindow
 			size = { 72 32 }
 
 			hbox = {
-				tooltip = "[Character.GetBarterGoodsTooltipWithBalance]"
+				tooltip = "[Select_CString( Not( StringIsEmpty( Character.Custom('HearsayWealthExactFlag') ) ), Character.GetBarterGoodsTooltipWithBalance, Character.Custom('HearsayBarter') )]"
 				using = tooltip_se
 				spacing = 3
 
@@ -6510,10 +6514,10 @@ types CharacterWindow
 				text_single = {
 					name = "total_barter_goods"
 
-					text = "[Character.GetCurrency('barter_goods')|0]"
+					text = "[Character.Custom('HearsayBarterAmount')]"
 					default_format = "#high"
 					align = center|nobaseline
-					fontsize_min = 12
+					fontsize_min = 10
 					max_width = 50
 				}
 

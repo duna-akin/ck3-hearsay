@@ -189,10 +189,3 @@ HearsayTraitSeen = {
 	}
 }
 
-# Root = a character whose nature is not known. Their gold, without what it comes from.
-HearsayGold = {
-	type = character
-	text = {
-		localization_key = hearsay_gold
-	}
-}

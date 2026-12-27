@@ -437,6 +437,11 @@ PATCHES = {
     "gui/sotc_curia_window.gui": [masked],
     "gui/window_intrigue_potential_faction_member.gui": [masked],
     "gui/window_accolade.gui": [masked],
+    "gui/window_domicile.gui": [masked],  # the estate or camp of anyone
+    "gui/window_migration.gui": [masked],
+    "gui/window_title.gui": [masked] + [
+        (r'(name = "holder_treasury"[^{}]*?max_width = 70)', 1, r"\1\n\tfontsize_min = 10"),
+    ],
     "gui/window_army.gui": [masked],
     "gui/window_battle_summary.gui": [masked],
     "gui/window_combat.gui": [masked],

@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import gen_loc  # noqa: E402
 import gen_traits  # noqa: E402
+import gen_wealth  # noqa: E402
 import lint  # noqa: E402
 import masks  # noqa: E402
 import playset  # noqa: E402
@@ -18,6 +19,8 @@ OWN_PEOPLE = {
     "button_commander_list_item",  # commanders for an own army
     "court_position_candidate_list_item",  # own courtiers and guests
     "widget_puppet_entry",  # own puppets
+    "resources_top_right_bar",  # the player's own top bar
+    "outliner_domicile_info",  # own estate or camp
     "gui/window_create_accolade.gui",  # own knights
 }
 TYPE = re.compile(r"^[ \t]*type\s+(\w+)\s*=", re.M)
@@ -83,6 +86,7 @@ class TestMasks(unittest.TestCase):
         # Texts of our own that are only reached when the truth is known.
         known = {"hearsay_mil_exact", "hearsay_personality_known", "hearsay_personality_link_known",
                  "hearsay_ai_personality_tt", "hearsay_intel_step_2_toast"}
+        known |= {k for k in gen_wealth.build_loc()[1] if k.endswith("_exact")}  # see test_wealth
         self.assertEqual([k for k, (t, _) in index.items() if left_over(t) and k not in known], [])
         for key, (text, _) in index.items():
             if masks.TRAIT_LINES.fullmatch(key) and "TRAIT.GetName" in text:
@@ -152,7 +156,7 @@ class TestMasks(unittest.TestCase):
 
     def test_leaves_exist(self):
         index = playset.loc_index([playset.HEARSAY])
-        for key in ("hearsay_breakdown_hidden", "hearsay_gold", "hearsay_trait_unnamed", "hearsay_trait_unnamed_is"):
+        for key in ("hearsay_breakdown_hidden", "hearsay_w_gold_tip_exact", "hearsay_trait_unnamed", "hearsay_trait_unnamed_is"):
             self.assertIn(key, index)
 
     def test_named_trait_needs_the_same_knowledge_as_its_icon(self):
