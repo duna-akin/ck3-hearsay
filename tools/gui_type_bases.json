@@ -1,6 +1,6 @@
 {
   "barbershop_coa_realm": {
-    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3819934235/gui/window_barbershop.gui",
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2220326926/gui/window_barbershop.gui",
     "sha256": "8f467a151a9d997cae5f4720578bde1508899faf0b7bd4d6739b35e683735d68"
   },
   "better_outliner_pinned_character_compact_row": {
@@ -22,6 +22,14 @@
   "dynastic_cycle_participant_groups": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3783913999/gui/window_tgp_dynastic_cycle.gui",
     "sha256": "2c047382d22db25332f5994ad9b482bf769049591b19d81f60f425c13c96c652"
+  },
+  "edu_qol_adult_guardian_badge": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3856221484/gui/00_edu_qol_character.gui",
+    "sha256": "64e73a3687322168a988428074120dbd89ae9452ece42c16dca2213bd99886b0"
+  },
+  "edu_qol_character_edu_bar_content": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3856221484/gui/00_edu_qol_character.gui",
+    "sha256": "653e9464fd7011a743981917aca346758540cc21792ed0b831ea38be77028c4f"
   },
   "filter_item": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_character_filter.gui",

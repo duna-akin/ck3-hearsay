@@ -123,6 +123,20 @@ class TestMasks(unittest.TestCase):
         own = "[Character.GetOpinionBreakdownText( GetPlayer )]"
         self.assertEqual(masks.mask(own), own)
 
+    def test_values_other_mods_work_out_from_skills(self):
+        types = (ROOT / gen_traits.TYPES_FILE).read_text(encoding="utf-8-sig")
+        badge = gen_traits.extract_type(types, "edu_qol_adult_guardian_badge")
+        self.assertIn(masks.exact("Character"), re.search(r"visible = .*", badge)[0])
+        bar = gen_traits.extract_type(types, "edu_qol_character_edu_bar_content")
+        self.assertIn(masks.nature_known("Character"), re.search(r"visible = .*", bar)[0])
+        index = playset.loc_index([*playset.game_and_mod_dirs(), playset.HEARSAY])
+        self.assertIn(masks.exact("Character"), index["ADMIN_WINDOW_THEME_GOVERNOR_EFFICIENCY_VALUE"][0])
+        self.assertIn(masks.strength_known("Character"), index["ESR_WIN_REALM_RIVAL_LINES"][0])
+        for key in ("ADMIN_WINDOW_THEME_GOVERNOR_EFFICIENCY_VALUE", "ESR_WIN_REALM_RIVAL_LINES"):
+            text = index[key][0]
+            self.assertEqual(masks.mask(text), text)
+            self.assertEqual(text.count("("), text.count(")"))
+
     def test_forms(self):
         for text, who in (
             ("[enemy.GetProwess]", "enemy"),

@@ -66,6 +66,13 @@ RULES = [(re.compile(r"\[" + regex + r"(?:\|[^\[\]]*)?\]"), repl) for regex, rep
         exact(m["who"]), f"{m['who']}.GetProwessBreakdown", leaf(m["who"], "prowess", "W"))),
     (WHO + r"\.GetCommanderAdvantage", lambda m: _either(
         exact(m["who"]), f"IntToString( {m['who']}.GetCommanderAdvantage )", UNKNOWN)),
+    # Governor efficiency comes from skills; the engine picks its colour in one text that every window uses.
+    (r"(?P<value>SelectLocalization\(\s*LessThanOrEqualTo_CFixedPoint\(\s*Character\.MakeScope(?:\(\))?"
+     r"\.ScriptValue\(\s*'governor_efficiency_presented'[^\[\]|]*\))",
+     lambda m: f"[SelectLocalization( {exact('Character')}, {m['value']}, 'hearsay_mil_unknown' )]"),
+    # Strengths that Social Relations Expanded adds up itself.
+    (r"(?P<value>Character\.MakeScope\.ScriptValue\(\s*'esr_dip_(?:rival|coalition_side)_strength_value'\s*\))", lambda m: _either(
+        strength_known("Character"), f"IntToString( FixedPointToInt( {m['value']} ) )", UNKNOWN)),
     (OPINION_OF, lambda m: _either(nature_known(m["who"]), f"{m['call']}( {m['who']}{m['self']} )", HIDDEN)),
     (r"CharacterWindow\.GetCachedMilitaryStrengthText", lambda m: "[CharacterWindow.GetCharacter.Custom('HearsayMilStrength')]"),
     (WHO + r"(?<!Window)\.Get(?:Current|Max)?MilitaryStrength(?:Text|WithoutHires)?",

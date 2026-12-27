@@ -2,6 +2,911 @@
 # Whole GUI types with small edits; the first definition of a type wins.
 types HearsayTypes
 {
+# edu_qol_adult_guardian_badge from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3856221484/gui/00_edu_qol_character.gui
+type edu_qol_adult_guardian_badge = hbox
+	{
+		name = "edu_qol_adult_guardian_badge"
+		visible = "[And( EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_adult_is_eligible'), '(CFixedPoint)1' ), GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ) )]"
+		ignoreinvisible = yes
+
+		hbox = {
+			visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_adult_is_full'), '(CFixedPoint)0' )]"
+			margin = { 5 1 }
+			spacing = 3
+			alwaystransparent = no
+			using = tooltip_se
+
+			background = {
+				using = Background_Area_Dark
+				color = { 0.16 0.12 0.08 0.84 }
+			}
+			background = {
+				using = Background_Frame_Gold
+				color = { 0.64 0.50 0.28 0.72 }
+			}
+
+			tooltipwidget = {
+				edu_qol_adult_guardian_tooltip = {}
+			}
+
+			widget = {
+				size = { 16 16 }
+				icon = { size = { 16 16 } parentanchor = center texture = "gfx/interface/icons/icon_skills.dds" framesize = { 60 60 } frame = "[FixedPointToInt( Character.MakeScope.ScriptValue('edu_qol_adult_best_focus') )]" }
+			}
+
+			text_single = {
+				text = "[Character.Custom('edu_qol_adult_badge_score')]"
+				fontsize = 13
+				fontsize_min = 11
+				align = nobaseline
+			}
+		}
+
+		hbox = {
+			visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_adult_is_full'), '(CFixedPoint)1' )]"
+			margin = { 5 1 }
+			spacing = 3
+			alpha = 0.55
+			alwaystransparent = no
+			using = tooltip_se
+
+			background = {
+				using = Background_Area_Dark
+				color = { 0.16 0.12 0.08 0.84 }
+			}
+			background = {
+				using = Background_Frame_Gold
+				color = { 0.54 0.42 0.24 0.60 }
+			}
+
+			tooltipwidget = {
+				edu_qol_adult_guardian_tooltip = {}
+			}
+
+			widget = {
+				size = { 16 16 }
+				icon = { size = { 16 16 } parentanchor = center texture = "gfx/interface/icons/icon_skills.dds" framesize = { 60 60 } frame = "[FixedPointToInt( Character.MakeScope.ScriptValue('edu_qol_adult_best_focus') )]" }
+			}
+
+			text_single = {
+				text = "[Character.Custom('edu_qol_adult_badge_score')]"
+				fontsize = 13
+				fontsize_min = 11
+				align = nobaseline
+			}
+		}
+	}
+# edu_qol_character_edu_bar_content from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3856221484/gui/00_edu_qol_character.gui
+type edu_qol_character_edu_bar_content = hbox
+	{
+		visible = "[StringIsEmpty( Character.Custom('HearsayNatureVeil') )]"
+		layoutpolicy_horizontal = expanding
+		spacing = 4
+		margin = { 4 1 }
+		ignoreinvisible = yes
+
+		background = {
+			using = Background_Area_Dark
+			alpha = 0.85
+		}
+
+		background = {
+			using = Background_Frame
+			alpha = 0.55
+		}
+
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			spacing = 4
+			ignoreinvisible = yes
+			using = tooltip_se
+
+			tooltipwidget = {
+				edu_qol_bronze_tooltip = {
+					minimumsize = { 450 -1 }
+					maximumsize = { 468 -1 }
+
+					blockoverride "header_additions" {
+						hbox = {
+							margin_right = 10
+							margin_top = 4
+							widget = {
+								size = { 52 52 }
+						icon = {
+							visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_focus_frame'), '(CFixedPoint)0' )]"
+							size = { 50 50 }
+							parentanchor = center
+							texture = "gfx/interface/icons/icon_skills.dds"
+							framesize = { 60 60 }
+							frame = "[FixedPointToInt( Character.MakeScope.ScriptValue('edu_qol_focus_frame') )]"
+						}
+						icon = {
+							visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_focus_frame'), '(CFixedPoint)0' )]"
+							size = { 50 50 }
+							parentanchor = center
+							texture = "gfx/interface/child_education_qol/edu_focus_none.dds"
+						}
+							}
+						}
+					}
+					blockoverride "title_text" {
+						margin = { 0 4 }
+						fontsize = 20
+						fontsize_min = 16
+						text = "[Character.Custom('edu_qol_tt_focus_title')]"
+					}
+					blockoverride "subtitle_text" {
+						fontsize = 16
+						fontsize_min = 13
+						text = "EDU_QOL_TT_BAR_SUBTITLE"
+					}
+					blockoverride "concept_link" {
+						visible = no
+					}
+					blockoverride "main_description" {
+						vbox = {
+							layoutpolicy_horizontal = expanding
+							margin_top = 4
+							margin_bottom = 6
+							spacing = 7
+							ignoreinvisible = yes
+
+							vbox = {
+								layoutpolicy_horizontal = expanding
+								spacing = 2
+
+								hbox = {
+									layoutpolicy_horizontal = expanding
+									expand = {}
+									widget = {
+										size = { 410 20 }
+											icon = {
+												visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_bar_star_header_idx'), '(CFixedPoint)1' )]"
+												size = { 410 20 }
+												texture = "gfx/interface/child_education_qol/edu_tt_bar_stars_t1.dds"
+												alwaystransparent = yes
+											}
+											icon = {
+												visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_bar_star_header_idx'), '(CFixedPoint)2' )]"
+												size = { 410 20 }
+												texture = "gfx/interface/child_education_qol/edu_tt_bar_stars_t2.dds"
+												alwaystransparent = yes
+											}
+											icon = {
+												visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_bar_star_header_idx'), '(CFixedPoint)3' )]"
+												size = { 410 20 }
+												texture = "gfx/interface/child_education_qol/edu_tt_bar_stars_t3.dds"
+												alwaystransparent = yes
+											}
+											icon = {
+												visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_bar_star_header_idx'), '(CFixedPoint)4' )]"
+												size = { 410 20 }
+												texture = "gfx/interface/child_education_qol/edu_tt_bar_stars_t4.dds"
+												alwaystransparent = yes
+											}
+											icon = {
+												visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_bar_star_header_idx'), '(CFixedPoint)5' )]"
+												size = { 410 20 }
+												texture = "gfx/interface/child_education_qol/edu_tt_bar_stars_t5.dds"
+												alwaystransparent = yes
+											}
+									}
+									expand = {}
+								}
+
+								hbox = {
+									layoutpolicy_horizontal = expanding
+									expand = {}
+									widget = {
+										size = { 410 26 }
+
+										icon = {
+											size = { 100% 100% }
+											texture = "gfx/interface/child_education_qol/edu_tt_bar_bg.dds"
+											alwaystransparent = yes
+										}
+
+										progressbar = {
+											size = { 402 18 }
+											parentanchor = center
+											min = 0
+											max = 20
+											value = "[FixedPointToFloat( Character.MakeScope.ScriptValue('edu_qol_current_points_clamped') )]"
+											progresstexture = "gfx/interface/child_education_qol/edu_tt_bar_fill.dds"
+											noprogresstexture = "gfx/interface/progressbars/blank.dds"
+										}
+
+										icon = {
+											visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_tier5_unlocked'), '(CFixedPoint)0' )]"
+											size = { 100% 100% }
+											texture = "gfx/interface/child_education_qol/edu_tt_bar_ticks.dds"
+											alwaystransparent = yes
+										}
+										icon = {
+											visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_tier5_unlocked'), '(CFixedPoint)1' )]"
+											size = { 100% 100% }
+											texture = "gfx/interface/child_education_qol/edu_tt_bar_ticks_t5.dds"
+											alwaystransparent = yes
+										}
+
+										hbox = {
+											size = { 402 26 }
+											parentanchor = center
+											alwaystransparent = yes
+
+											widget = {
+												size = { 161 26 }
+												text_single = {
+													parentanchor = center
+													text = "EDU_QOL_SEG_0_7"
+													fontsize = 13
+													fontsize_min = 11
+													align = center|nobaseline
+												}
+											}
+											widget = {
+												size = { 100 26 }
+												text_single = {
+													parentanchor = center
+													text = "EDU_QOL_SEG_8_12"
+													fontsize = 13
+													fontsize_min = 11
+													align = center|nobaseline
+												}
+											}
+											widget = {
+												size = { 101 26 }
+												text_single = {
+													parentanchor = center
+													text = "EDU_QOL_SEG_13_17"
+													fontsize = 13
+													fontsize_min = 11
+													align = center|nobaseline
+												}
+											}
+											widget = {
+												size = { 40 26 }
+												text_single = {
+													parentanchor = center
+													text = "EDU_QOL_SEG_18"
+													fontsize = 12
+													fontsize_min = 10
+													align = center|nobaseline
+												}
+											}
+										}
+
+										progressbar = {
+											visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_projected_points_clamped'), '(CFixedPoint)0' )]"
+											size = { 402 18 }
+											parentanchor = center
+											min = 0
+											max = 20
+											value = "[FixedPointToFloat( Character.MakeScope.ScriptValue('edu_qol_projected_points_clamped') )]"
+											progresstexture = "gfx/interface/progressbars/blank.dds"
+											noprogresstexture = "gfx/interface/progressbars/blank.dds"
+
+											marker = {
+												name = "edu_qol_tt_forecast_caret"
+												widget = {
+													icon = {
+														size = { 18 32 }
+														position = { -9 -8 }
+														texture = "gfx/interface/child_education_qol/edu_tt_forecast_marker.dds"
+														alwaystransparent = yes
+													}
+												}
+											}
+										}
+									}
+									expand = {}
+								}
+
+								hbox = {
+									visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_focus_frame'), '(CFixedPoint)0' )]"
+									layoutpolicy_horizontal = expanding
+									expand = {}
+									hbox = {
+										size = { 402 18 }
+
+										widget = {
+											size = { 161 18 }
+											text_single = {
+												parentanchor = center
+												text = "[Character.Custom('edu_qol_seg_prob_1')]"
+												fontsize = 13
+												fontsize_min = 11
+												align = center|nobaseline
+											}
+										}
+										widget = {
+											size = { 100 18 }
+											text_single = {
+												parentanchor = center
+												text = "[Character.Custom('edu_qol_seg_prob_2')]"
+												fontsize = 13
+												fontsize_min = 11
+												align = center|nobaseline
+											}
+										}
+										widget = {
+											size = { 101 18 }
+											text_single = {
+												parentanchor = center
+												text = "[Character.Custom('edu_qol_seg_prob_3')]"
+												fontsize = 13
+												fontsize_min = 11
+												align = center|nobaseline
+											}
+										}
+										widget = {
+											size = { 40 18 }
+											text_single = {
+												parentanchor = center
+												text = "[Character.Custom('edu_qol_seg_prob_4')]"
+												fontsize = 13
+												fontsize_min = 11
+												align = center|nobaseline
+											}
+										}
+									}
+									expand = {}
+								}
+
+								hbox = {
+									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_tier5_unlocked'), '(CFixedPoint)1' )]"
+									layoutpolicy_horizontal = expanding
+									ignoreinvisible = yes
+									hbox = {
+										visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_prob_tier_45'), '(CFixedPoint)0' )]"
+										layoutpolicy_horizontal = expanding
+										expand = {}
+										text_single = {
+											text = "EDU_QOL_TT_BAR_T5_SPLIT"
+											fontsize = 13
+											fontsize_min = 11
+											align = right|nobaseline
+										}
+									}
+								}
+							}
+
+							vbox = {
+								visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_remaining_rolls'), '(CFixedPoint)0' )]"
+								layoutpolicy_horizontal = expanding
+								spacing = 2
+								ignoreinvisible = yes
+
+								text_multi = {
+									layoutpolicy_horizontal = expanding
+									autoresize = yes
+									max_width = 414
+									fontsize = 15
+									fontsize_min = 13
+									align = left|nobaseline
+									text = "EDU_QOL_TT_BAR_BODY_TOP"
+								}
+
+								vbox = {
+									visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_has_educator_val'), '(CFixedPoint)0' )]"
+									layoutpolicy_horizontal = expanding
+									spacing = 1
+									ignoreinvisible = yes
+
+									text_single = {
+										visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_educator_named_val'), '(CFixedPoint)1' )]"
+										layoutpolicy_horizontal = expanding
+										max_width = 414
+										elide = right
+										fontsize = 15
+										fontsize_min = 13
+										align = left|nobaseline
+										text = "[Character.Custom('edu_qol_educator_header_line')]"
+									}
+
+									hbox = {
+										layoutpolicy_horizontal = expanding
+										spacing = 5
+										ignoreinvisible = yes
+
+										widget = {
+											visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_educator_named_val'), '(CFixedPoint)1' )]"
+											size = { 14 1 }
+										}
+
+										text_single = {
+											fontsize = 15
+											fontsize_min = 13
+											align = left|nobaseline
+											text = "[Character.Custom('edu_qol_educator_skills_part')]"
+										}
+
+										hbox = {
+											spacing = 0
+											ignoreinvisible = yes
+
+											text_single = {
+												fontsize = 15
+												fontsize_min = 13
+												align = left|nobaseline
+												raw_text = "("
+											}
+
+											container = {
+												name = "edu_qol_educator_weight_chip"
+												alwaystransparent = no
+												using = tooltip_se
+
+												tooltipwidget = {
+													edu_qol_educator_weight_tooltip = {}
+												}
+
+												text_single = {
+													fontsize = 15
+													fontsize_min = 13
+													align = left|nobaseline
+													text = "[Character.Custom('edu_qol_ed_weight_num_chip')]"
+												}
+
+												divider_light = {
+													parentanchor = bottom|hcenter
+													position = { 0 -1 }
+													size = { 100% 1 }
+													alpha = 0.55
+												}
+											}
+
+											text_single = {
+												fontsize = 15
+												fontsize_min = 13
+												align = left|nobaseline
+												text = "EDU_QOL_ED_WEIGHT_SUFFIX"
+											}
+										}
+
+										expand = {}
+									}
+								}
+
+								text_single = {
+									visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_has_educator_val'), '(CFixedPoint)0' )]"
+									layoutpolicy_horizontal = expanding
+									max_width = 414
+									fontsize = 15
+									fontsize_min = 13
+									align = left|nobaseline
+									text = "edu_qol_ed_none_inline"
+								}
+
+								text_multi = {
+									visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_has_roll_extras_val'), '(CFixedPoint)0' )]"
+									layoutpolicy_horizontal = expanding
+									autoresize = yes
+									max_width = 414
+									fontsize = 15
+									fontsize_min = 13
+									align = left|nobaseline
+									text = "[Character.Custom('edu_qol_roll_extras_line')]"
+								}
+							}
+
+							text_multi = {
+								visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_remaining_rolls'), '(CFixedPoint)0' )]"
+								layoutpolicy_horizontal = expanding
+								autoresize = yes
+								max_width = 414
+								fontsize = 14
+								fontsize_min = 12
+								align = left|nobaseline
+								text = "EDU_QOL_TT_BAR_ROLLS_DONE"
+							}
+
+							vbox = {
+								visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_has_grad_mods_val'), '(CFixedPoint)0' )]"
+								layoutpolicy_horizontal = expanding
+								spacing = 4
+
+								divider_light = {
+									layoutpolicy_horizontal = growing
+									alpha = 0.45
+								}
+
+								text_multi = {
+									layoutpolicy_horizontal = expanding
+									autoresize = yes
+									max_width = 414
+									fontsize = 15
+									fontsize_min = 13
+									align = left|nobaseline
+									text = "EDU_QOL_TT_BAR_GRAD_BODY"
+								}
+							}
+
+							vbox = {
+								visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_has_other_effects_val'), '(CFixedPoint)0' )]"
+								layoutpolicy_horizontal = expanding
+								spacing = 4
+
+								divider_light = {
+									layoutpolicy_horizontal = growing
+									alpha = 0.45
+								}
+
+								text_multi = {
+									layoutpolicy_horizontal = expanding
+									autoresize = yes
+									max_width = 414
+									fontsize = 14
+									fontsize_min = 12
+									align = left|nobaseline
+									text = "EDU_QOL_TT_OTHER_BODY"
+								}
+							}
+
+							divider_light = {
+								layoutpolicy_horizontal = growing
+								alpha = 0.45
+							}
+
+							text_multi = {
+								visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_tier5_unlocked'), '(CFixedPoint)1' )]"
+								layoutpolicy_horizontal = expanding
+								autoresize = yes
+								max_width = 414
+								fontsize = 14
+								fontsize_min = 12
+								align = left|nobaseline
+								text = "[Character.Custom('edu_qol_tier5_unlocked_line')]"
+							}
+
+							text_multi = {
+								visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_tier5_unlocked'), '(CFixedPoint)0' )]"
+								layoutpolicy_horizontal = expanding
+								autoresize = yes
+								max_width = 414
+								fontsize = 14
+								fontsize_min = 12
+								align = left|nobaseline
+								text = "EDU_QOL_TT_T5_LOCKED_BODY"
+							}
+						}
+					}
+				}
+			}
+
+			widget = {
+				size = { 26 26 }
+						icon = {
+							visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_focus_frame'), '(CFixedPoint)0' )]"
+							size = { 24 24 }
+							parentanchor = center
+							texture = "gfx/interface/icons/icon_skills.dds"
+							framesize = { 60 60 }
+							frame = "[FixedPointToInt( Character.MakeScope.ScriptValue('edu_qol_focus_frame') )]"
+						}
+						icon = {
+							visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_focus_frame'), '(CFixedPoint)0' )]"
+							size = { 24 24 }
+							parentanchor = center
+							texture = "gfx/interface/child_education_qol/edu_focus_none.dds"
+						}
+
+				icon = {
+					visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_affinity_state'), '(CFixedPoint)1' )]"
+					size = { 12 12 }
+					parentanchor = bottom|right
+					texture = "gfx/interface/child_education_qol/edu_pip_good.dds"
+				}
+
+				icon = {
+					visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_affinity_state'), '(CFixedPoint)-1' )]"
+					size = { 12 12 }
+					parentanchor = bottom|right
+					texture = "gfx/interface/child_education_qol/edu_pip_bad.dds"
+				}
+			}
+
+			text_single = {
+				visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_has_warning'), '(CFixedPoint)0' )]"
+				text = "EDU_QOL_WARN_BADGE"
+				align = nobaseline
+			}
+
+			vbox = {
+				spacing = 0
+
+				widget = {
+					size = { 166 12 }
+							icon = {
+								size = { 166 12 }
+								visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_bar_star_header_idx'), '(CFixedPoint)1' )]"
+								texture = "gfx/interface/child_education_qol/edu_bar_stars_t1.dds"
+								alwaystransparent = yes
+							}
+							icon = {
+								size = { 166 12 }
+								visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_bar_star_header_idx'), '(CFixedPoint)2' )]"
+								texture = "gfx/interface/child_education_qol/edu_bar_stars_t2.dds"
+								alwaystransparent = yes
+							}
+							icon = {
+								size = { 166 12 }
+								visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_bar_star_header_idx'), '(CFixedPoint)3' )]"
+								texture = "gfx/interface/child_education_qol/edu_bar_stars_t3.dds"
+								alwaystransparent = yes
+							}
+							icon = {
+								size = { 166 12 }
+								visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_bar_star_header_idx'), '(CFixedPoint)4' )]"
+								texture = "gfx/interface/child_education_qol/edu_bar_stars_t4.dds"
+								alwaystransparent = yes
+							}
+							icon = {
+								size = { 166 12 }
+								visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_bar_star_header_idx'), '(CFixedPoint)5' )]"
+								texture = "gfx/interface/child_education_qol/edu_bar_stars_t5.dds"
+								alwaystransparent = yes
+							}
+				}
+
+				widget = {
+					size = { 166 14 }
+
+					icon = {
+						size = { 100% 100% }
+						texture = "gfx/interface/child_education_qol/edu_bar_bg.dds"
+						alwaystransparent = yes
+					}
+
+					progressbar = {
+						size = { 160 8 }
+						parentanchor = center
+						min = 0
+						max = 20
+						value = "[FixedPointToFloat( Character.MakeScope.ScriptValue('edu_qol_current_points_clamped') )]"
+						progresstexture = "gfx/interface/child_education_qol/edu_bar_fill_current.dds"
+						noprogresstexture = "gfx/interface/progressbars/blank.dds"
+					}
+
+					icon = {
+						visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_tier5_unlocked'), '(CFixedPoint)0' )]"
+						size = { 100% 100% }
+						texture = "gfx/interface/child_education_qol/edu_bar_ticks.dds"
+						alwaystransparent = yes
+					}
+					icon = {
+						visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_tier5_unlocked'), '(CFixedPoint)1' )]"
+						size = { 100% 100% }
+						texture = "gfx/interface/child_education_qol/edu_bar_ticks_t5.dds"
+						alwaystransparent = yes
+					}
+
+					progressbar = {
+						visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_projected_points_clamped'), '(CFixedPoint)0' )]"
+						size = { 160 8 }
+						parentanchor = center
+						min = 0
+						max = 20
+						value = "[FixedPointToFloat( Character.MakeScope.ScriptValue('edu_qol_projected_points_clamped') )]"
+						progresstexture = "gfx/interface/progressbars/blank.dds"
+						noprogresstexture = "gfx/interface/progressbars/blank.dds"
+
+						marker = {
+							name = "edu_qol_forecast_caret"
+							widget = {
+								icon = {
+									size = { 14 22 }
+									position = { -7 -7 }
+									texture = "gfx/interface/child_education_qol/edu_forecast_marker.dds"
+									alwaystransparent = yes
+								}
+							}
+						}
+					}
+				}
+			}
+
+			text_single = {
+				text = "EDU_QOL_BAR_SUMMARY"
+				fontsize = 13
+				fontsize_min = 11
+				align = nobaseline
+			}
+
+			expand = {}
+		}
+
+		hbox = {
+			spacing = 3
+			ignoreinvisible = yes
+
+			hbox = {
+				visible = "[GetScriptedGui('edu_qol_is_player_managed_child').IsShown( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'player', GetPlayer.MakeScope ).End )]"
+				spacing = 3
+				ignoreinvisible = yes
+					widget = {
+						size = { 26 26 }
+
+						button_standard = {
+							name = "edu_qol_child_auto_guard_checkbox"
+							size = { 26 26 }
+							onclick = "[GetScriptedGui('edu_qol_toggle_child_auto_guardian').Execute( GuiScope.SetRoot( Character.MakeScope ).End )]"
+							using = tooltip_se
+
+							tooltipwidget = {
+								edu_qol_bronze_tooltip = {
+									blockoverride "header_additions" {
+										hbox = {
+											margin_right = 8
+											margin_top = 4
+											widget = {
+												size = { 30 30 }
+												icon = {
+													visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_child_auto_guard_enabled'), '(CFixedPoint)1' )]"
+													size = { 26 26 }
+													parentanchor = center
+													texture = "gfx/interface/child_education_qol/edu_cb_checked.dds"
+												}
+												icon = {
+													visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_child_auto_guard_enabled'), '(CFixedPoint)0' )]"
+													size = { 26 26 }
+													parentanchor = center
+													texture = "gfx/interface/child_education_qol/edu_cb_unchecked.dds"
+												}
+											}
+										}
+									}
+									blockoverride "title_text" {
+										margin = { 0 6 }
+										text = "EDU_QOL_TT_CB_TITLE"
+									}
+									blockoverride "subheading" {}
+									blockoverride "concept_link" {
+										visible = no
+									}
+									blockoverride "description_text" {
+										text = "EDU_QOL_TT_CB_BODY"
+										max_width = 360
+									}
+								}
+							}
+
+							icon = {
+								visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_child_auto_guard_enabled'), '(CFixedPoint)1' )]"
+								size = { 26 26 }
+								parentanchor = center
+								texture = "gfx/interface/child_education_qol/edu_cb_checked.dds"
+							}
+							icon = {
+								visible = "[EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_child_auto_guard_enabled'), '(CFixedPoint)0' )]"
+								size = { 26 26 }
+								parentanchor = center
+								texture = "gfx/interface/child_education_qol/edu_cb_unchecked.dds"
+							}
+						}
+					}
+					widget = {
+						size = { 26 26 }
+
+						button_standard = {
+							name = "edu_qol_bar_settings_button"
+							size = { 26 26 }
+							button_ignore = none
+							onclick = "[GetVariableSystem.Toggle('edu_qol_settings_open')]"
+							onrightclick = "[GetScriptedGui('edu_qol_refresh_single_child_guardian').Execute( GuiScope.SetRoot( Character.MakeScope ).End )]"
+							using = tooltip_se
+						tooltipwidget = {
+							edu_qol_bronze_tooltip = {
+								blockoverride "header_additions" {
+									hbox = {
+										margin_right = 8
+										margin_top = 4
+										widget = {
+											size = { 34 34 }
+											icon = {
+												size = { 30 30 }
+												parentanchor = center
+												texture = "gfx/interface/child_education_qol/edu_settings_gear.dds"
+											}
+										}
+									}
+								}
+								blockoverride "title_text" {
+									margin = { 0 6 }
+									text = "EDU_QOL_TT_SETTINGS_BTN_TITLE"
+								}
+								blockoverride "subheading" {}
+								blockoverride "concept_link" {
+									visible = no
+								}
+								blockoverride "description_text" {
+									text = "EDU_QOL_TT_SETTINGS_CHILD_BODY"
+									max_width = 400
+								}
+							}
+						}
+							icon = {
+								size = { 20 20 }
+								parentanchor = center
+								texture = "gfx/interface/child_education_qol/edu_settings_gear.dds"
+							}
+						}
+					}
+			}
+					widget = {
+						visible = "[Not( GetScriptedGui('edu_qol_is_automation_only_rule').IsShown( GuiScope.End ) )]"
+						size = { 26 26 }
+
+						button_standard = {
+							name = "edu_qol_bar_ui_mode_button"
+							size = { 26 26 }
+							onclick = "[GetScriptedGui('edu_qol_cycle_ui_mode').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+							using = tooltip_se
+						tooltipwidget = {
+							edu_qol_bronze_tooltip = {
+								blockoverride "header_additions" {
+									hbox = {
+										margin_right = 8
+										margin_top = 4
+										widget = {
+											size = { 34 34 }
+						icon = {
+							visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue('edu_qol_player_ui_mode_value'), '(CFixedPoint)0' )]"
+							size = { 30 30 }
+							parentanchor = center
+							texture = "gfx/interface/child_education_qol/edu_ui_all.dds"
+						}
+						icon = {
+							visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue('edu_qol_player_ui_mode_value'), '(CFixedPoint)1' )]"
+							size = { 30 30 }
+							parentanchor = center
+							texture = "gfx/interface/child_education_qol/edu_ui_no_ghost.dds"
+						}
+						icon = {
+							visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue('edu_qol_player_ui_mode_value'), '(CFixedPoint)2' )]"
+							size = { 30 30 }
+							parentanchor = center
+							texture = "gfx/interface/child_education_qol/edu_ui_hidden.dds"
+						}
+										}
+									}
+								}
+								blockoverride "title_text" {
+									margin = { 0 6 }
+									text = "EDU_QOL_TT_UI_MODE_TITLE"
+								}
+								blockoverride "subheading" {}
+								blockoverride "concept_link" {
+									visible = no
+								}
+								blockoverride "description_text" {
+									text = "EDU_QOL_TT_UI_MODE_BODY"
+									max_width = 390
+								}
+							}
+						}
+						icon = {
+							visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue('edu_qol_player_ui_mode_value'), '(CFixedPoint)0' )]"
+							size = { 20 20 }
+							parentanchor = center
+							texture = "gfx/interface/child_education_qol/edu_ui_all.dds"
+						}
+						icon = {
+							visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue('edu_qol_player_ui_mode_value'), '(CFixedPoint)1' )]"
+							size = { 20 20 }
+							parentanchor = center
+							texture = "gfx/interface/child_education_qol/edu_ui_no_ghost.dds"
+						}
+						icon = {
+							visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue('edu_qol_player_ui_mode_value'), '(CFixedPoint)2' )]"
+							size = { 20 20 }
+							parentanchor = center
+							texture = "gfx/interface/child_education_qol/edu_ui_hidden.dds"
+						}
+						}
+					}
+		}
+	}
 # hbox_character_view_secondary_stats_bar from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/0000000_ihc_tao_types.gui
 type hbox_character_view_secondary_stats_bar = hbox {
 		name = "character_view_secondary_stats_bar"
@@ -4416,7 +5321,7 @@ type miv_lb_vassal_tooltip = miv_value_breakdown_list {
             }
         }
     }
-# barbershop_coa_realm from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3819934235/gui/window_barbershop.gui
+# barbershop_coa_realm from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2220326926/gui/window_barbershop.gui
 type barbershop_coa_realm = hbox {
 		vbox = {
 			coa_realm_huge_crown = {

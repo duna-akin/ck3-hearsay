@@ -185,7 +185,22 @@ def patch_stats_bar(text: str) -> str:
     return patch_masked("hbox_character_view_secondary_stats_bar")(text)
 
 
+def patch_teacher_badge(text: str) -> str:
+    """How well someone would teach a ward: worked out from their real skills."""
+    name = "edu_qol_adult_guardian_badge"
+    return _sub(name, text, r"visible = \"\[(EqualTo_CFixedPoint\( Character\.MakeScope\.ScriptValue\('edu_qol_adult_is_eligible'\), '\(CFixedPoint\)1' \))\]\"",
+                1, lambda m: f'visible = "[And( {m[1]}, {masks.exact("Character")} )]"')
+
+
+def patch_education_bar(text: str) -> str:
+    """A child's talent and how far their education has come."""
+    return _sub("edu_qol_character_edu_bar_content", text, r"\A(\s*type\s+\w+\s*=\s*hbox\s*\{)", 1,
+                lambda m: f'{m[1]}\n\t\tvisible = "[{masks.nature_known("Character")}]"')
+
+
 TYPES = {
+    "edu_qol_adult_guardian_badge": patch_teacher_badge,
+    "edu_qol_character_edu_bar_content": patch_education_bar,
     "hbox_character_view_secondary_stats_bar": patch_stats_bar,
     "dropdown_sort_characterlist": patch_sort_dropdown,
     "widget_character_list_item": lambda t: patch_list_row("widget_character_list_item", t),
