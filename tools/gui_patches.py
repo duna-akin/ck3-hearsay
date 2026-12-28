@@ -524,8 +524,6 @@ PATCHES = {
     **{f"gui/{name}.gui": [close_gaps] for name in (
         "00_sotc_story_list",
         "window_activity_guest_list",
-        "window_appoint_tax_collector",
-        "window_court_position_appoint",
         "window_hired_troops_detail",
         "window_organization",
         "window_situation_list",
@@ -538,6 +536,7 @@ PATCHES = {
     ],
     "gui/window_the_great_steppe.gui": [
         (r'hbox = \{(?=\s*\n\s*datacontext = "\[HerdLeaderboard\.GetArmyComposition)', 1, box("CharacterListItem.GetCharacter")),
+        masked,
     ],
     "gui/window_artifact_details.gui": [
         (r"GreaterThan_int32\(ArmyComposition\.GetCurrentNumberOfSoldiers, '\(int32\)0' \)", 1,
@@ -562,6 +561,10 @@ PATCHES = {
             f"And( CharacterInteractionConfirmationWindow.GetInteraction.ShowsMilitaryStrength, Not( {lvl(PICKED)} ) )",
             f"{PICKED}.Custom('HearsayMilStrength')", f"{PICKED}.Custom('HearsayMilQuality')")),
     ],
+    "gui/window_appoint_tax_collector.gui": [masked, close_gaps],
+    "gui/window_court_position_appoint.gui": [masked, close_gaps],
+    "gui/window_court_positions.gui": [masked],
+    "gui/window_diarchy.gui": [masked],
     "gui/window_character.gui": TRAIT_NAMES + MODIFIERS + [masked, close_gaps],
     "gui/shared/lists.gui": [
         close_gaps,

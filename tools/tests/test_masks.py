@@ -17,7 +17,6 @@ import trait_rows  # noqa: E402
 ROOT = lint.ROOT
 # GUI types that only show the player's own people, in ways the player may see.
 OWN_PEOPLE = {
-    "court_position_candidate_list_item",  # own courtiers and guests: what makes them fit for the post
     "widget_puppet_entry",  # own puppets
     "resources_top_right_bar",  # the player's own top bar
     "outliner_domicile_info",  # own estate or camp
@@ -160,6 +159,27 @@ class TestMasks(unittest.TestCase):
         others = [rel for rel, path in gen_traits.gui_files() if rel != "gui/window_character.gui" and not rel.startswith("gui/debug/")
                   and re.search(r"Character(Window)?\.GetTimedModifiers", path.read_text(encoding="utf-8-sig", errors="replace"))]
         self.assertEqual(others, [])
+
+    def test_aptitude_needs_a_reliable_account(self):
+        """The word, the points behind it, and the effects of whoever is picked, as their size tells the aptitude."""
+        for text, who in (
+            ("[AppointCourtPositionView.GetAptitudeTextFor(Character.Self)]", "Character"),
+            ("[CourtPosition.GetAptitudeText|V]", "CourtPosition.GetEmployee"),
+            ("[TaxSlot.GetTaxSlotType.GetTaxCollectorAptitudeTextFor( TaxSlot.GetTaxCollector.Self )]", "TaxSlot.GetTaxCollector"),
+            ("[DiarchyWindow.GetDiarchAptitudeText( Character.Self )]", "Character"),
+            ("[AppointCourtPositionView.GetLiegeModifierForSelectedEmployee]", "Character"),
+        ):
+            new = masks.mask(text)
+            self.assertIn(masks.nature_known(who) + ", " + text[1:].split("|")[0].rstrip("]"), new, text)
+            self.assertEqual(masks.mask(new), new)
+            self.assertEqual("|V]" in text, "|V]" in new)
+        for rel, count in (("window_court_position_appoint", 3), ("window_court_positions", 2), ("window_the_great_steppe", 1),
+                           ("window_appoint_tax_collector", 1), ("window_diarchy", 1)):
+            text = (ROOT / f"gui/{rel}.gui").read_text(encoding="utf-8-sig")
+            tips = re.findall(r'(?:breakdown_tooltip = \{|"breakdown_datacontext"\s*\{)\s*(?:datacontext = "[^"]*"\s*)?visible = "\[StringIsEmpty\(', text)
+            self.assertEqual(len(tips), count, rel)
+        # What someone achieves in office is seen, however little is known of them.
+        self.assertEqual(masks.mask("[CourtPosition.GetEmployerBonuses]"), "[CourtPosition.GetEmployerBonuses]")
 
     def test_councillors_show_the_grade(self):
         """The council window prints skills in two ways of its own, the seats of advisors in one."""

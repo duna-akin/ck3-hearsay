@@ -162,9 +162,26 @@ RULES = [(re.compile(r"\[" + regex + r"(?:\|[^\[\]]*)?\]"), repl) for regex, rep
      lambda m: f"[{m['who']}.Custom('{AMOUNTS[m['call']]}')]"),
     (r"(?P<value>[^\[\]|]*\.ScriptValue\(\s*'(?P<name>" + "|".join(PAID) + r")'\s*\))", _paid),
     (DOMICILE + r"\.GetHerd", lambda m: f"[{_owner(m['who'])}.Custom('HearsayHerdAmount')]"),
+    # Aptitude for an office: the word, and the effects of whoever is picked, as their size tells the same.
+    (r"(?P<call>(?:\w+\.)+Get(?:AptitudeTextFor|TaxCollectorAptitudeTextFor|DiarchAptitudeText)\(\s*(?P<who>\w+(?:\.\w+)*?)\.Self\s*\))",
+     lambda m: either(nature_known(m["who"]), m["call"], UNKNOWN)),
+    (r"CourtPosition\.GetAptitudeText", lambda m: either(
+        nature_known("CourtPosition.GetEmployee"), "CourtPosition.GetAptitudeText", UNKNOWN).replace("]", "|V]")),
+    (r"CharacterListItem\.GetText\( 'aptitude_label' \)", lambda m: either(
+        nature_known("CharacterListItem.GetCharacter"), "CharacterListItem.GetText( 'aptitude_label' )", UNKNOWN)),
+    (r"AppointCourtPositionView\.GetLiegeModifierForSelectedEmployee", lambda m: either(
+        nature_known("Character"), "AppointCourtPositionView.GetLiegeModifierForSelectedEmployee", "Localize( 'hearsay_aptitude_unknown' )")),
+    (r"AppointCourtPositionView\.GetLiegeCourtModifierForPositionType\( AppointCourtPositionView\.GetSelectedCharacter\.Self \)", lambda m: either(
+        nature_known("AppointCourtPositionView.GetSelectedCharacter"), m[0].strip("[]"), UNKNOWN)),
     (WHO + rf"\.(?P<call>{OF_SKILLS})", lambda m: either(exact(m["who"]), f"{m['who']}.{m['call']}", HIDDEN_SKILLS)),
 )] + [
     (re.compile(r'(?<=tooltip = ")\[SkillItem\.GetSkillBreakdownTooltip\](?=")'), "SKILL_ITEM_TOOLTIP"),
+    # The points behind an aptitude.
+    (re.compile(r'(?P<data>datacontext = "\[(?:AppointCourtPositionView\.GetAptitudeTooltip\(\s*(?P<who>Character)\.Self\s*\)|(?P<post>CourtPosition)'
+                r'\.GetAptitudeTooltip|DiarchyWindow\.GetDiarchAptitudeTooltip\(\s*Character\.Self\s*\))\]")(?P<line>\s*\n\s*)(?!\s|visible)'),
+     lambda m: f'{m["data"]}{m["line"]}visible = "[{nature_known("CourtPosition.GetEmployee" if m["post"] else "Character")}]"{m["line"]}'),
+    (re.compile(r'(GetTaxCollectorAptitudeTooltipFor\([^{}]*tooltipwidget = \{\s*widget_value_breakdown_tooltip = \{)\s*(?=\})'),
+     lambda m: f'{m[1]} visible = "[{nature_known("Character")}]" '),
     # The sign of their gold decides which of two texts is shown, or how pale it is.
     (re.compile(r"(?<![\w.])(?P<sign>GreaterThanOrEqualTo|LessThan|EqualTo)_CFixedPoint\(\s*" + PERSON
                 + r"\.(?:GetGold|GetTreasury|GetBalance|GetGoldResource|GetHerdResource),\s*'\(CFixedPoint\)0'\s*\)"

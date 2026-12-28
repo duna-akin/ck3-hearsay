@@ -193,6 +193,8 @@ window = {
 									court_position_aptitude_breakdown_tooltip = {
 										datacontext = "[CourtPosition.GetAptitudeTooltip]"
 
+										visible = "[StringIsEmpty( CourtPosition.GetEmployee.Custom('HearsayNatureVeil') )]"
+
 										blockoverride "header_text" {
 											text = COURT_POSITION_aptitude_description_position
 										}
@@ -532,6 +534,8 @@ types AppointCourtPositionTypes
 						court_position_aptitude_breakdown_tooltip = {
 							datacontext = "[AppointCourtPositionView.GetAptitudeTooltip(Character.Self)]"
 
+							visible = "[StringIsEmpty( Character.Custom('HearsayNatureVeil') )]"
+
 							blockoverride "header_text" {
 								text = APPOINT_COURT_POSITION_VIEW_APTITUDE
 							}
@@ -561,7 +565,7 @@ types AppointCourtPositionTypes
 					margin = { 8 4 }
 					min_width = 440
 					max_width = 440
-					text = "[AppointCourtPositionView.GetLiegeModifierForSelectedEmployee]"
+					text = "[Select_CString( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), AppointCourtPositionView.GetLiegeModifierForSelectedEmployee, Localize( 'hearsay_aptitude_unknown' ) )]"
 				}
 
 				text_multi = {
@@ -711,7 +715,7 @@ types AppointCourtPositionTypes
 									text_single = {
 										name = "character_relation"
 										layoutpolicy_horizontal = expanding
-										raw_text = "[Character.GetAIPersonality]"
+										raw_text = "[Character.Custom('HearsayPersonalityLink')]"
 										default_format = "#low"
 										autoresize = no
 										align = nobaseline
@@ -734,6 +738,8 @@ types AppointCourtPositionTypes
 									tooltipwidget = {
 										court_position_aptitude_breakdown_tooltip = {
 											datacontext = "[AppointCourtPositionView.GetAptitudeTooltip(Character.Self)]"
+
+											visible = "[StringIsEmpty( Character.Custom('HearsayNatureVeil') )]"
 
 											blockoverride "header_text" {
 												text = APPOINT_COURT_POSITION_VIEW_APTITUDE
