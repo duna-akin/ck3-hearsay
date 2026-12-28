@@ -18,7 +18,8 @@ behind each feature.
 | 1.3.2 | The same for the marriage and concubine windows; sorting by a skill keeps strangers, at the bottom; no tooltip or list prints true values | on `main`, pushed |
 | 1.4.0 | Hidden wealth and number of traits, the colored map of Gather Intelligence, the Foreign Spy, meeting guests at activities | on `main`, pushed; seen in game except for the list under "Open items" |
 | 1.5.0 | Skills of all who serve the player as letters, Gather Intelligence only in diplomatic range | on `main`, pushed |
-| 1.6.0 | Personal modifiers hidden below a Reliable account | on `feat/modifiers`, not merged; seen in game without the other mods |
+| 1.6.0 | Personal modifiers hidden below a Reliable account | on `feat/modifiers`, not merged; seen in game |
+| 1.6.0 | Newcomers at court become known with time | on `feat/newcomers`, not merged; seen in game without the other mods |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`.
@@ -52,9 +53,17 @@ Both scales are stored on the observed character as variables and read through s
 - Only `hearsay_set_cert_at_least_effect = { LEVEL = N }` (raise-only) may write it. `tools/lint.py`
   enforces this through `CERT_WRITERS`.
 
-- Known live, without a stored value: close family, spouses and liege are 4 (`hearsay_auto_known_trigger`); council,
-  courtiers, guests and direct vassals are 3 (`hearsay_well_known_trigger`): every trait, and one letter per skill. 4 is
+- Known live, without a stored value: close family, spouses and liege are 4 (`hearsay_auto_known_trigger`); direct vassals, and
+  councillors who are not at court, are 3 (`hearsay_well_known_trigger`): every trait, and one letter per skill. 4 is
   never stored, so it ends with the relation (a former spouse becomes 3); a 4 in saves from before 1.5 is read as 3.
+- Courtiers and guests become known with time, in office or not: `hearsay_acquaint_effect`, run by the weekly ticker, adds the
+  player's diplomacy (5 to 20) to `var:hearsay_acquaintance`. The first week gives 1, 260 gives 2, 520 gives 3: a year with a
+  diplomacy of 10. The game's `days_since_joined_court` is no help: it is 0 for all at game start, starts again when a guest is
+  recruited, and is always huge for guests. The court someone starts with or already had as an heir is 3 at once
+  (`hearsay_start_effect`, where the ticker starts).
+- Aptitude for an office (court positions, tax collectors, regents) shows "?" below 3, without its points and without the
+  effects of a picked candidate. A tooltip widget ignores its own `visible`: use `tooltip_visible` on what carries it.
+  The bonuses of whoever holds an office stay visible, and so does the aptitude that events name for the people they offer.
 - The player's rule: people are known by letter, but the results of their work are seen. So these stay visible: the advantage
   of whoever leads an army of the player (`HearsayAdvantageFlag`), efficiency of governors and the teacher badge from a
   Reliable account on, aptitude for court positions with its points, effects of council tasks (they name the share of the skill), and the
@@ -262,7 +271,7 @@ knowledge:
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 178 tests
+cd tools && python3 -m unittest discover -s tests   # 179 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|quality|gui]   # regenerate military files; gui: all window copies
