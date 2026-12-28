@@ -17,11 +17,11 @@ behind each feature.
 | 1.3.1 | Character search and skill sorting cannot reveal what is hidden | on `main`, pushed |
 | 1.3.2 | The same for the marriage and concubine windows; sorting by a skill keeps strangers, at the bottom; no tooltip or list prints true values | on `main`, pushed |
 | 1.4.0 | Hidden wealth and number of traits, the colored map of Gather Intelligence, the Foreign Spy, meeting guests at activities | on `main`, pushed; seen in game except for the list under "Open items" |
-| 1.5.0 | Skills of all who serve the player as letters, Gather Intelligence only in diplomatic range | on `feat/letter-skills`, not merged; seen in game without the other mods |
+| 1.5.0 | Skills of all who serve the player as letters, Gather Intelligence only in diplomatic range | on `main`, pushed |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`.
-- The launcher descriptor `../hearsay.mod` (outside the repo) is already at `version="1.4.0"`.
+- The launcher descriptor `../hearsay.mod` (outside the repo) is already at `version="1.5.0"`.
 
 ## Environment
 
