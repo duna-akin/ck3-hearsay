@@ -276,13 +276,11 @@ class Search:
             watcher(f"And( Not( {BUILDING} ), Not( {flag(ready)} ) )", run(f"hearsay_{kind}_begin"), wait=0.04,
                     finish=(f"GetVariableSystem.Clear( '{trait}' )", f"GetVariableSystem.Clear( '{self.at}' )",
                             f"GetVariableSystem.Set( '{ready}', 'yes' )")),
-            # 2. Which hidden traits are searched for?
+            # 2. Which traits are searched for?
             # On the item itself, with the flag in its own condition: an unselected trait must never count.
             each("", "CharacterSelectionList.GetMatchedPatterns", watcher(
                 f"And3( {flag(ready)}, PatternItem.IsTrait, PatternItem.IsSelected )",
-                "GetVariableSystem.Set( Select_CString( StringIsEmpty( " + PLAYER + ".AddScope( 'trait', "
-                "PatternItem.GetTrait.MakeScope ).Custom('HearsayTraitSearch') ), "
-                f"'hearsay_open_trait', '{trait}' ), 'yes' )",
+                f"GetVariableSystem.Set( '{trait}', 'yes' )",
                 run(f"hearsay_{kind}_trait", ".AddScope( 'trait', PatternItem.GetTrait.MakeScope )"))),
             # 3. Find those heard of among the people who passed the filters, some at a time so that nothing freezes.
             # Only they run a script. The next step waits until the last has moved on.

@@ -183,6 +183,10 @@ hearsay_acquaint_effect = {
 			name = hearsay_acquaintance
 			value = hearsay_acquaintance
 		}
+		set_variable = {
+			name = hearsay_seen
+			value = yes
+		}
 		if = {
 			limit = { var:hearsay_acquaintance >= 520 }
 			hearsay_set_cert_at_least_effect = { LEVEL = 3 }
@@ -193,6 +197,14 @@ hearsay_acquaint_effect = {
 		}
 		else = {
 			hearsay_set_cert_at_least_effect = { LEVEL = 1 }
+		}
+	}
+	# A prisoner is only looked at.
+	every_prisoner = {
+		limit = { NOT = { has_variable = hearsay_seen } }
+		set_variable = {
+			name = hearsay_seen
+			value = yes
 		}
 	}
 }
@@ -236,6 +248,10 @@ hearsay_attendance_effect = {
 						}
 					}
 					hearsay_set_cert_at_least_effect = { LEVEL = 1 }
+					set_variable = {
+						name = hearsay_seen
+						value = yes
+					}
 					add_to_global_variable_list = { name = hearsay_company target = this }
 					if = {
 						limit = { root.involved_activity.activity_host = this }

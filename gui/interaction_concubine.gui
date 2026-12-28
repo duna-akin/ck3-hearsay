@@ -585,7 +585,7 @@ widget = {
 	visible = "[And3( GetVariableSystem.Exists( 'hearsay_picker_ready' ), PatternItem.IsTrait, PatternItem.IsSelected )]"
 	state = {
 		name = _show
-		on_start = "[GetVariableSystem.Set( Select_CString( StringIsEmpty( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'trait', PatternItem.GetTrait.MakeScope ).Custom('HearsayTraitSearch') ), 'hearsay_open_trait', 'hearsay_picker_trait' ), 'yes' )]"
+		on_start = "[GetVariableSystem.Set( 'hearsay_picker_trait', 'yes' )]"
 		on_start = "[GetScriptedGui('hearsay_picker_trait').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'trait', PatternItem.GetTrait.MakeScope ).End )]"
 	}
 }

@@ -102,20 +102,15 @@ def _patch_personality(name: str, text: str, names: int = 1, icons: int = 1) -> 
                 f'visible = "[And( Character.IsFemale, {NATURE_KNOWN} )]"')
 
 
-# Whether the trait of a search result (PatternItem) may be searched for.
-SEARCHABLE = ("StringIsEmpty( GuiScope.SetRoot( GetPlayer.MakeScope )"
-              ".AddScope( 'trait', PatternItem.GetTrait.MakeScope ).Custom('HearsayTraitSearch') )")
-
-
 def patch_character_filter(text: str) -> str:
-    """Traits that can be hidden cannot be searched for; one already chosen can still be removed.
+    """Traits cannot be searched for, as any can be hidden; one already chosen can still be removed.
 
     The character finder overrides the blocks: it shows only those known to have the trait (gui_patches.FINDER).
     """
     name = "window_character_filter"
     text = _sub(name, text, r'onclick = "\[PatternItem\.OnClick\]"', 1,
                 'block "hearsay_trait_search" {\n'
-                f'enabled = "[Or3( PatternItem.IsSelected, Not( PatternItem.IsTrait ), {SEARCHABLE} )]"\n}}\n'
+                'enabled = "[Or( PatternItem.IsSelected, Not( PatternItem.IsTrait ) )]"\n}\n'
                 r"\g<0>" '\nblock "hearsay_trait_search_click" {}')
     # No character here to know the trait of: checking one fills the error log and slows the window.
     text = _sub(name, text, r"icon_trait = \{", 1,
@@ -123,8 +118,7 @@ def patch_character_filter(text: str) -> str:
     return _sub(name, text, r'(text = "\[PatternItem\.GetTrait\.GetNameNoTooltip\( Character\.Self \)\]".*?)'
                             r'text = "\[PatternItem\.GetType\]"', 1,
                 lambda m: m.group(1) + 'block "hearsay_trait_search_type" {\n'
-                                       f'text = "[Select_CString( {SEARCHABLE}, PatternItem.GetType, '
-                                       "Localize('hearsay_trait_search_closed') )]\"\n}")
+                                       "text = \"[Localize('hearsay_trait_search_closed')]\"\n}")
 
 
 def patch_filter_item(text: str) -> str:

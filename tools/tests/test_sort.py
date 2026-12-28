@@ -175,10 +175,15 @@ class TestSort(unittest.TestCase):
         hidden = lint.top_level_blocks((ROOT / "common/scripted_triggers/hearsay_triggers.txt")
                                        .read_text(encoding="utf-8-sig"))["hearsay_trait_hidden_trigger"]
         body = lint.top_level_blocks(gen_sort.build_guis())["hearsay_picker_trait"]
-        rules = re.findall(r"hearsay_trait_(\w+)_trigger = yes\s+hearsay_cert < (\d)", hidden)
-        self.assertEqual(len(rules), 3)
-        self.assertEqual(rules, re.findall(r"hearsay_trait_(\w+)_trigger = yes\s+var:hearsay_picker_cert < (\d)", body))
-        self.assertEqual([c for _, c in rules], re.findall(r"value = (\d)", body))
+        rules = re.findall(r"hearsay_trait_(\w+)_trigger = yes\s+hearsay_(cert|looks) < (\d)", hidden)
+        self.assertEqual(len(rules), 5)
+        self.assertEqual(rules, re.findall(r"hearsay_trait_(\w+)_trigger = yes\s+var:hearsay_picker_(cert|looks) < (\d)", body))
+        self.assertEqual([c for *_, c in rules], re.findall(r"value = (\d)", body))
+        guis = lint.top_level_blocks(gen_sort.build_guis())
+        self.assertIn("name = hearsay_picker_looks", guis["hearsay_picker_begin"])
+        for name, gui in guis.items():
+            if "_sort_" in name:
+                self.assertEqual(gui.count("_cert\n"), gui.count("hearsay_looks >= root.var:"), name)
 
     def test_windows_filter_through_the_engine_then_show_our_list(self):
         defined = set(lint.top_level_blocks(gen_sort.build_guis()))
@@ -193,7 +198,7 @@ class TestSort(unittest.TestCase):
             self.assertIn(f"And3( {gui_patches.flag(search.ready)}, PatternItem.IsTrait, PatternItem.IsSelected )", text)
             # Every flag that is waited for is set somewhere.
             self.assertEqual(set(re.findall(r"Exists\( '(\w+)' \)", text)),
-                             set(re.findall(r"Set\( '(\w+)', 'yes' \)", text)) - {"hearsay_open_trait"} | {search.skill}, rel)
+                             set(re.findall(r"Set\( '(\w+)', 'yes' \)", text)) | {search.skill}, rel)
 
     def test_rows_are_the_engines_own(self):
         for rel, search in WINDOWS.items():

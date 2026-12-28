@@ -86,6 +86,20 @@ hearsay_ransom_known_trigger = {
 	trigger_else = { hearsay_wealth_level >= 4 }
 }
 
+# Root = a character. Has the player ever seen them in person? Family, the liege and vassals are known well anyway.
+hearsay_met_trigger = {
+	exists = global_var:hearsay_player
+	OR = {
+		is_courtier_of = global_var:hearsay_player
+		is_foreign_court_or_pool_guest_of = global_var:hearsay_player
+		is_imprisoned_by = global_var:hearsay_player
+		AND = {
+			is_alive = yes
+			has_variable = hearsay_seen
+		}
+	}
+}
+
 # Root = a character, scope:trait = a trait. The player cannot tell whether they have it. Windows that show a trait with no
 # character hide nothing. Layer before certainty: a trait is in one layer only (hearsay_trait_triggers.txt), so the costly
 # certainty check runs once at most.
@@ -104,6 +118,14 @@ hearsay_trait_hidden_trigger = {
 		AND = {
 			hearsay_trait_renown_trigger = yes
 			hearsay_cert < 1
+		}
+		AND = {
+			hearsay_trait_body_trigger = yes
+			hearsay_looks < 2
+		}
+		AND = {
+			hearsay_trait_striking_trigger = yes
+			hearsay_looks < 1
 		}
 	}
 }

@@ -23,6 +23,10 @@ hearsay_finder_begin = {
 			value = 0
 		}
 		set_variable = {
+			name = hearsay_finder_looks
+			value = 0
+		}
+		set_variable = {
 			name = hearsay_finder_shown
 			value = 0
 		}
@@ -65,6 +69,26 @@ hearsay_finder_trait = {
 			}
 			set_variable = {
 				name = hearsay_finder_cert
+				value = 1
+			}
+		}
+		if = {
+			limit = {
+				hearsay_trait_body_trigger = yes
+				var:hearsay_finder_looks < 2
+			}
+			set_variable = {
+				name = hearsay_finder_looks
+				value = 2
+			}
+		}
+		if = {
+			limit = {
+				hearsay_trait_striking_trigger = yes
+				var:hearsay_finder_looks < 1
+			}
+			set_variable = {
+				name = hearsay_finder_looks
 				value = 1
 			}
 		}
@@ -137,6 +161,7 @@ hearsay_finder_sort_none = {
 			limit = {
 				is_alive = yes
 				hearsay_cert >= root.var:hearsay_finder_cert
+				hearsay_looks >= root.var:hearsay_finder_looks
 			}
 			order_by = hearsay_finder_place_order
 			max = 100000
@@ -221,6 +246,7 @@ hearsay_finder_sort_diplomacy_desc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
+				hearsay_looks >= root.var:hearsay_finder_looks
 			}
 			order_by = hearsay_belief_diplomacy
 			max = 100000
@@ -305,6 +331,7 @@ hearsay_finder_sort_diplomacy_asc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
+				hearsay_looks >= root.var:hearsay_finder_looks
 			}
 			order_by = hearsay_belief_diplomacy_asc
 			max = 100000
@@ -389,6 +416,7 @@ hearsay_finder_sort_martial_desc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
+				hearsay_looks >= root.var:hearsay_finder_looks
 			}
 			order_by = hearsay_belief_martial
 			max = 100000
@@ -473,6 +501,7 @@ hearsay_finder_sort_martial_asc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
+				hearsay_looks >= root.var:hearsay_finder_looks
 			}
 			order_by = hearsay_belief_martial_asc
 			max = 100000
@@ -557,6 +586,7 @@ hearsay_finder_sort_stewardship_desc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
+				hearsay_looks >= root.var:hearsay_finder_looks
 			}
 			order_by = hearsay_belief_stewardship
 			max = 100000
@@ -641,6 +671,7 @@ hearsay_finder_sort_stewardship_asc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
+				hearsay_looks >= root.var:hearsay_finder_looks
 			}
 			order_by = hearsay_belief_stewardship_asc
 			max = 100000
@@ -725,6 +756,7 @@ hearsay_finder_sort_intrigue_desc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
+				hearsay_looks >= root.var:hearsay_finder_looks
 			}
 			order_by = hearsay_belief_intrigue
 			max = 100000
@@ -809,6 +841,7 @@ hearsay_finder_sort_intrigue_asc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
+				hearsay_looks >= root.var:hearsay_finder_looks
 			}
 			order_by = hearsay_belief_intrigue_asc
 			max = 100000
@@ -893,6 +926,7 @@ hearsay_finder_sort_learning_desc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
+				hearsay_looks >= root.var:hearsay_finder_looks
 			}
 			order_by = hearsay_belief_learning
 			max = 100000
@@ -977,6 +1011,7 @@ hearsay_finder_sort_learning_asc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_finder_cert
+				hearsay_looks >= root.var:hearsay_finder_looks
 			}
 			order_by = hearsay_belief_learning_asc
 			max = 100000
@@ -1040,6 +1075,10 @@ hearsay_picker_begin = {
 			value = 0
 		}
 		set_variable = {
+			name = hearsay_picker_looks
+			value = 0
+		}
+		set_variable = {
 			name = hearsay_picker_shown
 			value = 0
 		}
@@ -1082,6 +1121,26 @@ hearsay_picker_trait = {
 			}
 			set_variable = {
 				name = hearsay_picker_cert
+				value = 1
+			}
+		}
+		if = {
+			limit = {
+				hearsay_trait_body_trigger = yes
+				var:hearsay_picker_looks < 2
+			}
+			set_variable = {
+				name = hearsay_picker_looks
+				value = 2
+			}
+		}
+		if = {
+			limit = {
+				hearsay_trait_striking_trigger = yes
+				var:hearsay_picker_looks < 1
+			}
+			set_variable = {
+				name = hearsay_picker_looks
 				value = 1
 			}
 		}
@@ -1154,6 +1213,7 @@ hearsay_picker_sort_none = {
 			limit = {
 				is_alive = yes
 				hearsay_cert >= root.var:hearsay_picker_cert
+				hearsay_looks >= root.var:hearsay_picker_looks
 			}
 			order_by = hearsay_picker_place_order
 			max = 100000
@@ -1238,6 +1298,7 @@ hearsay_picker_sort_diplomacy_desc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_picker_cert
+				hearsay_looks >= root.var:hearsay_picker_looks
 			}
 			order_by = hearsay_belief_diplomacy
 			max = 100000
@@ -1322,6 +1383,7 @@ hearsay_picker_sort_diplomacy_asc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_picker_cert
+				hearsay_looks >= root.var:hearsay_picker_looks
 			}
 			order_by = hearsay_belief_diplomacy_asc
 			max = 100000
@@ -1406,6 +1468,7 @@ hearsay_picker_sort_martial_desc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_picker_cert
+				hearsay_looks >= root.var:hearsay_picker_looks
 			}
 			order_by = hearsay_belief_martial
 			max = 100000
@@ -1490,6 +1553,7 @@ hearsay_picker_sort_martial_asc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_picker_cert
+				hearsay_looks >= root.var:hearsay_picker_looks
 			}
 			order_by = hearsay_belief_martial_asc
 			max = 100000
@@ -1574,6 +1638,7 @@ hearsay_picker_sort_stewardship_desc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_picker_cert
+				hearsay_looks >= root.var:hearsay_picker_looks
 			}
 			order_by = hearsay_belief_stewardship
 			max = 100000
@@ -1658,6 +1723,7 @@ hearsay_picker_sort_stewardship_asc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_picker_cert
+				hearsay_looks >= root.var:hearsay_picker_looks
 			}
 			order_by = hearsay_belief_stewardship_asc
 			max = 100000
@@ -1742,6 +1808,7 @@ hearsay_picker_sort_intrigue_desc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_picker_cert
+				hearsay_looks >= root.var:hearsay_picker_looks
 			}
 			order_by = hearsay_belief_intrigue
 			max = 100000
@@ -1826,6 +1893,7 @@ hearsay_picker_sort_intrigue_asc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_picker_cert
+				hearsay_looks >= root.var:hearsay_picker_looks
 			}
 			order_by = hearsay_belief_intrigue_asc
 			max = 100000
@@ -1910,6 +1978,7 @@ hearsay_picker_sort_learning_desc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_picker_cert
+				hearsay_looks >= root.var:hearsay_picker_looks
 			}
 			order_by = hearsay_belief_learning
 			max = 100000
@@ -1994,6 +2063,7 @@ hearsay_picker_sort_learning_asc = {
 				is_alive = yes
 				hearsay_cert < 4
 				hearsay_cert >= root.var:hearsay_picker_cert
+				hearsay_looks >= root.var:hearsay_picker_looks
 			}
 			order_by = hearsay_belief_learning_asc
 			max = 100000

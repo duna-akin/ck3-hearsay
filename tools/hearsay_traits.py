@@ -54,15 +54,20 @@ def _levels(name: str, *levels) -> list[str]:
     return [f"{name}_{n}" for n in levels]
 
 
-# Plain for anyone who looks at them.
+# Plain for whoever has met them, else a matter of talk (certainty 2).
 BODY = [
-    *_levels("beauty_bad", 1, 2, 3), *_levels("beauty_good", 1, 2, 3), "eoe_beauty_good_4",
+    *_levels("beauty_bad", 1, 2), *_levels("beauty_good", 1, 2),
     *_levels("physique_bad", 1, 2, 3), *_levels("physique_good", 1, 2, 3), "strong", "weak", "spindly",
-    "dwarf", "giant", "hunchbacked", "clubfooted", "clubfooted_timur", "scaly", "albino", "lisping", "stuttering",
-    *_levels("wounded", 1, 2, 3), "maimed", "scarred", "disfigured", "one_eyed", "one_legged", "blind", "clouded_eyes",
+    "hunchbacked", "clubfooted", "clubfooted_timur", "scaly", "albino", "lisping", "stuttering",
+    *_levels("wounded", 1, 2, 3), "maimed", "scarred", "one_eyed", "clouded_eyes",
     "infirm", "incapable", "pregnant", "beardless_eunuch",
-    "leper", "great_pox", "smallpox", "measles", "bubonic_plague", "ergotism",
+    "great_pox", "smallpox", "measles", "bubonic_plague", "ergotism",
     "hmr_bad_teeth", "hmr_jaundice", "hmr_scrofula", "hmr_goitre", "hmr_palsy", "hmr_dropsy", "hmr_canker_face",
+]
+
+# So striking that it is told of them everywhere: a faint rumor tells it to those who never met them.
+STRIKING = [
+    "giant", "dwarf", "leper", "blind", "one_legged", "disfigured", "beauty_bad_3", "beauty_good_3", "eoe_beauty_good_4",
 ]
 
 # Who they are, besides the traits of the categories personality and childhood: needs a reliable account.

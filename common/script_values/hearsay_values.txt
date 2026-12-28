@@ -36,6 +36,15 @@ hearsay_cert = {
 	}
 }
 
+# Root = a character. How well the player knows what they look like, on the same scale: a meeting tells as much of it as talk.
+hearsay_looks = {
+	value = hearsay_cert
+	if = {
+		limit = { hearsay_met_trigger = yes }
+		min = 2
+	}
+}
+
 # Root = someone at the player's court. How well they are known after one more week there: see hearsay_acquaint_effect.
 hearsay_acquaintance = {
 	value = 0

@@ -3231,7 +3231,7 @@ type window_character_filter = window {
 
 											default_format = "#low"
 											block "hearsay_trait_search" {
-enabled = "[Or3( PatternItem.IsSelected, Not( PatternItem.IsTrait ), StringIsEmpty( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'trait', PatternItem.GetTrait.MakeScope ).Custom('HearsayTraitSearch') ) )]"
+enabled = "[Or( PatternItem.IsSelected, Not( PatternItem.IsTrait ) )]"
 }
 onclick = "[PatternItem.OnClick]"
 block "hearsay_trait_search_click" {}
@@ -3314,7 +3314,7 @@ block "hearsay_trait_search_click" {}
 
 													text_single = {
 														block "hearsay_trait_search_type" {
-text = "[Select_CString( StringIsEmpty( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'trait', PatternItem.GetTrait.MakeScope ).Custom('HearsayTraitSearch') ), PatternItem.GetType, Localize('hearsay_trait_search_closed') )]"
+text = "[Localize('hearsay_trait_search_closed')]"
 }
 														align = nobaseline
 													}

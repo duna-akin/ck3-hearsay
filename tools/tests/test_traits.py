@@ -10,10 +10,10 @@ import lint  # noqa: E402
 import playset  # noqa: E402
 import trait_rows  # noqa: E402
 import gen_layers  # noqa: E402
-from hearsay_traits import BODY, NATURE, RENOWN, RUMORS  # noqa: E402
+from hearsay_traits import BODY, NATURE, RENOWN, RUMORS, STRIKING  # noqa: E402
 
 ROOT = lint.ROOT
-LISTS = {"body": BODY, "nature": NATURE, "renown": RENOWN}
+LISTS = {"body": BODY, "striking": STRIKING, "nature": NATURE, "renown": RENOWN}
 
 
 def read(rel):
@@ -51,9 +51,9 @@ class TestTraits(unittest.TestCase):
         for name in LISTS:
             self.assertIn(f"hearsay_trait_{name}_trigger = yes", self.rest.split("NOR = {")[1])
 
-    def test_unlisted_traits_are_never_plain(self):
-        plain = [t for t in self.traits if self.layer_of(t) == ["body"]]
-        self.assertEqual(sorted(plain), sorted(t for t in BODY if t in self.traits))
+    def test_unlisted_traits_do_not_show_by_sight(self):
+        seen = [t for t in self.traits if self.layer_of(t)[0] in ("body", "striking")]
+        self.assertEqual(sorted(seen), sorted(t for t in BODY + STRIKING if t in self.traits))
 
     def test_expected_layers(self):
         for trait, layer in {
@@ -63,7 +63,9 @@ class TestTraits(unittest.TestCase):
             "confucian_education": ["upbringing"], "exam_degree_s": ["upbringing"], "cancer": ["upbringing"],
             "crusader_king": ["renown"], "murderer": ["renown"], "saint": ["renown"],
             "ansf_secret_witch": ["nature"],
-            "beauty_good_3": ["body"], "scarred": ["body"], "leper": ["body"], "giant": ["body"], "wounded_1": ["body"],
+            "beauty_good_2": ["body"], "scarred": ["body"], "strong": ["body"], "wounded_1": ["body"],
+            "giant": ["striking"], "dwarf": ["striking"], "leper": ["striking"], "blind": ["striking"], "one_legged": ["striking"],
+            "disfigured": ["striking"], "beauty_good_3": ["striking"], "beauty_bad_3": ["striking"],
         }.items():
             if not (playset.PLAIN and trait in ("exam_degree_s", "ansf_secret_witch")):  # from mods
                 self.assertEqual(self.layer_of(trait), layer, trait)
@@ -71,8 +73,9 @@ class TestTraits(unittest.TestCase):
     def test_veil_rules(self):
         hidden = blocks("common/scripted_triggers/hearsay_triggers.txt")["hearsay_trait_hidden_trigger"]
         self.assertRegex(hidden, r"^\s*exists = this\s+exists = scope:trait\s+OR = \{")
-        self.assertEqual(re.findall(r"AND = \{\s*hearsay_trait_(\w+)_trigger = yes\s+hearsay_cert < (\d)\s*\}", hidden),
-                         [("nature", "3"), ("upbringing", "2"), ("renown", "1")])
+        self.assertEqual(re.findall(r"AND = \{\s*hearsay_trait_(\w+)_trigger = yes\s+(\w+) < (\d)\s*\}", hidden),
+                         [("nature", "hearsay_cert", "3"), ("upbringing", "hearsay_cert", "2"), ("renown", "hearsay_cert", "1"),
+                          ("body", "hearsay_looks", "2"), ("striking", "hearsay_looks", "1")])
         loc = blocks("common/customizable_localization/hearsay_trait_loc.txt")
         for name, rule in (("Veil", "hearsay_trait_hidden_trigger = yes"), ("Gone", "hearsay_trait_hidden_trigger = yes"),
                            ("Seen", r"has_trait = scope:trait\s+hearsay_trait_hidden_trigger = no")):
@@ -81,6 +84,19 @@ class TestTraits(unittest.TestCase):
         self.assertRegex(loc["HearsayTraitMark"], r"personality\s.*childhood\s.*hearsay_cert < 3\s*\}\s*localization_key = hearsay_veil_nature\b(?s:.)*"
                                r"education \}\s*hearsay_cert < 2\s*\}\s*localization_key = hearsay_veil_upbringing\b".replace(".*", r"(?s:.)*?"))
         self.assertIn(' hearsay_veil_none: ""', read("localization/english/hearsay_traits_l_english.yml"))
+
+    def test_who_was_met_is_known_by_sight(self):
+        """Meeting someone shows their body, and nothing else about them."""
+        looks = blocks("common/script_values/hearsay_values.txt")["hearsay_looks"]
+        self.assertRegex(looks, r"^\s*value = hearsay_cert\s+if = \{\s*limit = \{ hearsay_met_trigger = yes \}\s*min = 2\s*\}")
+        met = blocks("common/scripted_triggers/hearsay_triggers.txt")["hearsay_met_trigger"]
+        for way in ("is_courtier_of = global_var:hearsay_player", "is_foreign_court_or_pool_guest_of = global_var:hearsay_player",
+                    "is_imprisoned_by = global_var:hearsay_player", "has_variable = hearsay_seen"):
+            self.assertIn(way, met)
+        effects = blocks("common/scripted_effects/hearsay_effects.txt")
+        # Remembered after they have left the court, the dungeon or the activity.
+        self.assertRegex(effects["hearsay_acquaint_effect"], r"(?s)every_courtier_or_guest = .*name = hearsay_seen.*every_prisoner = .*name = hearsay_seen")
+        self.assertIn("name = hearsay_seen", effects["hearsay_attendance_effect"])
 
     def test_only_personality_and_education_keep_a_question_mark(self):
         gone = blocks("common/customizable_localization/hearsay_trait_loc.txt")["HearsayTraitGone"]
@@ -91,7 +107,7 @@ class TestTraits(unittest.TestCase):
 
     def test_size_of_the_row_counts_only_drawn_traits(self):
         value = blocks(gen_layers.VALUES)["hearsay_traits_shown"]
-        self.assertEqual(re.findall(r"has_trait = (\w+)", value), [t for t in BODY + RENOWN + NATURE if t in self.traits])
+        self.assertEqual(re.findall(r"has_trait = (\w+)", value), [t for t in BODY + STRIKING + RENOWN + NATURE if t in self.traits])
         text = read(gen_traits.TYPES_FILE)
         for name in ("hbox_traits_list", "hbox_traits_list_small"):
             row = gen_traits.extract_type(text, name)
@@ -214,11 +230,9 @@ class TestTraits(unittest.TestCase):
         self.assertNotIn('text = "[Trait.GetNameNoTooltip(Character.Self)]"', read("gui/window_character.gui"))
 
     def test_search_cannot_reveal_hidden_traits(self):
-        body = blocks("common/customizable_localization/hearsay_trait_loc.txt")["HearsayTraitSearch"]
-        self.assertIn("hearsay_trait_body_trigger = no", body)
         text = read(gen_traits.TYPES_FILE)
         search = gen_traits.extract_type(text, "window_character_filter")
-        self.assertRegex(search, r'enabled = "\[Or3\( PatternItem\.IsSelected, Not\( PatternItem\.IsTrait \), .*HearsayTraitSearch')
+        self.assertRegex(search, r'enabled = "\[Or\( PatternItem\.IsSelected, Not\( PatternItem\.IsTrait \) \)\]"')
         self.assertEqual(search.count("hearsay_trait_search_closed"), 1)
         self.assertEqual(search.count('text = "[PatternItem.GetType]"'), 9)
         self.assertIn("Localize('sexuality_filter')", gen_traits.extract_type(text, "filter_item"))

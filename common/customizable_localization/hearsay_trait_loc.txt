@@ -151,23 +151,6 @@ HearsayLearned = {
 	}
 }
 
-# Root = the player, scope:trait = a trait in the character search. Not empty when searching for it would
-# give away who has it. Traits of the body can be searched for.
-HearsayTraitSearch = {
-	type = character
-	text = {
-		trigger = {
-			exists = scope:trait
-			hearsay_trait_body_trigger = no
-		}
-		localization_key = hearsay_veil_flag
-	}
-	text = {
-		fallback = yes
-		localization_key = hearsay_veil_none
-	}
-}
-
 # Root = a character. Not empty when nothing is known of their skills.
 HearsaySkillVeil = {
 	type = character

@@ -6,212 +6,218 @@ hearsay_traits_shown = {
 	if = {
 		limit = { hearsay_cert < 2 }
 		if = {
-			limit = { has_trait = beauty_bad_1 }
-			add = 1
+			limit = { hearsay_looks >= 2 }
+			if = {
+				limit = { has_trait = beauty_bad_1 }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = beauty_bad_2 }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = beauty_good_1 }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = beauty_good_2 }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = physique_bad_1 }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = physique_bad_2 }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = physique_bad_3 }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = physique_good_1 }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = physique_good_2 }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = physique_good_3 }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = strong }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = weak }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = spindly }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = hunchbacked }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = clubfooted }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = clubfooted_timur }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = scaly }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = albino }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = lisping }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = stuttering }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = wounded_1 }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = wounded_2 }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = wounded_3 }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = maimed }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = scarred }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = one_eyed }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = clouded_eyes }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = infirm }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = incapable }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = pregnant }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = beardless_eunuch }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = great_pox }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = smallpox }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = measles }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = bubonic_plague }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = ergotism }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = hmr_bad_teeth }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = hmr_jaundice }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = hmr_scrofula }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = hmr_goitre }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = hmr_palsy }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = hmr_dropsy }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = hmr_canker_face }
+				add = 1
+			}
 		}
 		if = {
-			limit = { has_trait = beauty_bad_2 }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = beauty_bad_3 }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = beauty_good_1 }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = beauty_good_2 }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = beauty_good_3 }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = eoe_beauty_good_4 }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = physique_bad_1 }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = physique_bad_2 }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = physique_bad_3 }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = physique_good_1 }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = physique_good_2 }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = physique_good_3 }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = strong }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = weak }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = spindly }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = dwarf }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = giant }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = hunchbacked }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = clubfooted }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = clubfooted_timur }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = scaly }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = albino }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = lisping }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = stuttering }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = wounded_1 }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = wounded_2 }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = wounded_3 }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = maimed }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = scarred }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = disfigured }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = one_eyed }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = one_legged }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = blind }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = clouded_eyes }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = infirm }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = incapable }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = pregnant }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = beardless_eunuch }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = leper }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = great_pox }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = smallpox }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = measles }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = bubonic_plague }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = ergotism }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = hmr_bad_teeth }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = hmr_jaundice }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = hmr_scrofula }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = hmr_goitre }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = hmr_palsy }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = hmr_dropsy }
-			add = 1
-		}
-		if = {
-			limit = { has_trait = hmr_canker_face }
-			add = 1
+			limit = { hearsay_looks >= 1 }
+			if = {
+				limit = { has_trait = giant }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = dwarf }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = leper }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = blind }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = one_legged }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = disfigured }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = beauty_bad_3 }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = beauty_good_3 }
+				add = 1
+			}
+			if = {
+				limit = { has_trait = eoe_beauty_good_4 }
+				add = 1
+			}
 		}
 		if = {
 			limit = { hearsay_cert >= 1 }
