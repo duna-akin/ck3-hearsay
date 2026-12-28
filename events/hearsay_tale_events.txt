@@ -54,7 +54,7 @@ hearsay.0042 = {
 	type = character_event
 	title = hearsay.0042.t
 	desc = hearsay.0042.desc
-	theme = feast
+	theme = feast_activity
 	override_background = { reference = tavern }
 	cooldown = { years = 10 }
 	trigger = {
@@ -294,7 +294,7 @@ hearsay.0053 = {
 	trigger = {
 		scope:hearsay_subject = {
 			is_adult = yes
-			is_married = no
+			can_marry_trigger = yes
 			is_betrothed = no
 			is_ruler = no
 			hearsay_cert < 2

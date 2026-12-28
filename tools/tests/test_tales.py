@@ -77,6 +77,9 @@ class TestTales(unittest.TestCase):
         for name, traits in (("feared", FEARED), ("admired", ADMIRED), ("mocked", MOCKED)):
             self.assertEqual(tuple(re.findall(r"has_trait = (\w+)", triggers[f"hearsay_{name}_trigger"])), traits)
 
+    def test_a_suitor_courts_someone_who_can_marry(self):
+        self.assertRegex(self.tales["hearsay.0053"], r"can_marry_trigger = yes\s+is_betrothed = no")
+
     def test_messages_name_the_source_and_keep_the_hint(self):
         self.assertIn("days = 90", self.effects["hearsay_send_rumor_effect"])
         for kind in ("rumor", "report"):
