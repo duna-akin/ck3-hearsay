@@ -146,6 +146,21 @@ class TestMasks(unittest.TestCase):
         legend = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
         self.assertIn("nothing or out of range", re.search(r"hearsay_intel_map_legend: .*", legend)[0])
 
+    def test_modifiers_need_a_reliable_account(self):
+        """Neither which ones someone has nor how many. The list stays open when another person is shown, so it needs the rule too."""
+        known = re.escape(masks.nature_known("CharacterWindow.GetCharacter"))
+        text = re.sub(r"(?m)^\s*#.*\n", "", (ROOT / "gui/window_character.gui").read_text(encoding="utf-8-sig"))
+        lists = [m.start() for m in re.finditer(r'datamodel = "\[CharacterWindow\.GetTimedModifiers\]"', text)]
+        self.assertEqual(len(lists), 2)
+        for at in lists:
+            self.assertRegex(text[text.rindex("{", 0, at):at], rf'visible = "\[{known}\]"')
+        self.assertRegex(text, rf'visible = "\[And\( {known}, CharacterWindow\.IsExtraModifiersNumberShown \)\]"')
+        self.assertEqual(len(re.findall(rf'visible = "\[Not\( {known} \)\]"', text)), 2)  # the "?" and the hint in the list
+        self.assertIn("'hearsay_modifiers_unknown'", text)
+        others = [rel for rel, path in gen_traits.gui_files() if rel != "gui/window_character.gui" and not rel.startswith("gui/debug/")
+                  and re.search(r"Character(Window)?\.GetTimedModifiers", path.read_text(encoding="utf-8-sig", errors="replace"))]
+        self.assertEqual(others, [])
+
     def test_councillors_show_the_grade(self):
         """The council window prints skills in two ways of its own, the seats of advisors in one."""
         self.assertEqual(masks.mask('tooltip = "[SkillItem.GetSkillBreakdownTooltip]"'), 'tooltip = "SKILL_ITEM_TOOLTIP"')

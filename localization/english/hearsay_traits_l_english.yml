@@ -21,6 +21,7 @@
  hearsay_learned_upbringing: "We learn of the #P upbringing, talents and habits#! of [ROOT.Char.GetTitledFirstName], and more of [ROOT.Char.GetHerHis] [skills|E]"
  hearsay_learned_nature: "We learn the #P true nature#! of [ROOT.Char.GetTitledFirstName], and have a reliable account of [ROOT.Char.GetHerHis] [skills|E]"
  hearsay_breakdown_skills: "We do not know their skills well enough to say what lies behind this."
+ hearsay_modifiers_unknown: "We do not know them well enough to say what helps or troubles them.\n\n#weak A reliable account would tell us.#!"
  hearsay_breakdown_hidden: "We do not know them well enough to say what lies behind this.\n\n#weak A reliable account would tell us.#!"
  hearsay_trait_unnamed: "unspoken nature"
  hearsay_trait_unnamed_is: "of unspoken nature"

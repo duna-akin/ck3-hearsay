@@ -1443,7 +1443,7 @@ window = {
 
 						button_group = {
 							onclick = "[CharacterWindow.ToggleExpandedModifiers]"
-							tooltip = "CHARACTER_WINDOW_MODIFIERS"
+							tooltip = "[SelectLocalization( StringIsEmpty( CharacterWindow.GetCharacter.Custom('HearsayNatureVeil') ), 'CHARACTER_WINDOW_MODIFIERS', 'hearsay_modifiers_unknown' )]"
 
 							button_tertiary = {
 								size = { 100% 100% }
@@ -1453,7 +1453,19 @@ window = {
 								set_parent_size_to_minimum = yes
 								margin = { 2 2 }
 
+								widget = {
+									visible = "[Not( StringIsEmpty( CharacterWindow.GetCharacter.Custom('HearsayNatureVeil') ) )]"
+									size = { 46 46 }
+
+									icon = {
+										parentanchor = center
+										size = { 36 36 }
+										texture = "gfx/interface/icons/hearsay/unknown_trait.dds"
+									}
+								}
+
 								fixedgridbox = {
+									visible = "[StringIsEmpty( CharacterWindow.GetCharacter.Custom('HearsayNatureVeil') )]"
 									name = "modifiers_grid"
 									datamodel = "[CharacterWindow.GetTimedModifiers]"
 									addcolumn = 23
@@ -1483,7 +1495,7 @@ window = {
 								}
 
 								text_single = {
-									visible = "[CharacterWindow.IsExtraModifiersNumberShown]"
+									visible = "[And( StringIsEmpty( CharacterWindow.GetCharacter.Custom('HearsayNatureVeil') ), CharacterWindow.IsExtraModifiersNumberShown )]"
 									min_width = 22
 									margin_bottom = 10
 									text = "CHARACTER_WINDOW_EXTRA_MODIFIERS"
@@ -4856,7 +4868,16 @@ widget = {
 					text = "MODIFIERS"
 				}
 
+				text_multi = {
+					visible = "[Not( StringIsEmpty( CharacterWindow.GetCharacter.Custom('HearsayNatureVeil') ) )]"
+					layoutpolicy_horizontal = expanding
+					autoresize = yes
+					max_width = 500
+					text = "hearsay_modifiers_unknown"
+				}
+
 				vbox = {
+					visible = "[StringIsEmpty( CharacterWindow.GetCharacter.Custom('HearsayNatureVeil') )]"
 					layoutpolicy_horizontal = expanding
 					datamodel = "[CharacterWindow.GetTimedModifiers]"
 					spacing = 2

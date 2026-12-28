@@ -125,6 +125,38 @@ TRAIT_NAMES = [
 ]
 
 # The list is being sorted by one of the skills.
+# Personal modifiers: which ones and how many. The open list stays open when another person is shown.
+CW_NATURE = masks.nature_known(CW)
+MODIFIERS = [
+    (r'(onclick = "\[CharacterWindow\.ToggleExpandedModifiers\]"\s*\n\s*tooltip = )"CHARACTER_WINDOW_MODIFIERS"', 1, lambda m:
+     f"""{m[1]}"[SelectLocalization( {CW_NATURE}, 'CHARACTER_WINDOW_MODIFIERS', 'hearsay_modifiers_unknown' )]\""""),
+    (r'fixedgridbox = \{(\s*\n\s*)(?=name = "modifiers_grid")', 1, lambda m: f"""widget = {{
+\t\t\t\t\t\t\t\t\tvisible = "[Not( {CW_NATURE} )]"
+\t\t\t\t\t\t\t\t\tsize = {{ 46 46 }}
+
+\t\t\t\t\t\t\t\t\ticon = {{
+\t\t\t\t\t\t\t\t\t\tparentanchor = center
+\t\t\t\t\t\t\t\t\t\tsize = {{ 36 36 }}
+\t\t\t\t\t\t\t\t\t\ttexture = "gfx/interface/icons/hearsay/unknown_trait.dds"
+\t\t\t\t\t\t\t\t\t}}
+\t\t\t\t\t\t\t\t}}
+
+\t\t\t\t\t\t\t\tfixedgridbox = {{{m[1]}visible = "[{CW_NATURE}]"{m[1]}"""),
+    (r'visible = "\[CharacterWindow\.IsExtraModifiersNumberShown\]"', 1,
+     lambda m: f'visible = "[And( {CW_NATURE}, CharacterWindow.IsExtraModifiersNumberShown )]"'),
+    (r'(text = "MODIFIERS"\s*\n\s*\})\s*\n\n\t+vbox = \{(\s*\n\s*)(?=layoutpolicy_horizontal = expanding\s*\n\s*datamodel = "\[CharacterWindow\.GetTimedModifiers\]")',
+     1, lambda m: f"""{m[1]}
+
+\t\t\t\ttext_multi = {{
+\t\t\t\t\tvisible = "[Not( {CW_NATURE} )]"
+\t\t\t\t\tlayoutpolicy_horizontal = expanding
+\t\t\t\t\tautoresize = yes
+\t\t\t\t\tmax_width = 500
+\t\t\t\t\ttext = "hearsay_modifiers_unknown"
+\t\t\t\t}}
+
+\t\t\t\tvbox = {{{m[2]}visible = "[{CW_NATURE}]"{m[2]}"""),
+]
 SKILL_SORT = f"Or{len(SKILLS)}( " + ", ".join(
     f"CharacterSelectionList.IsSortingBySkill('(int32){i}')" for i in range(len(SKILLS))) + " )"
 
@@ -530,7 +562,7 @@ PATCHES = {
             f"And( CharacterInteractionConfirmationWindow.GetInteraction.ShowsMilitaryStrength, Not( {lvl(PICKED)} ) )",
             f"{PICKED}.Custom('HearsayMilStrength')", f"{PICKED}.Custom('HearsayMilQuality')")),
     ],
-    "gui/window_character.gui": TRAIT_NAMES + [masked, close_gaps],
+    "gui/window_character.gui": TRAIT_NAMES + MODIFIERS + [masked, close_gaps],
     "gui/shared/lists.gui": [
         close_gaps,
         (r'text = "\[Character\.GetCurrentMilitaryStrength\]"(\s*\n\s*)tooltip = "\[CharacterListItem\.GetMilitaryStrengthTooltip\]"', 1,
