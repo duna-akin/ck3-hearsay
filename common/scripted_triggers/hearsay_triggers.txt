@@ -162,7 +162,7 @@ hearsay_intel_has_agent_trigger = {
 	}
 }
 
-# Root = the target. Would step N teach something new?
+# Root = the target. Would step N teach something new? So a ruler can be spied on again once there are new people around them.
 hearsay_intel_step_1_useful_trigger = {
 	hearsay_mil_level < 2
 }
@@ -175,10 +175,12 @@ hearsay_intel_step_3_useful_trigger = {
 		primary_heir ?= { hearsay_cert < 3 }
 		any_close_family_member = {
 			is_courtier_of = prev
+			is_adult = yes
 			hearsay_cert < 2
 		}
 		any_consort = {
 			is_courtier_of = prev
+			is_adult = yes
 			hearsay_cert < 2
 		}
 	}
@@ -187,6 +189,12 @@ hearsay_intel_step_4_useful_trigger = {
 	any_vassal = {
 		is_landed = yes
 		hearsay_cert < 3
+	}
+	# As many as one report is about.
+	any_vassal = {
+		count < 5
+		is_landed = yes
+		hearsay_cert >= 3
 	}
 }
 hearsay_intel_step_5_useful_trigger = {

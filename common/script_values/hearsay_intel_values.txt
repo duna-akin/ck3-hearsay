@@ -61,36 +61,27 @@ hearsay_intel_catch_pct = {
 	max = 8
 }
 
-# Root = the target. Steps already done (stored on the target, so switching back resumes).
-hearsay_intel_step_done = {
-	value = 0
-	if = {
-		limit = { has_variable = hearsay_intel_step }
-		value = var:hearsay_intel_step
-	}
-}
-
 # Root = the target. Next step that would teach something new (1-5), or 0 when nothing is left.
 hearsay_intel_next_step = {
 	value = 0
 	if = {
-		limit = { hearsay_intel_step_done < 1 hearsay_intel_step_1_useful_trigger = yes }
+		limit = { hearsay_intel_step_1_useful_trigger = yes }
 		value = 1
 	}
 	else_if = {
-		limit = { hearsay_intel_step_done < 2 hearsay_intel_step_2_useful_trigger = yes }
+		limit = { hearsay_intel_step_2_useful_trigger = yes }
 		value = 2
 	}
 	else_if = {
-		limit = { hearsay_intel_step_done < 3 hearsay_intel_step_3_useful_trigger = yes }
+		limit = { hearsay_intel_step_3_useful_trigger = yes }
 		value = 3
 	}
 	else_if = {
-		limit = { hearsay_intel_step_done < 4 hearsay_intel_step_4_useful_trigger = yes }
+		limit = { hearsay_intel_step_4_useful_trigger = yes }
 		value = 4
 	}
 	else_if = {
-		limit = { hearsay_intel_step_done < 5 hearsay_intel_step_5_useful_trigger = yes }
+		limit = { hearsay_intel_step_5_useful_trigger = yes }
 		value = 5
 	}
 }
@@ -99,23 +90,23 @@ hearsay_intel_next_step = {
 hearsay_intel_reports_left = {
 	value = 0
 	if = {
-		limit = { hearsay_intel_step_done < 1 hearsay_intel_step_1_useful_trigger = yes }
+		limit = { hearsay_intel_step_1_useful_trigger = yes }
 		add = 1
 	}
 	if = {
-		limit = { hearsay_intel_step_done < 2 hearsay_intel_step_2_useful_trigger = yes }
+		limit = { hearsay_intel_step_2_useful_trigger = yes }
 		add = 1
 	}
 	if = {
-		limit = { hearsay_intel_step_done < 3 hearsay_intel_step_3_useful_trigger = yes }
+		limit = { hearsay_intel_step_3_useful_trigger = yes }
 		add = 1
 	}
 	if = {
-		limit = { hearsay_intel_step_done < 4 hearsay_intel_step_4_useful_trigger = yes }
+		limit = { hearsay_intel_step_4_useful_trigger = yes }
 		add = 1
 	}
 	if = {
-		limit = { hearsay_intel_step_done < 5 hearsay_intel_step_5_useful_trigger = yes }
+		limit = { hearsay_intel_step_5_useful_trigger = yes }
 		add = 1
 	}
 }

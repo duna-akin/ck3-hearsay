@@ -132,8 +132,9 @@ knowledge:
 - Council task `task_hearsay_gather_intel` (`common/council_tasks/hearsay_council_tasks.txt`):
   - a spymaster county task aimed at the county's holder (including fellow vassals);
   - the player only (`is_shown` liege `is_ai = no`, `ai_will_do = 0`).
-- Five reports, each skipped if it would teach nothing. Steps done are stored on the target as
-  `var:hearsay_intel_step`.
+- Five reports, each skipped if it would teach nothing. Nothing is stored: `hearsay_intel_step_N_useful_trigger` asks
+  whether there is still someone to learn about, so a ruler can be spied on again once they have a new heir or councillor.
+  Of the vassals five well known ones are enough. Saves from before 1.7 may still hold an unused `hearsay_intel_step`.
   1. Military → 2
   2. Ruler skills → 3
   3. Councillors and primary heir → 3, close family and consorts at the same court → 2, for the sake of marriages. The side

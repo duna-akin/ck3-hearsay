@@ -34,8 +34,10 @@ class TestIntelMap(unittest.TestCase):
 
     def test_values_cover_every_report(self):
         values = lint.top_level_blocks(read("common/script_values/hearsay_intel_values.txt"))
-        steps = r"hearsay_intel_step_done < (\d) hearsay_intel_step_(\d)_useful_trigger"
-        self.assertEqual(re.findall(steps, values["hearsay_intel_reports_left"]), re.findall(steps, values["hearsay_intel_next_step"]))
+        steps = r"limit = \{ (hearsay_intel_step_\d_useful_trigger = yes) \}\s*(?:add|value) = (\d)"
+        left, following = (re.findall(steps, values[f"hearsay_intel_{n}"]) for n in ("reports_left", "next_step"))
+        self.assertEqual([t for t, _ in left], [t for t, _ in following])
+        self.assertEqual([n for _, n in following], list("12345"))
         self.assertIn("max = 3", values["hearsay_intel_rank"])
 
     def test_picker_paints_and_explains(self):

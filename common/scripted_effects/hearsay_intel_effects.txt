@@ -63,9 +63,8 @@ hearsay_intel_apply_step_effect = {
 	}
 }
 
-# Root = the target. The step is done. The message says the same as the tooltip of the task.
+# Root = the target. The message says the same as the tooltip of the task.
 hearsay_intel_report_effect = {
-	set_variable = { name = hearsay_intel_step value = $STEP$ }
 	global_var:hearsay_player = {
 		send_interface_toast = {
 			type = event_toast_text_good

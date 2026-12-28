@@ -120,11 +120,24 @@ class TestIntel(unittest.TestCase):
         self.assertIn("any_councillor", t["hearsay_intel_step_3_useful_trigger"])
         # The third report also brings talk of the family at their court: those one could marry.
         for kin in ("close_family_member", "consort"):
-            self.assertRegex(t["hearsay_intel_step_3_useful_trigger"], rf"any_{kin} = \{{\s*is_courtier_of = prev\s+hearsay_cert < 2\s*\}}")
+            self.assertRegex(t["hearsay_intel_step_3_useful_trigger"], rf"any_{kin} = \{{\s*is_courtier_of = prev\s+is_adult = yes\s+hearsay_cert < 2\s*\}}")
             self.assertRegex(effects()["hearsay_intel_apply_step_effect"],
                              rf"every_{kin} = \{{\s*limit = \{{\s*is_courtier_of = scope:hearsay_intel_target\s+hearsay_cert < 2\s*\}}\s*"
                              r"hearsay_set_cert_at_least_effect = \{ LEVEL = 2 \}")
         self.assertIn("any_vassal", t["hearsay_intel_step_4_useful_trigger"])
+
+    def test_a_ruler_can_be_spied_on_again_for_new_people(self):
+        """Nothing is remembered of past reports: each opens whenever someone is unknown, and closes once it has taught them."""
+        for path in [*(ROOT / "common").rglob("*.txt"), *(ROOT / "events").rglob("*.txt")]:
+            self.assertNotRegex(path.read_text(encoding="utf-8-sig"), r"hearsay_intel_step(_done)?\b", path.name)
+        # Of many vassals only the mightiest are of interest: a few well known ones are enough, else it would never close.
+        self.assertRegex(triggers()["hearsay_intel_step_4_useful_trigger"],
+                         rf"any_vassal = \{{\s*is_landed = yes\s+hearsay_cert < 3\s*\}}\s*any_vassal = \{{\s*count < {MAIN_VASSALS}\s+"
+                         r"is_landed = yes\s+hearsay_cert >= 3\s*\}")
+        nxt = values()["hearsay_intel_next_step"]
+        self.assertEqual(re.findall(r"step_(\d)_useful", nxt), list("12345"))
+
+    def test_the_next_report_asks_each_condition(self):
         nxt = values()["hearsay_intel_next_step"]
         for k in range(1, 6):
             self.assertIn(f"hearsay_intel_step_{k}_useful_trigger = yes", nxt)
