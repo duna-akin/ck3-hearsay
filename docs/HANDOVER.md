@@ -18,12 +18,12 @@ behind each feature.
 | 1.3.2 | The same for the marriage and concubine windows; sorting by a skill keeps strangers, at the bottom; no tooltip or list prints true values | on `main`, pushed |
 | 1.4.0 | Hidden wealth and number of traits, the colored map of Gather Intelligence, the Foreign Spy, meeting guests at activities | on `main`, pushed; seen in game except for the list under "Open items" |
 | 1.5.0 | Skills of all who serve the player as letters, Gather Intelligence only in diplomatic range | on `main`, pushed |
-| 1.6.0 | Personal modifiers hidden below a Reliable account | on `feat/modifiers`, not merged; seen in game |
-| 1.6.0 | Newcomers at court become known with time | on `feat/newcomers`, not merged; seen in game without the other mods |
+| 1.6.0 | Personal modifiers hidden below a Reliable account | on `main`, pushed; seen in game |
+| 1.6.0 | Newcomers at court become known with time | on `main`, pushed; seen in game without the other mods |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`.
-- The launcher descriptor `../hearsay.mod` (outside the repo) is already at `version="1.5.0"`.
+- The launcher descriptor `../hearsay.mod` (outside the repo) is already at `version="1.6.0"`.
 
 ## Environment
 
