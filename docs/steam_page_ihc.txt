@@ -1,0 +1,36 @@
+[h1]Hearsay for the Immersive Historical Collection[/h1]
+
+[b]Hearsay[/b] (link: ADD AFTER THE UPLOAD) hides what your character should not know: skills, traits, armies and wealth of others. This patch makes it fit the [url=https://steamcommunity.com/workshop/filedetails/?id=3493464410]Immersive Historical Collection (IHC)[/url] by PreFire. The windows keep what the collection adds to them, and the traits and texts of its mods are hidden too.
+
+[h2]Load order[/h2]
+[olist]
+[*]The whole collection, with the IHC - Mega Compatch as its last mod
+[*]Hearsay
+[*]Hearsay - IHC Patch, at the very bottom
+[/olist]
+
+You need the whole collection and Hearsay itself. Made for the version of the collection from 26 December (CK3 1.21.2). After an update of the collection, some windows can miss its newest changes until this patch is updated too.
+
+[h2]Credits[/h2]
+This patch contains windows of the following mods, changed only so that they hide what you do not know. All credit for them goes to their authors:
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2220326926]Better Barbershop[/url] by Agami
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3856221484]Better Education UI[/url] by Stelsym
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2992026311]Council Advisors - UPDATED[/url] by FunGaming44
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2636170225]Duel Overlay[/url] by Agami
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3599748822]Historic Invasions Fix and Addon[/url] by Brrkhan
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3828582426]IHC - Mega Compatch[/url] by PreFire
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3783913999]Improved All Under Heaven[/url] by 伈
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3817982211]Knights and Accolades - Compact UI[/url] by 泉
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3808177214]Military Service Record UI Fix[/url] by Platypus22
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2712590542]More Interactive Vassals[/url] by Dreyfus
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2756456587]Multilingual Education[/url] by KeizerHarm
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847082291]Physick & Mortality[/url] by Aventador
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836988455]Prisoners of War - Reborn[/url] by ParAdoX
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3582007365]Regency Rework[/url] by Ourg
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3827420629]Shadows of the Cross (SOTC)[/url] by Vortex
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3394034138]Simple Manager - Realm[/url] by Ritual Article
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832951727]Social Relations Expanded - Rework[/url] by ParAdoX
+[/list]
+
+If you are one of the authors and do not want your window in here, please tell me and I will take it out.

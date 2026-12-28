@@ -33,7 +33,7 @@ You know your family, your spouses and your liege exactly. You know your direct 
 [/list]
 
 [h2]Immersive Historical Collection[/h2]
-Hearsay was made and played together with the [url=https://steamcommunity.com/workshop/filedetails/?id=3493464410]Immersive Historical Collection (IHC)[/url] by PreFire. Place Hearsay at the very bottom, below the IHC - Mega Compatch. Some windows, such as the character window, then have the form of the base game, without what the collection adds to them.
+Hearsay was made and played together with the [url=https://steamcommunity.com/workshop/filedetails/?id=3493464410]Immersive Historical Collection (IHC)[/url] by PreFire. It works with the collection if you also use the [b]Hearsay - IHC Patch[/b] (link: ADD AFTER THE UPLOAD). Place Hearsay below the IHC - Mega Compatch, and the patch at the very bottom. Without the patch, some windows lose what the collection adds to them.
 
 [h2]Credits[/h2]
 Hearsay was inspired by [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2874007571]obfusCKate - Hidden Information[/url], which hides what your character should not know. Thank you for the idea!
