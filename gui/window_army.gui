@@ -736,7 +736,7 @@ container = {
 											widget = {
 												size = { 45 35 }
 												visible = "[Character.IsValid]"
-												tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), Character.GetCommanderAdvantageDesc, Localize( 'hearsay_breakdown_hidden' ) )]"
+												tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), Character.GetCommanderAdvantageDesc, Localize( 'hearsay_breakdown_skills' ) )]"
 
 												hbox = {
 													name = "martial_skill_commander"

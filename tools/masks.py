@@ -105,6 +105,7 @@ def _sign(m) -> str:
 
 
 HIDDEN = "Localize( 'hearsay_breakdown_hidden' )"
+HIDDEN_SKILLS = "Localize( 'hearsay_breakdown_skills' )"
 UNKNOWN = "Localize( 'hearsay_mil_unknown' )"
 # Breakdowns that name traits, and those that also give the exact skill.
 OF_TRAITS = "GetDreadBreakdown|Get(?:Piety|Prestige|Influence)TooltipWithBalance|GetKnightEffectivenessBreakdown"
@@ -161,7 +162,7 @@ RULES = [(re.compile(r"\[" + regex + r"(?:\|[^\[\]]*)?\]"), repl) for regex, rep
      lambda m: f"[{m['who']}.Custom('{AMOUNTS[m['call']]}')]"),
     (r"(?P<value>[^\[\]|]*\.ScriptValue\(\s*'(?P<name>" + "|".join(PAID) + r")'\s*\))", _paid),
     (DOMICILE + r"\.GetHerd", lambda m: f"[{_owner(m['who'])}.Custom('HearsayHerdAmount')]"),
-    (WHO + rf"\.(?P<call>{OF_SKILLS})", lambda m: either(exact(m["who"]), f"{m['who']}.{m['call']}", HIDDEN)),
+    (WHO + rf"\.(?P<call>{OF_SKILLS})", lambda m: either(exact(m["who"]), f"{m['who']}.{m['call']}", HIDDEN_SKILLS)),
 )] + [
     (re.compile(r'(?<=tooltip = ")\[SkillItem\.GetSkillBreakdownTooltip\](?=")'), "SKILL_ITEM_TOOLTIP"),
     # The sign of their gold decides which of two texts is shown, or how pale it is.

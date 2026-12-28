@@ -263,7 +263,7 @@ window = {
 					visible = "[Character.IsValid]"
 					parentanchor = bottom|left
 					position = { 100 -80 }
-					tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), Character.GetCommanderAdvantageDesc, Localize( 'hearsay_breakdown_hidden' ) )]"
+					tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), Character.GetCommanderAdvantageDesc, Localize( 'hearsay_breakdown_skills' ) )]"
 					direction = vertical
 
 					background = {
@@ -480,7 +480,7 @@ visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'tr
 					visible = "[Character.IsValid]"
 					parentanchor = bottom|right
 					position = { -100 -80 }
-					tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), Character.GetCommanderAdvantageDesc, Localize( 'hearsay_breakdown_hidden' ) )]"
+					tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), Character.GetCommanderAdvantageDesc, Localize( 'hearsay_breakdown_skills' ) )]"
 					direction = vertical
 
 					background = {

@@ -134,6 +134,18 @@ class TestMasks(unittest.TestCase):
         self.assertIn(masks.leaf("Character", "martial", "V"), picker)
         self.assertNotIn('"[CharacterListItem.GetInt(\'\')]"', picker)
 
+    def test_texts_promise_only_what_can_be_learned(self):
+        """Meeting someone or a report never leads beyond a Reliable account (state 18 to 23)."""
+        keys = gen_loc.build()
+        for state, more in ((6, True), (17, True), (18, False), (23, False)):
+            text = keys[f"HSY_W{gen_loc.display_code(state, 0, 10)}"]
+            self.assertEqual("to learn more" in text, more, state)
+        self.assertIn("hearsay_breakdown_skills", masks.mask("[Character.GetCommanderAdvantageDesc]"))
+        texts = (ROOT / "localization/english/hearsay_traits_l_english.yml").read_text(encoding="utf-8")
+        self.assertNotIn("reliable account", re.search(r"hearsay_breakdown_skills: .*", texts)[0])
+        legend = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
+        self.assertIn("nothing or out of range", re.search(r"hearsay_intel_map_legend: .*", legend)[0])
+
     def test_councillors_show_the_grade(self):
         """The council window prints skills in two ways of its own, the seats of advisors in one."""
         self.assertEqual(masks.mask('tooltip = "[SkillItem.GetSkillBreakdownTooltip]"'), 'tooltip = "SKILL_ITEM_TOOLTIP"')

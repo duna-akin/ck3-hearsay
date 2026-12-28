@@ -53,8 +53,8 @@ def _leaves(state: int, frame: int, grade: int) -> tuple[str, str]:
                 "#weak Meet them in person, or wait for word to reach your court.#!")
     low, high = grade_range(grade, cert, *effective_offsets(o3, b, frame))
     return (range_text(low, high),
-            f"{header}Said to be {range_words(low, high)}.\\nYour sources: {SOURCES[cert]}.\\n"
-            "#weak Meet them in person to learn more.#!")
+            f"{header}Said to be {range_words(low, high)}.\\nYour sources: {SOURCES[cert]}."
+            + ("\\n#weak Meet them in person to learn more.#!" if cert < 3 else ""))
 
 
 def build() -> dict[str, str]:

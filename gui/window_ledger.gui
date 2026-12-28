@@ -7037,7 +7037,7 @@ icon_trait = {
 			block "advantage" { visible = no }
 			blockoverride "skill" {
 				text = "[Select_CString( Not( StringIsEmpty( Character.Custom('HearsayAdvantageFlag') ) ), IntToString( Character.GetCommanderAdvantage ), Localize( 'hearsay_mil_unknown' ) )]"
-				tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), Character.GetCommanderAdvantageDesc, Localize( 'hearsay_breakdown_hidden' ) )]"
+				tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), Character.GetCommanderAdvantageDesc, Localize( 'hearsay_breakdown_skills' ) )]"
 			}
 			blockoverride "frame" {
 				frame = 5
