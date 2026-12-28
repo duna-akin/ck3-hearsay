@@ -1,0 +1,34 @@
+[h1]You are a medieval ruler. Why do you know everyone's stats?[/h1]
+
+In the base game you can click on any stranger from Iceland to India and read their exact skills, every trait and the last coin in their purse. Hearsay takes that away. You know your family. About everyone else, you know what people say.
+
+[h2]What is hidden[/h2]
+[list]
+[*][b]Skills[/b] appear as letter grades from F to S. A stranger shows "?", a rumor gives a wide range such as D-B, and a reliable account gives one letter.
+[*][b]Traits and personality[/b] stay hidden until you learn them. What anyone could see, such as a giant or a missing leg, is visible from the start.
+[*][b]Armies[/b] of other realms are estimates such as 1.6-4.2K, not exact numbers.
+[*][b]Wealth[/b] is a word such as "Poor" until you know more.
+[*][b]Searching and sorting[/b] only use what you know, so the character finder and the marriage list do not give secrets away.
+[/list]
+
+[h2]How you learn more[/h2]
+[list]
+[*][b]Gather Intelligence[/b], a new spymaster task. Send your spymaster to a foreign ruler's county. The map shows where there is most to learn.
+[*][b]The Foreign Spy[/b], a new court position. The spy speeds up the work, makes discovery less likely, and takes the blame if you are found out.
+[*][b]Time at court.[/b] New guests and courtiers are strangers at first. You get to know them week by week, faster if your diplomacy is high.
+[*][b]Activities.[/b] Feasts, hunts and other gatherings let you get to know the host and some of the guests.
+[*][b]War.[/b] Every battle teaches you about your enemy's strength.
+[/list]
+
+You know your family, your spouses and your liege exactly. You know your direct vassals and councillors well, by letter.
+
+[h2]Compatibility[/h2]
+[list]
+[*]Made for Crusader Kings III 1.21. No DLC and no other mods needed.
+[*]Can be added to a running game. It starts within three months of game time.
+[*]Made for single player.
+[*]English only for now.
+[*]Hearsay changes many windows, among them the character, council, court, marriage, declare war, war overview, knights, title and ledger windows. Another mod that changes the same windows will conflict: whichever loads last wins. If the other mod wins, exact numbers can show up in that window. Place Hearsay below such mods in your playset; their changes to those windows are then lost.
+[/list]
+
+If you find a window that still gives a secret away, please leave a comment with a screenshot.
