@@ -118,6 +118,10 @@ OWNER = r"(?P<owner>\w+Window)\.(?P<call>GetMilitaryStrengthTooltip|GetCharacter
 OPINION_OF = (r"(?P<call>\w+(?:\.\w+)*\.GetOpinionBreakdownText)\(\s*(?P<who>(?!GetPlayer\b)\w+(?:\.\w+)*?)(?P<self>(?:\.Self)?)\s*\)")
 
 
+def _known_tip(m, who: str) -> str:
+    return f'{m["before"]}{m["tab"]}tooltip_visible = "[{nature_known(who)}]"\n{m["tab"]}'
+
+
 def _character(who: str) -> str:
     return "CharacterListItem.GetCharacter" if who == "CharacterListItem" else who
 
@@ -179,12 +183,12 @@ RULES = [(re.compile(r"\[" + regex + r"(?:\|[^\[\]]*)?\]"), repl) for regex, rep
     # A row that only names the personality.
     (re.compile(r"""(?<=raw_text = ")\[Character\.Custom\('HearsayPersonalityLink'\)\](?=")"""), lambda m:
      either(nature_known("Character"), "Character.GetAIPersonality", "Character.Custom('HearsayPersonality')")),
-    # The points behind an aptitude.
-    (re.compile(r'(?P<data>datacontext = "\[(?:AppointCourtPositionView\.GetAptitudeTooltip\(\s*(?P<who>Character)\.Self\s*\)|(?P<post>CourtPosition)'
-                r'\.GetAptitudeTooltip|DiarchyWindow\.GetDiarchAptitudeTooltip\(\s*Character\.Self\s*\))\]")(?P<line>\s*\n\s*)(?!\s|visible)'),
-     lambda m: f'{m["data"]}{m["line"]}visible = "[{nature_known("CourtPosition.GetEmployee" if m["post"] else "Character")}]"{m["line"]}'),
-    (re.compile(r'(GetTaxCollectorAptitudeTooltipFor\([^{}]*tooltipwidget = \{\s*widget_value_breakdown_tooltip = \{)\s*(?=\})'),
-     lambda m: f'{m[1]} visible = "[{nature_known("Character")}]" '),
+    # The points behind an aptitude: a tooltip widget, switched off where it hangs.
+    (re.compile(r"""^(?![^\n]*tooltip_visible)(?P<before>[^\n]*\n)(?P<tab>[ \t]*)(?=tooltipwidget = \{\s*\w+ = \{\s*(?:blockoverride "breakdown_datacontext"\s*\{\s*)?"""
+                r"""datacontext = "\[(?:AppointCourtPositionView\.GetAptitudeTooltip|(?P<post>CourtPosition)\.GetAptitudeTooltip|DiarchyWindow\.GetDiarchAptitudeTooltip)\b)""", re.M),
+     lambda m: _known_tip(m, "CourtPosition.GetEmployee" if m["post"] else "Character")),
+    (re.compile(r"(?P<before>GetTaxCollectorAptitudeTooltipFor\((?:(?!tooltip_visible)[^{}])*\n)(?P<tab>[ \t]*)(?=tooltipwidget = \{)"),
+     lambda m: _known_tip(m, "Character")),
     # The sign of their gold decides which of two texts is shown, or how pale it is.
     (re.compile(r"(?<![\w.])(?P<sign>GreaterThanOrEqualTo|LessThan|EqualTo)_CFixedPoint\(\s*" + PERSON
                 + r"\.(?:GetGold|GetTreasury|GetBalance|GetGoldResource|GetHerdResource),\s*'\(CFixedPoint\)0'\s*\)"

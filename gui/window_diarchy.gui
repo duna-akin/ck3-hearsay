@@ -1058,13 +1058,13 @@ types DiarchyWindowTypes {
 	type text_aptitude_label = text_single {
 		text = "DIARCHY_WINDOW_DIARCH_APTITUDE"
 
+		tooltip_visible = "[StringIsEmpty( Character.Custom('HearsayNatureVeil') )]"
 		tooltipwidget = {
 			diarch_score_breakdown_tooltip = {
 
 				blockoverride "breakdown_datacontext"
 				{
 					datacontext = "[DiarchyWindow.GetDiarchAptitudeTooltip( Character.Self )]"
-				visible = "[StringIsEmpty( Character.Custom('HearsayNatureVeil') )]"
 				}
 
 				blockoverride "header_text" {

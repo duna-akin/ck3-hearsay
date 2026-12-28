@@ -176,7 +176,8 @@ class TestMasks(unittest.TestCase):
         for rel, count in (("window_court_position_appoint", 3), ("window_court_positions", 2), ("window_the_great_steppe", 1),
                            ("window_appoint_tax_collector", 1), ("window_diarchy", 1)):
             text = (ROOT / f"gui/{rel}.gui").read_text(encoding="utf-8-sig")
-            tips = re.findall(r'(?:breakdown_tooltip = \{|"breakdown_datacontext"\s*\{)\s*(?:datacontext = "[^"]*"\s*)?visible = "\[StringIsEmpty\(', text)
+            # On what carries the tooltip: the game shows a tooltip widget even if that itself is not visible.
+            tips = re.findall(r'tooltip_visible = "\[StringIsEmpty\([^\n]*\n\s*tooltipwidget = \{', text)
             self.assertEqual(len(tips), count, rel)
         # A row of its own says how well they are known; inside a sentence their name stands there instead.
         row = (ROOT / "gui/window_court_position_appoint.gui").read_text(encoding="utf-8-sig")

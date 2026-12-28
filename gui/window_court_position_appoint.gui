@@ -189,11 +189,10 @@ window = {
 								max_width = 200
 								align = right
 								
+								tooltip_visible = "[StringIsEmpty( CourtPosition.GetEmployee.Custom('HearsayNatureVeil') )]"
 								tooltipwidget = {
 									court_position_aptitude_breakdown_tooltip = {
 										datacontext = "[CourtPosition.GetAptitudeTooltip]"
-
-										visible = "[StringIsEmpty( CourtPosition.GetEmployee.Custom('HearsayNatureVeil') )]"
 
 										blockoverride "header_text" {
 											text = COURT_POSITION_aptitude_description_position
@@ -530,11 +529,10 @@ types AppointCourtPositionTypes
 
 					text = "APPOINT_COURT_POSITION_VIEW_APTITUDE"
 
+					tooltip_visible = "[StringIsEmpty( Character.Custom('HearsayNatureVeil') )]"
 					tooltipwidget = {
 						court_position_aptitude_breakdown_tooltip = {
 							datacontext = "[AppointCourtPositionView.GetAptitudeTooltip(Character.Self)]"
-
-							visible = "[StringIsEmpty( Character.Custom('HearsayNatureVeil') )]"
 
 							blockoverride "header_text" {
 								text = APPOINT_COURT_POSITION_VIEW_APTITUDE
@@ -735,11 +733,10 @@ types AppointCourtPositionTypes
 								text_single = {
 									text = APPOINT_COURT_POSITION_VIEW_APTITUDE
 
+									tooltip_visible = "[StringIsEmpty( Character.Custom('HearsayNatureVeil') )]"
 									tooltipwidget = {
 										court_position_aptitude_breakdown_tooltip = {
 											datacontext = "[AppointCourtPositionView.GetAptitudeTooltip(Character.Self)]"
-
-											visible = "[StringIsEmpty( Character.Custom('HearsayNatureVeil') )]"
 
 											blockoverride "header_text" {
 												text = APPOINT_COURT_POSITION_VIEW_APTITUDE

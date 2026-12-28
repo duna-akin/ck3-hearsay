@@ -722,11 +722,10 @@ types SituationTypes
 								align = right|nobaseline
 								max_width = 180
 
+								tooltip_visible = "[StringIsEmpty( CourtPosition.GetEmployee.Custom('HearsayNatureVeil') )]"
 								tooltipwidget = {
 									court_position_aptitude_breakdown_tooltip = {
 										datacontext = "[CourtPosition.GetAptitudeTooltip]"
-
-										visible = "[StringIsEmpty( CourtPosition.GetEmployee.Custom('HearsayNatureVeil') )]"
 
 										blockoverride "header_text" {
 											text = "COURT_POSITION_aptitude_description_position"

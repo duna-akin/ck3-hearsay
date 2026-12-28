@@ -507,8 +507,9 @@ types AppointTaxCollectorTypes
 
 		text = APPOINT_TAX_COLLECTOR_VIEW_APTITUDE
 
+		tooltip_visible = "[StringIsEmpty( Character.Custom('HearsayNatureVeil') )]"
 		tooltipwidget = {
-			widget_value_breakdown_tooltip = { visible = "[StringIsEmpty( Character.Custom('HearsayNatureVeil') )]" }
+			widget_value_breakdown_tooltip = {}
 		}
 	}
 

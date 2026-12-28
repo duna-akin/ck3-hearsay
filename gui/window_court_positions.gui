@@ -350,11 +350,10 @@ types CourtPositionTypes
 			text = "[Select_CString( StringIsEmpty( CourtPosition.GetEmployee.Custom('HearsayNatureVeil') ), CourtPosition.GetAptitudeText, Localize( 'hearsay_mil_unknown' ) )|V]"
 			align = nobaseline
 
+			tooltip_visible = "[StringIsEmpty( CourtPosition.GetEmployee.Custom('HearsayNatureVeil') )]"
 			tooltipwidget = {
 				court_position_aptitude_breakdown_tooltip = {
 					datacontext = "[CourtPosition.GetAptitudeTooltip]"
-
-					visible = "[StringIsEmpty( CourtPosition.GetEmployee.Custom('HearsayNatureVeil') )]"
 
 					blockoverride "header_text" {
 						text = "COURT_POSITION_aptitude_description_position"
@@ -1447,11 +1446,10 @@ types CourtPositionTypes
 							max_width = 250
 							align = nobaseline
 
+							tooltip_visible = "[StringIsEmpty( CourtPosition.GetEmployee.Custom('HearsayNatureVeil') )]"
 							tooltipwidget = {
 								court_position_aptitude_breakdown_tooltip = {
 									datacontext = "[CourtPosition.GetAptitudeTooltip]"
-
-									visible = "[StringIsEmpty( CourtPosition.GetEmployee.Custom('HearsayNatureVeil') )]"
 
 									blockoverride "header_text" {
 										text = COURT_POSITION_aptitude_description_position
