@@ -46,7 +46,10 @@ hearsay_intel_paint_{name} = {{
 
 def _reports() -> str:
     out = ["""		every_ruler = {
-			limit = { hearsay_intel_target_trigger = yes }
+			limit = {
+				in_diplomatic_range = root
+				hearsay_intel_target_trigger = yes
+			}
 			set_local_variable = { name = hearsay_reports value = hearsay_intel_reports_left }
 			set_local_variable = { name = hearsay_rank value = hearsay_intel_rank }
 			every_held_title = {

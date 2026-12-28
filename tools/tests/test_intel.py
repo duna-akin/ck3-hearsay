@@ -129,6 +129,13 @@ class TestIntel(unittest.TestCase):
         t = tasks()["task_hearsay_gather_intel"]
         self.assertIn("scope:county.holder = { hearsay_intel_target_trigger = yes }", t)
 
+    def test_only_in_diplomatic_range(self):
+        """The task asks for it by itself, so the game's own text names the reason; the map leaves the rest grey."""
+        self.assertIn("scope:county.holder = { in_diplomatic_range = scope:councillor_liege }",
+                      tasks()["task_hearsay_gather_intel"])
+        paint = _blocks("common/scripted_guis/hearsay_intel_guis.txt")["hearsay_intel_paint_map"]
+        self.assertRegex(paint, r"in_diplomatic_range = root\s*hearsay_intel_target_trigger = yes")
+
     def test_valid_county_needs_work(self):
         t = tasks()["task_hearsay_gather_intel"]
         self.assertIn("hearsay_intel_next_step > 0", t)
