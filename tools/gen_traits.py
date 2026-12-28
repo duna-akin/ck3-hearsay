@@ -170,7 +170,8 @@ MASKED = ("outliner_pinned_characters_info", "better_outliner_pinned_character_c
           "skills_hbox", "skill", "duel_overlay", "miv_lb_vassal_tooltip", "barbershop_coa_realm",
           "widget_confederation_title_item", "widget_confederation_member_list_item",
           "widget_christian_church_character_list_item", "dynastic_cycle_participant_groups",
-          "widget_councillor_item", "domicile_location_icon", "outliner_prisoners_info")
+          "widget_councillor_item", "domicile_location_icon", "outliner_prisoners_info",
+          "ueig_knight_card_trial", "js_cap_advisor_card")
 
 
 def patch_stats_bar(text: str) -> str:
@@ -184,7 +185,7 @@ def patch_teacher_badge(text: str) -> str:
     """How well someone would teach a ward: worked out from their real skills."""
     name = "edu_qol_adult_guardian_badge"
     return _sub(name, text, r"visible = \"\[(EqualTo_CFixedPoint\( Character\.MakeScope\.ScriptValue\('edu_qol_adult_is_eligible'\), '\(CFixedPoint\)1' \))\]\"",
-                1, lambda m: f'visible = "[And( {m[1]}, {masks.exact("Character")} )]"')
+                1, lambda m: f'visible = "[And( {m[1]}, {masks.well_known("Character")} )]"')
 
 
 def patch_education_bar(text: str) -> str:

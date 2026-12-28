@@ -504,7 +504,7 @@ icon_trait = {
 type edu_qol_adult_guardian_badge = hbox
 	{
 		name = "edu_qol_adult_guardian_badge"
-		visible = "[And( EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_adult_is_eligible'), '(CFixedPoint)1' ), GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ) )]"
+		visible = "[And( EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_adult_is_eligible'), '(CFixedPoint)1' ), GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)18' ) )]"
 		ignoreinvisible = yes
 
 		hbox = {
@@ -6752,7 +6752,7 @@ type widget_councillor_item = widget {
 
 					blockoverride "tooltip" {
 						tooltip_visible = "[And( ActiveCouncilTask.HasMainSkill, ActiveCouncilTask.HasCouncillor )]"
-						tooltip = "[SkillItem.GetSkillBreakdownTooltip]"
+						tooltip = "SKILL_ITEM_TOOLTIP"
 					}
 				}
 
@@ -8937,6 +8937,622 @@ type outliner_prisoners_info = vbox {
 			align = hcenter|nobaseline
 			autoresize = no
 			layoutpolicy_horizontal = expanding
+		}
+	}
+# ueig_knight_card_trial from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3817982211/gui/shared/ueig_knight_cards_trial.gui
+type ueig_knight_card_trial = widget {
+		size = { 230 224 }
+		vbox = {
+			size = { 100% 100% }
+			margin = { 5 3 }
+			spacing = 2
+			background = {
+				using = Background_Area
+				visible = "[And(Not(Character.IsGuest), Not(Character.IsKnight))]"
+				color = { 0 0 0 0.25 }
+				margin_top = -40
+			}
+			background = {
+				using = Background_Area
+				visible = "[Character.IsGuest]"
+				color = { 0 0 0 0.35 }
+				margin_top = -40
+
+				modify_texture = {
+					texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
+					blend_mode = alphamultiply
+					mirror = vertical
+				}
+			}
+			background = {
+				using = Background_Area
+				visible = "[Character.IsKnight]"
+				color = { 0.2 0.05 0 0.25 }
+				margin_top = -40
+			}
+			hbox = {
+				spacing = 10
+				portrait_shoulders = {
+					alpha = "[Select_float( Character.IsKnight, '(float)1.0', '(float)0.6' )]"
+					icon = {
+						visible = "[And(Character.IsKnight, Not(Character.IsAcclaimedKnight))]"
+						texture = "gfx/interface/icons/icon_knight_small.dds"
+						size = { 32 32 }
+						position = { 2% 22% }
+					}
+					icon = {
+						visible = "[Character.IsAcclaimedKnight]"
+						texture = "gfx/interface/icons/icon_knight_acclaimed.dds"
+						size = { 42 42 }
+						position = { -2% 20% }
+					}
+				}
+				vbox = {
+					size = { 80 160 }
+					spacing = 5
+					visible = "[Not(Character.IsGuest)]"
+					expand = {}
+					button_standard = {
+						size = { 80 30 }
+						onclick = "[MilitaryView.SetKnightForced( Character.Self )]"
+						down = "[Character.IsKnightForced]"
+						alwaystransparent = "[Character.IsKnightForced]"
+						text = "KNIGHTS_VIEW_FORCE"
+						tooltip = "KNIGHTS_VIEW_TITLE_FORCE_TT"
+						using = tooltip_se
+					}
+					button_standard = {
+						size = { 80 30 }
+						onclick = "[MilitaryView.SetKnightDefault( Character.Self )]"
+						down = "[Character.IsKnightDefault]"
+						alwaystransparent = "[Character.IsKnightDefault]"
+						text = "KNIGHTS_VIEW_ALLOW"
+						tooltip = "KNIGHTS_VIEW_TITLE_BY_PROWESS_TT"
+						using = tooltip_se
+					}
+					button_standard = {
+						size = { 80 30 }
+						onclick = "[MilitaryView.SetKnightDisallowed( Character.Self )]"
+						down = "[Character.IsKnightDisallowed]"
+						alwaystransparent = "[Character.IsKnightDisallowed]"
+						enabled = "[Not( Character.IsAcclaimedKnight )]"
+						text = "KNIGHTS_VIEW_FORBID"
+						tooltip = "[SelectLocalization( Character.IsAcclaimedKnight, 'CANNOT_FORBID_ACCLAIMED_KNIGHT', 'KNIGHTS_VIEW_TITLE_FORBID_TT' )]"
+						using = tooltip_se
+					}
+
+					expand = {}
+				}
+				vbox = {
+					name = "ueig_guest_info_column"
+					size = { 80 160 }
+					spacing = 5
+					visible = "[Character.IsGuest]"
+					expand = {}
+					widget = {
+						name = "ueig_guest_health_age"
+						size = { 80 30 }
+						widget = {
+							size = { 60 30 }
+							parentanchor = center
+							icon = {
+								name = "ueig_guest_health"
+								visible = "[Not(Character.IsDeadAndValid)]"
+								size = { 23 23 }
+								parentanchor = left|vcenter
+								framesize = { 60 60 }
+								frame = "[Character.GetHealthIconFrame]"
+								texture = "gfx/interface/icons/character_status/icon_health.dds"
+								tooltip = "[Character.GetHealthInfo]"
+								using = tooltip_se
+							}
+							text_single = {
+								name = "ueig_guest_age"
+								using = Font_Size_Small
+								size = { 32 30 }
+								parentanchor = right|vcenter
+								autoresize = no
+								fontsize_min = 14
+								align = left|vcenter|nobaseline
+								default_format = "#medium"
+								text = "CHARACTER_AGE_VALUE"
+								tooltip = "CHARACTER_VIEW_AGE_TT"
+								using = tooltip_se
+							}
+						}
+					}
+					button_standard = {
+						size = { 80 38 }
+						texture = "gfx/interface/buttons/button_standard_clean_weak.dds"
+						visible = "[Character.IsPlayerInteractionShown('recruit_guest_interaction')]"
+						enabled = "[Character.IsPlayerInteractionValid('recruit_guest_interaction')]"
+						onclick = "[Character.OpenPlayerInteraction('recruit_guest_interaction')]"
+						text = "ueig_knights_recruit_short"
+						tooltip = "[Character.GetPlayerInteractionTooltip('recruit_guest_interaction')]"
+						using = tooltip_se
+					}
+
+					expand = {}
+				}
+			}
+			hbox = {
+				layoutpolicy_horizontal = expanding
+				spacing = 4
+				background = {
+					using = Background_Area
+					color = { 0 0 0 0.25 }
+					margin = { 10 0 }
+				}
+				text_single = {
+					layoutpolicy_horizontal = expanding
+					text = "[Character.GetTitledFirstNameNoTooltip]"
+					tooltip = "[Character.GetNameNoTooltip]"
+					max_width = 160
+					elide = right
+					using = Font_Size_Medium
+				}
+				text_single = {
+					text = "[prowess_i][Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_prowess' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
+					tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), Character.GetProwessBreakdown, Localize( Concatenate( 'HSY_W', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
+					default_format = "#high"
+					using = Font_Size_Medium
+				}
+			}
+			text_single = {
+				text = "[Character.GetRelationToString( GetPlayer )]"
+				tooltip = "EXTENDED_RELATIONS_TOOLTIP"
+				default_format = "#low"
+				max_width = 218
+				elide = right
+			}
+		}
+	}
+# js_cap_advisor_card from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2992026311/gui/council_advisors_mod.gui
+type js_cap_advisor_card = widget {
+		size = { 260 250 }
+
+		background = {
+			texture = "gfx/interface/skinned/illustrations/councilchamber_bg.dds"
+			alpha = 0.6
+			using = Mask_Rough_Edges
+		}
+
+		background = {
+			texture = "gfx/interface/component_masks/mask_vignette.dds"
+			color = { 0.15 0.15 0.15 1 }
+			alpha = 0.3
+		}
+
+		### the portrait
+		widget = {
+			parentanchor = bottom|right
+			size = { 100% 100% }
+
+			state = {
+				name = _show
+				using = Animation_FadeIn_Quick
+			}
+
+			state = {
+				name = _hide
+				using = Animation_FadeOut_Quick
+			}
+
+			portrait_council = {
+				name = "council_advisor_portrait"
+				datacontext = "[ActiveCouncilTask.GetCouncillor]"
+				visible = "[Character.IsValid]"
+				parentanchor = bottom|right
+				position = { -5 4 }
+				size = { 50% 100% }
+				scale = "[ScaleToFitElementInside('(int32)650', '(int32)1100')]"
+
+				blockoverride "portrait_button_no_character_text" {
+					text = "PORTRAIT_NO_COUNCILLOR"
+				}
+
+				blockoverride "portrait_button" {
+					using = tooltip_ws
+				}
+			}
+
+			# an empty slot of the own council: a click opens the choice of a councillor
+			portrait_council = {
+				name = "council_advisor_portrait_blank"
+				visible = "[And( And( Not( Character.IsValid ), AccessCouncilWindow.IsPlayerCouncilShown ), GuiCouncilPosition.CanPotentiallySelectCouncillor )]"
+				parentanchor = center
+				scale = "[ScaleToFitElementInside('(int32)650', '(int32)1100')]"
+
+				blockoverride "portrait_button_no_character_text" {
+					text = "PORTRAIT_NO_COUNCILLOR"
+				}
+
+				blockoverride "portrait_button_template_onclick" {
+					onclick = "[GuiCouncilPosition.SelectCouncillor]"
+				}
+
+				text_label_center = {
+					parentanchor = bottom|hcenter
+					position = { 0 -10 }
+					text = "COUNCILLOR_CLICK_TO_HIRE"
+					default_format = "#low;italic"
+					max_width = 235
+				}
+
+				blockoverride "onclick" {
+					onclick = "[GuiCouncilPosition.SelectCouncillor]"
+
+					button_icon = {
+						parentanchor = center
+						alwaystransparent = yes
+						size = { 40 40 }
+						position = { 0 70 }
+						texture = "gfx/interface/icons/flat_icons/plus.dds"
+					}
+				}
+
+				blockoverride "portrait_button" {
+					using = tooltip_ws
+				}
+			}
+
+			# the council has not got this position yet (old save, another character): Refresh advisor slots
+			button_standard = {
+				visible = "[And( And( Not( Character.IsValid ), AccessCouncilWindow.IsPlayerCouncilShown ), Not( GuiCouncilPosition.CanPotentiallySelectCouncillor ) )]"
+				parentanchor = center
+				size = { 220 34 }
+				max_width = 210
+				text = "JS_CAP_REFRESH"
+				tooltip = "JS_CAP_REFRESH_TT"
+				enabled = "[GetScriptedGui('js_cap_refresh_slots').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				onclick = "[GetScriptedGui('js_cap_refresh_slots').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			}
+
+			# an empty slot of the council of the liege
+			portrait_council = {
+				name = "council_advisor_portrait_blank_liege"
+				visible = "[And( Not( Character.IsValid ), Or( AccessCouncilWindow.IsLiegeCouncilShown, AccessCouncilWindow.IsTopLiegeCouncilShown ) )]"
+				parentanchor = center
+				scale = "[ScaleToFitElementInside('(int32)650', '(int32)1100')]"
+
+				text_label_center = {
+					parentanchor = bottom|hcenter
+					position = { 0 -10 }
+					text = "COUNCILLOR_BLANK_LIEGE"
+					default_format = "#low;italic"
+				}
+
+				blockoverride "portrait_button" {
+					using = tooltip_ws
+				}
+			}
+		}
+
+		vbox = {
+			### the head: change, leave, name of the position and the person, main skill
+			hbox = {
+				layoutpolicy_horizontal = expanding
+				margin = { 0 5 }
+				margin_right = 3
+
+				background = {
+					using = Background_Area_Dark
+				}
+
+				# the player holds this position
+				background = {
+					visible = "[ObjectsEqual( Character.Self, GetPlayer )]"
+					texture = "gfx/interface/component_masks/patterns/mask_pattern_02.dds"
+					spriteType = Corneredtiled
+					alpha = 0.4
+					using = Color_Blue
+
+					modify_texture = {
+						texture = "gfx/interface/component_masks/mask_fade_horizontal_right.dds"
+						blend_mode = alphamultiply
+						alpha = 0.9
+					}
+
+					modify_texture = {
+						texture = "gfx/interface/component_masks/mask_texture_01.dds"
+						spriteType = Corneredtiled
+						spriteborder = { 15 15 }
+						blend_mode = alphamultiply
+					}
+				}
+
+				background = {
+					visible = "[ObjectsEqual( Character.Self, GetPlayer )]"
+					texture = "gfx/interface/component_masks/mask_frame.dds"
+					spriteType = Corneredstretched
+					spriteborder = { 15 15 }
+					alpha = 0.25
+					using = Color_Blue
+
+					modify_texture = {
+						texture = "gfx/interface/component_masks/mask_fade_horizontal_right.dds"
+						blend_mode = alphamultiply
+						alpha = 0.9
+					}
+				}
+
+				spacer = {
+					visible = "[GuiCouncilPosition.CanPotentiallySelectCouncillor]"
+					size = { 6 6 }
+				}
+
+				spacer = {
+					visible = "[Or( AccessCouncilWindow.IsLiegeCouncilShown, AccessCouncilWindow.IsTopLiegeCouncilShown )]"
+					size = { 5 5 }
+				}
+
+				hbox = {
+					button_round = {
+						name = "replace"
+						visible = "[GuiCouncilPosition.CanPotentiallySelectCouncillor]"
+						onclick = "[GuiCouncilPosition.SelectCouncillor]"
+						enabled = "[GuiCouncilPosition.CanSelectCouncillor]"
+						tooltip = "[GuiCouncilPosition.GetSelectCouncillorTooltip]"
+						using = tooltip_se
+
+						button_change = {
+							alwaystransparent = yes
+							parentanchor = center
+						}
+					}
+
+					button_round = {
+						name = "leave"
+						visible = "[ObjectsEqual( GetPlayer.Self, Character.Self )]"
+						onclick = "[AccessCouncilWindow.OnLeaveCouncil]"
+						tooltip = "DECISIONS_VIEW_LEAVE_COUNCIL_TT"
+						using = tooltip_se
+
+						button_leave_council = {
+							alwaystransparent = yes
+							mirror = horizontal
+							parentanchor = center
+						}
+					}
+				}
+
+				vbox = {
+					layoutpolicy_horizontal = expanding
+					margin_left = 10
+					ignoreinvisible = yes
+
+					text_single = {
+						name = "title"
+						layoutpolicy_horizontal = expanding
+						text = "[ActiveCouncilTask.GetPositionName|E]"
+						tooltip = "[ActiveCouncilTask.GetPositionTooltip]"
+						autoresize = no
+						fontsize_min = 13
+						align = vcenter
+					}
+
+					text_single = {
+						layoutpolicy_horizontal = expanding
+						text = "[Character.GetShortUINameNoTooltip]"
+						default_format = "#high"
+						align = nobaseline
+						autoresize = no
+						fontsize_min = 13
+					}
+				}
+
+				skill_icon_label = {
+					datacontext = "[GuiCouncilPosition.GetMainSkillItem]"
+					visible = "[ActiveCouncilTask.HasMainSkill]"
+
+					blockoverride "icon_size" {
+						size = { 35 35 }
+					}
+
+					blockoverride "font_size" {
+						using = Font_Size_Medium
+						visible = "[And( ActiveCouncilTask.HasMainSkill, ActiveCouncilTask.HasCouncillor )]"
+						min_width = 13
+					}
+
+					blockoverride "tooltip" {
+						tooltip_visible = "[And( ActiveCouncilTask.HasMainSkill, ActiveCouncilTask.HasCouncillor )]"
+						tooltip = "SKILL_ITEM_TOOLTIP"
+					}
+				}
+			}
+
+			### below it: the tasks at the left, opinion, status and realm at the right
+			widget = {
+				visible = "[Not( GuiCouncilPosition.ArePotentialTasksVisible )]"
+				layoutpolicy_horizontal = expanding
+				layoutpolicy_vertical = expanding
+
+				state = {
+					name = _show
+					using = Animation_FadeIn_Quick
+				}
+
+				background = {
+					texture = "gfx/interface/component_masks/mask_fade_corner.dds"
+					color = { 0.12 0.12 0.12 1 }
+					alpha = 0.5
+					margin_top = -130
+					margin_left = -150
+				}
+
+				text_multi = {
+					visible = "[Character.IsLocalPlayer]"
+					parentanchor = bottom|left
+					align = bottom|left
+					margin_left = 10
+					margin_bottom = 10
+					margin_right = 5
+					autoresize = yes
+					max_width = 180
+					text = "ON_COUNCIL_EFFECTS"
+					fontsize = 14
+
+					background = {
+						using = Background_Area_Dark
+					}
+				}
+
+				flowcontainer = {
+					parentanchor = bottom|right
+					ignoreinvisible = yes
+					margin_bottom = 3
+
+					icon = {
+						name = "church_approval_icon"
+						visible = "[Character.IsTheocraticLesseeOf( GetPlayer )]"
+						texture = "gfx/interface/icons/icon_bishop_approval.dds"
+						framesize = { 120 120 }
+						size = { 50 50 }
+						frame = "[Select_int32( And( Character.TheocraticLesseeHasApprovalStatus, Character.TheocraticLesseeApprovesOfLiege ), '(int32)1', '(int32)2' )]"
+						tooltip = "[Character.GetTheocraticLesseeApprovalTooltip]"
+					}
+
+					portrait_opinion = {
+						visible = "[And( Character.IsValid, Not( Character.IsLocalPlayer ) )]"
+						parentanchor = bottom
+
+						blockoverride "opinion_text" {
+							text = "[Character.GetOpinionOf( Character.GetLiege )|=]"
+							fonttintcolor = "[Character.GetOpinionOfTint( Character.GetLiege )]"
+						}
+
+						blockoverride "ott_heading_text" {
+							text = "[Character.GetOpinionHeadingText( Character.GetLiege )]"
+						}
+					}
+
+					flowcontainer = {
+						parentanchor = bottom
+						margin_bottom = 4
+
+						portrait_status_icons = {
+							background = {
+								using = Background_Area_Dark
+								margin = { 1 2 }
+							}
+						}
+					}
+
+					coa_realm_small_crown = {
+						name = "councillor_realm"
+						visible = "[Character.HasLandedTitles]"
+						parentanchor = bottom
+					}
+				}
+
+				scrollarea = {
+					visible = "[Not( Or( AccessCouncilWindow.IsLiegeCouncilShown, AccessCouncilWindow.IsTopLiegeCouncilShown ) )]"
+					parentanchor = bottom|left
+					size = { 80 100% }
+					scrollbarpolicy_horizontal = always_off
+					scrollbaralign_vertical = left
+
+					background = {
+						texture = "gfx/interface/hud/tab_bg.dds"
+						mirror = horizontal
+						using = Color_Black
+					}
+
+					scrollbar_vertical = {
+						using = Scrollbar_Vertical
+					}
+
+					scrollwidget = {
+						flowcontainer = {
+							name = "council_position_tasks"
+							datamodel = "[GuiCouncilPosition.GetPotentialCouncilTasks]"
+							parentanchor = bottom|left
+							position = { 15 0 }
+							margin_left = 5
+							margin_bottom = 5
+							spacing = 5
+							direction = vertical
+							alwaystransparent = no
+							ignoreinvisible = yes
+							allow_outside = no
+
+							item = {
+								container = {
+									visible = "[GuiPotentialCouncilTask.IsVisible]"
+
+									widget = {
+										size = { 40 40 }
+
+										icon = {
+											visible = "[GuiPotentialCouncilTask.IsActive]"
+											texture = "[GuiPotentialCouncilTask.GetTaskAsset.GetTaskGlow]"
+											parentanchor = center
+											size = { 64 64 }
+											color = { 0.5 1 0.7 1 }
+										}
+
+										button_council_task = {
+											visible = "[Or( And( GuiPotentialCouncilTask.CanSelect, Not( Or( AccessCouncilWindow.IsLiegeCouncilShown, AccessCouncilWindow.IsTopLiegeCouncilShown ) ) ), GuiPotentialCouncilTask.IsActive )]"
+											parentanchor = center
+											size = { 44 44 }
+											gfxtype = togglepushbuttongfx
+											effectname = "NoHighlight"
+											alpha = 0.9
+											onclick = "[GuiPotentialCouncilTask.SelectTaskType]"
+											enabled = "[Not( Or( AccessCouncilWindow.IsLiegeCouncilShown, AccessCouncilWindow.IsTopLiegeCouncilShown ) )]"
+											down = "[GuiPotentialCouncilTask.IsActive]"
+											using = tooltip_ws
+
+											tooltipwidget = {
+												council_task_icon_tooltip_widget = {
+													using = DefaultTooltipBackground
+													using = GeneralTooltipSetup
+													alwaystransparent = no
+												}
+											}
+
+											upframe = 1
+											downframe = 1
+											uphoverframe = 2
+											disableframe = 6
+
+											button_normal = {
+												name = "potential_task"
+												parentanchor = center
+												widgetanchor = center
+												effectname = "NoHighlight"
+												gfxtype = togglepushbuttongfx
+												shaderfile = "gfx/FX/pdxgui_pushbutton.shader"
+												texture = "[GuiPotentialCouncilTask.GetTaskAsset.GetTaskIcon]"
+												alwaystransparent = yes
+												size = { 40 40 }
+											}
+										}
+
+										# not possible now: faint, the tooltip gives the reason
+										icon = {
+											visible = "[And( And( Not( GuiPotentialCouncilTask.CanSelect ), Not( GuiPotentialCouncilTask.IsActive ) ), ActiveCouncilTask.HasCouncillor )]"
+											parentanchor = center
+											size = { 38 38 }
+											texture = "[GuiPotentialCouncilTask.GetTaskAsset.GetTaskIcon]"
+											alpha = 0.4
+
+											tooltipwidget = {
+												invalid_potential_council_task_icon_tooltip_widget = {
+													using = DefaultTooltipBackground
+													using = GeneralTooltipSetup
+													alwaystransparent = no
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
 		}
 	}
 }

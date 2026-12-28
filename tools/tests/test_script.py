@@ -40,18 +40,19 @@ class TestScript(unittest.TestCase):
         self.assertIn("hearsay_store_known_effect", effects["hearsay_refresh_effect"])
 
     def test_own_people_are_known_by_letter(self):
-        """Vassals, courtiers and guests: a Reliable account, live. Family, council and liege stay exact."""
+        """Council, vassals, courtiers and guests: a Reliable account, live. Family and liege stay exact."""
         trig = blocks("common/scripted_triggers/hearsay_triggers.txt")
         exact, well = trig["hearsay_auto_known_trigger"], trig["hearsay_well_known_trigger"]
         effects = blocks("common/scripted_effects/hearsay_effects.txt")
         store = effects["hearsay_store_known_effect"]
         for check, each in (("is_courtier_of", ("every_courtier",)), ("is_vassal_of", ("every_vassal",)),
+                            ("is_councillor_of", ("every_councillor",)),
                             ("is_foreign_court_or_pool_guest_of", ("every_pool_guest", "every_foreign_court_guest"))):
             self.assertNotIn(check, exact)
             self.assertIn(check, well)
             for name in each:
                 self.assertIn(f"{name} = {{ hearsay_set_cert_at_least_effect = {{ LEVEL = 3 }} }}", store)
-        for check in ("is_close_family_of", "is_spouse_of", "is_councillor_of"):
+        for check in ("is_close_family_of", "is_spouse_of"):
             self.assertIn(check, exact)
         cert = blocks("common/script_values/hearsay_values.txt")["hearsay_cert"]
         self.assertRegex(cert, r"limit = \{ hearsay_well_known_trigger = yes \}\s*value = 3")
@@ -62,7 +63,7 @@ class TestScript(unittest.TestCase):
         start = blocks("common/scripted_effects/hearsay_effects.txt")["hearsay_start_effect"]
         self.assertRegex(start, r"NOT = \{ exists = global_var:hearsay_v15_migrated \}")
         self.assertIn("hearsay_downgrade_known_effect = yes", start)
-        # Before the refresh, which stores family, council and liege as Known again.
+        # Before the refresh, which stores family and liege as Known again.
         self.assertLess(start.index("hearsay_downgrade_known_effect"), start.index("hearsay_refresh_effect"))
 
     def test_game_start_needs_no_root(self):

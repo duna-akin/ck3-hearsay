@@ -451,7 +451,17 @@ INTEL_MAP = [
 ]
 
 PATCHES = {
-    "gui/window_council.gui": INTEL_MAP,
+    "gui/window_council.gui": INTEL_MAP + [
+        masked,
+        (r'"\[GuiCouncilPosition\.GetSkillModifierForTask\(CouncilTaskType\.Self\)\|\+=\]"', 1, '"SKILL_ITEM_VALUE"'),
+    ],
+    "gui/window_create_accolade.gui": [masked],  # own knights
+    "gui/window_army_select_commander.gui": [
+        masked,
+        close_gaps,
+        (r'"\[CharacterListItem\.GetInt\(\'\'\)\]"', 1, lambda m: '"' + masks.either(
+            masks.exact("Character"), "IntToString( CharacterListItem.GetInt('') )", masks.leaf("Character", "martial", "V")) + '"'),
+    ],
     # Windows that print true values of people who may be strangers.
     "gui/00_esr_portrait_opinion.gui": [masked],  # the player's own opinion, next to a portrait
     "gui/multie_window.gui": [masked],
@@ -483,7 +493,6 @@ PATCHES = {
         "00_sotc_story_list",
         "window_activity_guest_list",
         "window_appoint_tax_collector",
-        "window_army_select_commander",
         "window_court_position_appoint",
         "window_hired_troops_detail",
         "window_organization",

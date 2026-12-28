@@ -235,6 +235,10 @@ def _quality_blocks(keys: dict[str, str]) -> list[str]:
             ("hearsay_mil_level >= 4 top_liege = { hearsay_mil_level >= 4 }", "hearsay_mil_flag"),
             ("", "hearsay_mil_empty"),
         ]),
+        _custom("HearsayAdvantageFlag", "character", [
+            ("hearsay_advantage_known_trigger = yes", "hearsay_mil_flag"),
+            ("", "hearsay_mil_empty"),
+        ]),
         _custom("HearsayMilRealmNote", "character", [
             ("hearsay_mil_level >= 4", "hearsay_mil_empty"),
             ("", "hearsay_mil_realm_note"),

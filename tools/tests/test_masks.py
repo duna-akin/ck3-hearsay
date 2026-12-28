@@ -15,15 +15,12 @@ import playset  # noqa: E402
 import trait_rows  # noqa: E402
 
 ROOT = lint.ROOT
-# GUI types and files that only show people the player always knows.
+# GUI types that only show the player's own people, in ways the player may see.
 OWN_PEOPLE = {
-    "ueig_knight_card_trial",  # own knights and guests
-    "button_commander_list_item",  # commanders for an own army
-    "court_position_candidate_list_item",  # own courtiers and guests
+    "court_position_candidate_list_item",  # own courtiers and guests: what makes them fit for the post
     "widget_puppet_entry",  # own puppets
     "resources_top_right_bar",  # the player's own top bar
     "outliner_domicile_info",  # own estate or camp
-    "gui/window_create_accolade.gui",  # own knights
 }
 TYPE = re.compile(r"^[ \t]*type\s+(\w+)\s*=", re.M)
 DEFINED = re.compile(r'^[ \t]*(type|template)\s+"?(\w+)"?(?:\s*=\s*\w+)?(?:(?:\s*#.*$)?\s*(\{))?', re.M)
@@ -125,8 +122,22 @@ class TestMasks(unittest.TestCase):
         self.assertIn("hearsay_code_prowess", gen_loc.build()["CHARACTER_PROWESS"])
 
     def test_commander_advantage(self):
+        """A number for whoever leads an army of the player; what it is made of only when their skills are known."""
         self.assertEqual(masks.mask("[Character.GetCommanderAdvantage]"),
-                         f"[Select_CString( {masks.exact('Character')}, IntToString( Character.GetCommanderAdvantage ), {masks.UNKNOWN} )]")
+                         f"[Select_CString( {masks.advantage_known('Character')}, IntToString( Character.GetCommanderAdvantage ), {masks.UNKNOWN} )]")
+        self.assertIn(masks.exact("Character"), masks.mask("[Character.GetCommanderAdvantageDesc]"))
+        rule = lint.top_level_blocks((ROOT / "common/scripted_triggers/hearsay_triggers.txt").read_text(encoding="utf-8"))
+        self.assertRegex(rule["hearsay_advantage_known_trigger"],
+                         r"hearsay_cert >= 4[\s\S]*commanding_army \?= \{ army_owner = global_var:hearsay_player \}")
+        self.assertIn("HearsayAdvantageFlag = {", (ROOT / "common/customizable_localization/hearsay_mil_loc.txt").read_text(encoding="utf-8"))
+        picker = (ROOT / "gui/window_army_select_commander.gui").read_text(encoding="utf-8-sig")
+        self.assertIn(masks.leaf("Character", "martial", "V"), picker)
+        self.assertNotIn('"[CharacterListItem.GetInt(\'\')]"', picker)
+
+    def test_councillors_show_the_grade(self):
+        """The council window prints skills in two ways of its own, the seats of advisors in one."""
+        self.assertEqual(masks.mask('tooltip = "[SkillItem.GetSkillBreakdownTooltip]"'), 'tooltip = "SKILL_ITEM_TOOLTIP"')
+        self.assertNotIn("GetSkillModifierForTask", (ROOT / "gui/window_council.gui").read_text(encoding="utf-8-sig"))
 
     def test_opinion_breakdown_hides_whom_it_is_about(self):
         for text, who in (
@@ -141,11 +152,11 @@ class TestMasks(unittest.TestCase):
     def test_values_other_mods_work_out_from_skills(self):
         types = (ROOT / gen_traits.TYPES_FILE).read_text(encoding="utf-8-sig")
         badge = gen_traits.extract_type(types, "edu_qol_adult_guardian_badge")
-        self.assertIn(masks.exact("Character"), re.search(r"visible = .*", badge)[0])
+        self.assertIn(masks.well_known("Character"), re.search(r"visible = .*", badge)[0])
         bar = gen_traits.extract_type(types, "edu_qol_character_edu_bar_content")
         self.assertIn(masks.nature_known("Character"), re.search(r"visible = .*", bar)[0])
         index = playset.loc_index([*playset.game_and_mod_dirs(), playset.HEARSAY])
-        self.assertIn(masks.exact("Character"), index["ADMIN_WINDOW_THEME_GOVERNOR_EFFICIENCY_VALUE"][0])
+        self.assertIn(masks.well_known("Character"), index["ADMIN_WINDOW_THEME_GOVERNOR_EFFICIENCY_VALUE"][0])
         self.assertIn(masks.strength_known("Character"), index["ESR_WIN_REALM_RIVAL_LINES"][0])
         for key in ("ADMIN_WINDOW_THEME_GOVERNOR_EFFICIENCY_VALUE", "ESR_WIN_REALM_RIVAL_LINES"):
             text = index[key][0]

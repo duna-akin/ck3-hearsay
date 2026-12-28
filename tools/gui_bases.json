@@ -95,6 +95,10 @@
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_court_position_appoint.gui",
     "sha256": "feef80f6c620b3032732d6579a454f4d637f8b56acfde1bdfc59124bef89a658"
   },
+  "gui/window_create_accolade.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_create_accolade.gui",
+    "sha256": "32dff57f8aa9360d6ecd7693a2c606bf5fb0eec12c2645101b1c1fcf5adb9b8b"
+  },
   "gui/window_domicile.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_domicile.gui",
     "sha256": "16593673ffe9bf33df32005abadc86b7ef025e478bb15fc720c0f3ae9e39f03c"

@@ -688,7 +688,7 @@ types CouncilWindow
 					blockoverride "tooltip"
 					{
 						tooltip_visible = "[And( ActiveCouncilTask.HasMainSkill, ActiveCouncilTask.HasCouncillor )]"
-						tooltip = "[SkillItem.GetSkillBreakdownTooltip]"
+						tooltip = "SKILL_ITEM_TOOLTIP"
 					}
 				}
 
@@ -952,7 +952,7 @@ types CouncilWindow
 
 					blockoverride "ott_opinion_breakdown_text"
 					{
-						text = "[Character.GetOpinionBreakdownText( Character.GetLiege )|=]"
+						text = "[Select_CString( StringIsEmpty( Character.GetLiege.Custom('HearsayNatureVeil') ), Character.GetOpinionBreakdownText( Character.GetLiege ), Localize( 'hearsay_breakdown_hidden' ) )]"
 					}
 				}
 
@@ -1197,7 +1197,7 @@ types CouncilWindow
 
 						blockoverride "value"
 						{
-							text = "[GuiCouncilPosition.GetSkillModifierForTask(CouncilTaskType.Self)|+=]"
+							text = "SKILL_ITEM_VALUE"
 						}
 
 						blockoverride "tooltip"

@@ -131,7 +131,7 @@ hearsay_store_known_effect = {
 	every_pool_guest = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }
 	every_foreign_court_guest = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }
 	every_vassal = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }
-	every_councillor = { hearsay_set_cert_at_least_effect = { LEVEL = 4 } }
+	every_councillor = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }
 	liege ?= {
 		if = {
 			limit = { NOT = { this = scope:hearsay_self } }
@@ -328,7 +328,7 @@ hearsay_company_forget_effect = {
 
 # Root = the player. Refresh, and make sure the weekly ticker is running.
 hearsay_start_effect = {
-	# v1.5: own court and vassals used to be known exactly; lower old saves once. The refresh restores family and council.
+	# v1.5: own council, court and vassals used to be known exactly; lower old saves once. The refresh restores family.
 	if = {
 		limit = { NOT = { exists = global_var:hearsay_v15_migrated } }
 		set_global_variable = {

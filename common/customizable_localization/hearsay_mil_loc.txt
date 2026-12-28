@@ -135,6 +135,17 @@ HearsayMilDwExactFlag = {
 		localization_key = hearsay_mil_empty
 	}
 }
+HearsayAdvantageFlag = {
+	type = character
+	text = {
+		trigger = { hearsay_advantage_known_trigger = yes }
+		localization_key = hearsay_mil_flag
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_mil_empty
+	}
+}
 HearsayMilRealmNote = {
 	type = character
 	text = {

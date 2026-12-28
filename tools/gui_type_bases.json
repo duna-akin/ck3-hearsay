@@ -59,6 +59,10 @@
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/icons.gui",
     "sha256": "4a81b96926a04d62c8dff07f718d7d38b13b10bdcea99e56f47fcbf2360ee63e"
   },
+  "js_cap_advisor_card": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2992026311/gui/council_advisors_mod.gui",
+    "sha256": "ce06e73a516df6778aa83954714864556ec36bdb1c1d6ca0096cc504398524aa"
+  },
   "miv_lb_vassal_tooltip": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2712590542/gui/miv_loyalty_balance.gui",
     "sha256": "4c5ef829fcea7ecae553618aaa115eb5af2012f0c74b567d54f906dcc9a49a4f"
@@ -78,6 +82,10 @@
   "skills_hbox": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2636170225/gui/duel_overlay_types.gui",
     "sha256": "665b475d3ad190d51b4f94afcac3fe853bfeba91dfd87cd583a9ff51a2d83ceb"
+  },
+  "ueig_knight_card_trial": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3817982211/gui/shared/ueig_knight_cards_trial.gui",
+    "sha256": "d6ecf0b1b505a3f56133790788c1ff735081525de2438f966b001acca4909ed1"
   },
   "widget_character_list_item": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/lists.gui",

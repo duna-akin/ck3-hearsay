@@ -1,11 +1,10 @@
-﻿# Root = a character. True if the player always knows them exactly (live check): family, council and liege.
+﻿# Root = a character. True if the player always knows them exactly (live check): family and liege.
 hearsay_auto_known_trigger = {
 	exists = global_var:hearsay_player
 	OR = {
 		this = global_var:hearsay_player
 		is_close_family_of = global_var:hearsay_player
 		is_spouse_of = global_var:hearsay_player
-		is_councillor_of = global_var:hearsay_player
 		global_var:hearsay_player.liege ?= this
 	}
 }
@@ -16,7 +15,19 @@ hearsay_well_known_trigger = {
 	OR = {
 		is_courtier_of = global_var:hearsay_player
 		is_vassal_of = global_var:hearsay_player
+		is_councillor_of = global_var:hearsay_player
 		is_foreign_court_or_pool_guest_of = global_var:hearsay_player
+	}
+}
+
+# Root = a commander. The advantage they bring is seen in the field: by whoever's army they lead.
+hearsay_advantage_known_trigger = {
+	OR = {
+		hearsay_cert >= 4
+		AND = {
+			is_alive = yes
+			commanding_army ?= { army_owner = global_var:hearsay_player }
+		}
 	}
 }
 
