@@ -20,7 +20,8 @@ behind each feature.
 | 1.5.0 | Skills of all who serve the player as letters, Gather Intelligence only in diplomatic range | on `main`, pushed |
 | 1.6.0 | Personal modifiers hidden below a Reliable account | on `main`, pushed; seen in game |
 | 1.6.0 | Newcomers at court become known with time | on `main`, pushed; seen in game without the other mods |
-| next | Traits of the body hidden until the player has met them or heard talk | on `feat/looks`; not yet seen in game |
+| next | Traits of the body hidden until the player has met them or heard talk; spies report on the family | on `feat/looks`; seen in game without the other mods |
+| next | Two more levels: known by reputation, confidant | on `feat/levels`; seen in game without the other mods |
 | 1.6.1 | Gold in the declare war window and the skill of foreign spymasters no longer leak; builds for Steam | on `main`, pushed; seen in game without the other mods |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
@@ -50,7 +51,12 @@ Both scales are stored on the observed character as variables and read through s
 `global_var:hearsay_player`. If that variable is missing, every value reads as fully known, so the mod fails safe.
 
 **Skill certainty:** `var:hearsay_cert`, read through the value `hearsay_cert`.
-- Levels: 0 Unknown, 1 Faint rumor, 2 Rumored, 3 Reliable account, 4 Known.
+- Levels: 0 Unknown, 1 Faint rumor, 2 Rumored, 2.5 Known by reputation, 3 Reliable account, 3.5 Confidant, 4 Known.
+  - The halves came later; between the old numbers they need no change in saves.
+  - 2.5: how they act before others (`MANNER`) and one letter for the best of the five skills (`hearsay_best_skill`).
+  - 3.5: a sign on each letter for its lowest and highest point (`mark_of` in `tools/hearsay_ranges.py`). Friends and lovers
+    (`hearsay_confide_effect`, weekly) and whoever was at court for four times as long as a reliable account takes. Never from spies, rumors or
+    activities, and never lost. The player chose all this.
 - Range width per level is in `tools/hearsay_ranges.py`, using grades F, D, C, B, A, S.
 - Only `hearsay_set_cert_at_least_effect = { LEVEL = N }` (raise-only) may write it. `tools/lint.py`
   enforces this through `CERT_WRITERS`.
@@ -193,12 +199,12 @@ knowledge:
 - Formulas are mirrored in `tools/hearsay_intel.py`; the tests compare its constants with the script.
 
 **Hidden traits (v1.3)**, design in `docs/superpowers/specs/2026-12-26-hearsay-traits-design.md`
-- Traits reuse skill certainty: renown at 1, upbringing at 2, nature at 3. The body needs `hearsay_looks` instead: 1 for what is
+- Traits reuse skill certainty: renown at 1, upbringing at 2, manner at 2.5, nature at 3. The body needs `hearsay_looks` instead: 1 for what is
   striking (giant, leper, a great beauty), 2 for the rest. That is the certainty, but at least 2 for anyone the player has met.
   - Met (`hearsay_met_trigger`): courtiers, guests and prisoners live, and whoever has `hearsay_seen`. The weekly event sets that
     for them and for everyone at the same activity, so that it outlasts the meeting. Direct vassals, family and the liege
     are at 3 or 4 anyway. Battles and other rulers of the realm do not count, and portraits stay. The player chose this.
-- The lists `BODY`, `STRIKING`, `RENOWN` and `NATURE` are in `tools/hearsay_traits.py`; `tools/gen_layers.py` writes the triggers and the number of
+- The lists `BODY`, `STRIKING`, `RENOWN`, `MANNER` and `NATURE` are in `tools/hearsay_traits.py`; `tools/gen_layers.py` writes the triggers and the number of
   traits shown. A trait in no list (also any that a mod adds) is upbringing, so it is never plain by mistake.
   - Body is only what one could see. Renown is only what the whole world talks about, scandals included. Habits,
     lifestyles, exam degrees and unseen illnesses are upbringing. The player chose this.
@@ -217,7 +223,7 @@ knowledge:
   seen in game), and sizes the row by `hearsay_traits_shown`, not by the true
   number. Below certainty 2 that is one for the education plus the listed traits that they have.
 - The "?" is drawn beneath the real icon, so a failed condition looks like the unmodded game.
-- `tools/hearsay_traits.py` holds one line of hearsay per personality trait. A rumor taking certainty from 2 to 3
+- `tools/hearsay_traits.py` holds one line of hearsay per personality trait. A rumor taking certainty from 2 to 2.5 or 3
   tells one of them.
 - Searching by a trait and sorting by a skill: the engine uses the truth and scripts cannot change that.
   - Rule: no script may run per stranger. The list can hold everyone alive; an earlier version that did froze the game.
