@@ -130,7 +130,8 @@ knowledge:
   `var:hearsay_intel_step`.
   1. Military → 2
   2. Ruler skills → 3
-  3. Councillors and primary heir → 3
+  3. Councillors and primary heir → 3, close family and consorts at the same court → 2, for the sake of marriages. The side
+     effect Learn of Their Family raises spouses and children to 3.
   4. Up to 5 strongest landed vassals still below 3 → 3
   5. Military → 3
 - When nothing is left, the task switches the spymaster to Disrupt Schemes, from either the bar finish or the

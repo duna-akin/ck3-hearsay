@@ -118,6 +118,12 @@ class TestIntel(unittest.TestCase):
     def test_steps_skip_missing_people(self):
         t = triggers()
         self.assertIn("any_councillor", t["hearsay_intel_step_3_useful_trigger"])
+        # The third report also brings talk of the family at their court: those one could marry.
+        for kin in ("close_family_member", "consort"):
+            self.assertRegex(t["hearsay_intel_step_3_useful_trigger"], rf"any_{kin} = \{{\s*is_courtier_of = prev\s+hearsay_cert < 2\s*\}}")
+            self.assertRegex(effects()["hearsay_intel_apply_step_effect"],
+                             rf"every_{kin} = \{{\s*limit = \{{\s*is_courtier_of = scope:hearsay_intel_target\s+hearsay_cert < 2\s*\}}\s*"
+                             r"hearsay_set_cert_at_least_effect = \{ LEVEL = 2 \}")
         self.assertIn("any_vassal", t["hearsay_intel_step_4_useful_trigger"])
         nxt = values()["hearsay_intel_next_step"]
         for k in range(1, 6):

@@ -169,6 +169,14 @@ hearsay_intel_step_3_useful_trigger = {
 	OR = {
 		any_councillor = { hearsay_cert < 3 }
 		primary_heir ?= { hearsay_cert < 3 }
+		any_close_family_member = {
+			is_courtier_of = prev
+			hearsay_cert < 2
+		}
+		any_consort = {
+			is_courtier_of = prev
+			hearsay_cert < 2
+		}
 	}
 }
 hearsay_intel_step_4_useful_trigger = {

@@ -47,7 +47,7 @@
  hearsay_intel_report_any: "A report on the county's ruler"
  hearsay_intel_report_1: "#P An estimate#! of [county.GetHolder.GetShortUINamePossessive] army and wealth"
  hearsay_intel_report_2: "#P A reliable account#! of [county.GetHolder.GetShortUINamePossessive] skills and nature"
- hearsay_intel_report_3: "#P A reliable account#! of [county.GetHolder.GetShortUINamePossessive] council and heir"
+ hearsay_intel_report_3: "#P A reliable account#! of [county.GetHolder.GetShortUINamePossessive] council and heir, and #P talk#! of the family at court"
  hearsay_intel_report_4: "#P A reliable account#! of [county.GetHolder.GetShortUINamePossessive] mightiest vassals"
  hearsay_intel_report_5: "#P Good intelligence#! on [county.GetHolder.GetShortUINamePossessive] army and wealth"
  hearsay_intel_effect_risk: "\n#N [SCOPE.ScriptValue('hearsay_intel_catch_pct')|0]%#! monthly chance of being discovered"
