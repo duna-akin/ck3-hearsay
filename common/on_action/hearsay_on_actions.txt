@@ -33,8 +33,7 @@ hearsay_on_game_start = {
 }
 
 # Root = new player character, scope:previous_player_character = the old one.
-# The heir inherits secondhand knowledge: Known becomes Reliable account. Their own family
-# becomes Known again in the refresh below.
+# The heir inherits what is stored; exact knowledge comes only from their own relations.
 hearsay_on_player_change = {
 	effect = {
 		# Only on a real change of character. It also fires at startup for the main-menu character,
@@ -43,10 +42,6 @@ hearsay_on_player_change = {
 			limit = {
 				exists = scope:previous_player_character
 				NOT = { scope:previous_player_character = root }
-			}
-			every_in_global_list = {
-				variable = hearsay_tracked
-				hearsay_downgrade_known_effect = yes
 			}
 			scope:previous_player_character = {
 				every_close_family_member = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }
@@ -77,7 +72,7 @@ hearsay_on_leave_court = {
 	}
 }
 
-# Root = the character about to die. If it is the player, store everyone they know exactly
+# Root = the character about to die. If it is the player, store everyone close to them
 # before succession hands their court and vassals on, so the heir inherits them as Reliable accounts.
 hearsay_on_death = {
 	trigger = {

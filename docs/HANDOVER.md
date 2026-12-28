@@ -48,12 +48,12 @@ Both scales are stored on the observed character as variables and read through s
 **Skill certainty:** `var:hearsay_cert`, read through the value `hearsay_cert`.
 - Levels: 0 Unknown, 1 Faint rumor, 2 Rumored, 3 Reliable account, 4 Known.
 - Range width per level is in `tools/hearsay_ranges.py`, using grades F, D, C, B, A, S.
-- Only `hearsay_set_cert_at_least_effect = { LEVEL = N }` (raise-only) and `hearsay_downgrade_known_effect` may
-  write it. `tools/lint.py` enforces this through `CERT_WRITERS`.
+- Only `hearsay_set_cert_at_least_effect = { LEVEL = N }` (raise-only) may write it. `tools/lint.py`
+  enforces this through `CERT_WRITERS`.
 
 - Known live, without a stored value: close family, spouses and liege are 4 (`hearsay_auto_known_trigger`); council,
-  courtiers, guests and direct vassals are 3 (`hearsay_well_known_trigger`): every trait, and one letter per skill. Before 1.5
-  they were 4 too; `hearsay_start_effect` lowers old saves once (`global_var:hearsay_v15_migrated`).
+  courtiers, guests and direct vassals are 3 (`hearsay_well_known_trigger`): every trait, and one letter per skill. 4 is
+  never stored, so it ends with the relation (a former spouse becomes 3); a 4 in saves from before 1.5 is read as 3.
 - The player's rule: people are known by letter, but the results of their work are seen. So these stay visible: the advantage
   of whoever leads an army of the player (`HearsayAdvantageFlag`), efficiency of governors and the teacher badge from a
   Reliable account on, aptitude for court positions with its points, effects of council tasks (they name the share of the skill), and the

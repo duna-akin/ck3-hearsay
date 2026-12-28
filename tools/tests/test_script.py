@@ -55,16 +55,17 @@ class TestScript(unittest.TestCase):
         for check in ("is_close_family_of", "is_spouse_of"):
             self.assertIn(check, exact)
         cert = blocks("common/script_values/hearsay_values.txt")["hearsay_cert"]
-        self.assertRegex(cert, r"limit = \{ hearsay_well_known_trigger = yes \}\s*value = 3")
+        self.assertRegex(cert, r"hearsay_well_known_trigger = yes[^=]*AND = \{[^{}]*\}\s*\}\s*\}\s*value = 3")
         self.assertLess(cert.index("hearsay_auto_known_trigger"), cert.index("hearsay_well_known_trigger"))
         self.assertIn("LEVEL = 3", blocks("common/on_action/hearsay_on_actions.txt")["hearsay_on_leave_court"])
 
-    def test_old_saves_forget_exact_skills_once(self):
-        start = blocks("common/scripted_effects/hearsay_effects.txt")["hearsay_start_effect"]
-        self.assertRegex(start, r"NOT = \{ exists = global_var:hearsay_v15_migrated \}")
-        self.assertIn("hearsay_downgrade_known_effect = yes", start)
-        # Before the refresh, which stores family and liege as Known again.
-        self.assertLess(start.index("hearsay_downgrade_known_effect"), start.index("hearsay_refresh_effect"))
+    def test_exact_knowledge_is_never_stored(self):
+        """Exact comes from the live relation alone. Old saves hold a 4, which must count as 3 from the first moment."""
+        values = blocks("common/script_values/hearsay_values.txt")["hearsay_cert"]
+        self.assertLess(values.index("hearsay_auto_known_trigger"), values.index("var:hearsay_cert"))
+        self.assertRegex(values, r"var:hearsay_cert >= 3\s*\}\s*\}\s*\}\s*value = 3")
+        for path in (ROOT / "common").rglob("*.txt"):
+            self.assertNotIn("hearsay_set_cert_at_least_effect = { LEVEL = 4 }", path.read_text(encoding="utf-8-sig"), path.name)
 
     def test_game_start_needs_no_root(self):
         """on_game_start_after_lobby has no root: with it, the player stayed unset and everything was shown."""
