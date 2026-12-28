@@ -133,11 +133,13 @@ knowledge:
   5. Military → 3
 - When nothing is left, the task switches the spymaster to Disrupt Schemes, from either the bar finish or the
   monthly check.
-- Pace: 15 + spymaster intrigue − ½ × target spymaster intrigue + 2 × spy level per month, minimum 5, out of 100
+- Pace: 15 + spymaster intrigue − 4 × guard + 2 × spy level per month, minimum 5, out of 100
   per report. The spy level (`hearsay_intel_spy_level`) is 1 + the aptitude level of the Foreign Spy (1–5), 0 with none.
   A spy who speaks the ruler's language adds 3, one who shares their culture 3 more (`hearsay_intel_spy_blends_in`).
   The progress tooltip has a line for each part.
-- Discovery: a monthly roll of 5 + target spymaster intrigue/5 − spy level, clamped 1–8%.
+- Guard (`hearsay_intel_guard`): 1 for a target with a spymaster, 2 from intrigue 13 (grade B). Tooltips show what it does,
+  so it tells no more than a faint rumor.
+- Discovery: a monthly roll of 5 + guard − spy level, clamped 1–8%.
   - The live percentage shows in the task tooltip through `SCOPE.ScriptValue('hearsay_intel_catch_pct')`.
   - When caught: −25 opinion (`hearsay_caught_spying_opinion`, decays over 5 years) and the network lies low
     for 3 months (`var:hearsay_intel_lying_low` on the player; no progress and no rolls).

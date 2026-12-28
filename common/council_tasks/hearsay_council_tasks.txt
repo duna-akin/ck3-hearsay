@@ -139,8 +139,8 @@ task_hearsay_gather_intel = {
 				}
 			}
 			add = {
-				value = hearsay_intel_target_spymaster_intrigue
-				multiply = -0.5
+				value = hearsay_intel_guard
+				multiply = -4
 				desc = hearsay_intel_progress_theirs
 			}
 			min = 5

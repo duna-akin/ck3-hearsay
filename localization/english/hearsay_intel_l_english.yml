@@ -32,7 +32,7 @@
  hearsay_intel_progress_base: "Base"
  hearsay_intel_progress_spy: "Our Foreign Spy"
  hearsay_intel_progress_blends_in: "Our spy knows their language or [culture|E]"
- hearsay_intel_progress_theirs: "Their spymaster's [intrigue|E], halved"
+ hearsay_intel_progress_theirs: "Their spymaster's watchfulness"
  hearsay_intel_progress_lying_low: "Lying low after being discovered"
  hearsay_spy_easily_recognized: "Easily recognized"
  hearsay_foreign_agent_speed: "\n$BULLET$Monthly progress while gathering intelligence: "

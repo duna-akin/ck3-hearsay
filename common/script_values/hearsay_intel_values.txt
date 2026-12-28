@@ -1,15 +1,20 @@
 ﻿# Gather Intelligence (spymaster task). Formulas mirrored by tools/hearsay_intel.py.
 # Task scopes: scope:councillor, scope:councillor_liege (the player), scope:county.
 
-# Intrigue of the target's spymaster; 0 if they have none.
-hearsay_intel_target_spymaster_intrigue = {
+# How well the target's spymaster guards them: 0 without one, 1 ordinary, 2 watchful (grade B or better).
+# Tooltips show what comes of it, so it must not tell more about a stranger than a faint rumor would.
+hearsay_intel_guard = {
 	value = 0
 	if = {
 		limit = {
 			exists = scope:county
 			scope:county.holder ?= { cp:councillor_spymaster ?= { is_alive = yes } }
 		}
-		add = scope:county.holder.cp:councillor_spymaster.intrigue
+		add = 1
+		if = {
+			limit = { scope:county.holder.cp:councillor_spymaster = { intrigue >= 13 } }
+			add = 1
+		}
 	}
 }
 
@@ -50,10 +55,7 @@ hearsay_intel_spy_blends_in = {
 # Also shown live in the task's effect_desc.
 hearsay_intel_catch_pct = {
 	value = 5
-	add = {
-		value = hearsay_intel_target_spymaster_intrigue
-		divide = 5
-	}
+	add = hearsay_intel_guard
 	subtract = scope:councillor.liege.hearsay_intel_spy_level
 	min = 1
 	max = 8

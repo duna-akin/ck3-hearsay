@@ -7,10 +7,11 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import lint  # noqa: E402
+from hearsay_ranges import SPAN, grade_of  # noqa: E402
 from hearsay_intel import (  # noqa: E402
-    AGENT_CUTS, CATCH_BASE, CATCH_MAX, CATCH_MIN, MAIN_VASSALS, PROGRESS_BASE, PROGRESS_MIN, SPY_CULTURE,
-    SPY_LANGUAGE, SPY_SPEED,
-    catch_pct, monthly_progress, months_per_step,
+    AGENT_CUTS, CATCH_BASE, CATCH_MAX, CATCH_MIN, GUARD_SLOWS, MAIN_VASSALS, PROGRESS_BASE, PROGRESS_MIN,
+    SPY_CULTURE, SPY_LANGUAGE, SPY_SPEED, WATCHFUL,
+    catch_pct, guard, monthly_progress, months_per_step,
 )
 
 ROOT = lint.ROOT
@@ -50,19 +51,20 @@ def values():
 
 class TestIntel(unittest.TestCase):
     def test_progress_pace(self):
-        self.assertAlmostEqual(months_per_step(10, 10), 5.0)
+        self.assertAlmostEqual(months_per_step(9, 10), 5.0)
         self.assertLess(months_per_step(20, 10), months_per_step(10, 10))
         self.assertEqual(monthly_progress(10, 10, True), 0)
-        self.assertEqual(monthly_progress(0, 40, False), PROGRESS_MIN)
-        self.assertEqual([monthly_progress(10, 10, False, n) for n in (None, 0, 2, 4)], [20, 22, 26, 30])
+        self.assertEqual(monthly_progress(0, 40, False), 7)
+        self.assertGreaterEqual(PROGRESS_BASE - 2 * GUARD_SLOWS, PROGRESS_MIN)
+        self.assertEqual([monthly_progress(10, 10, False, n) for n in (None, 0, 2, 4)], [21, 23, 27, 31])
         self.assertEqual(monthly_progress(10, 10, True, 4), 0)
 
     def test_catch_chance(self):
-        self.assertEqual(catch_pct(None, 10), 7)   # nameless informants
-        self.assertEqual(catch_pct(2, 10), 4)      # average agent
-        self.assertEqual(catch_pct(4, 10), 2)      # excellent agent
-        self.assertEqual(catch_pct(4, 0), 1)       # floor
-        self.assertEqual(catch_pct(None, 30), 8)   # cap
+        self.assertEqual(catch_pct(None, 10), 6)   # nameless informants
+        self.assertEqual(catch_pct(None, 30), 7)   # against a watchful spymaster
+        self.assertEqual(catch_pct(2, 10), 3)      # average agent
+        self.assertEqual(catch_pct(4, 10), 1)      # excellent agent
+        self.assertEqual(catch_pct(4, None), 1)    # floor
         self.assertEqual(AGENT_CUTS, (1, 2, 3, 4, 5))
 
     def test_script_values_match_mirror(self):
@@ -77,8 +79,22 @@ class TestIntel(unittest.TestCase):
         self.assertIn(f"min = {CATCH_MIN}", body["hearsay_intel_catch_pct"])
         self.assertIn(f"max = {CATCH_MAX}", body["hearsay_intel_catch_pct"])
 
+    def test_their_spymaster_tells_no_more_than_a_faint_rumor(self):
+        """The tooltip names what guards them, so it may only tell F-C from B-S, the width of a faint rumor."""
+        grades = {level: {grade_of(i) for i in range(41) if guard(i) == level} for level in (1, 2)}
+        self.assertEqual(grades, {1: {0, 1, 2}, 2: {3, 4, 5}})
+        self.assertEqual(SPAN[1], 3)
+        self.assertEqual(guard(None), 0)
+        body = values()["hearsay_intel_guard"]
+        self.assertIn(f"intrigue >= {WATCHFUL}", body)
+        task = tasks()["task_hearsay_gather_intel"]
+        self.assertRegex(task, rf"value = hearsay_intel_guard\s*multiply = -{GUARD_SLOWS}\s*desc = hearsay_intel_progress_theirs")
+        self.assertIn("add = hearsay_intel_guard", values()["hearsay_intel_catch_pct"])
+        for text in (task, *values().values()):  # their skill itself is never added to anything
+            self.assertNotRegex(text, r"(value|add) = \S*councillor_spymaster\.intrigue")
+
     def test_formulas_handle_missing_spymaster(self):
-        self.assertIn("cp:councillor_spymaster ?=", values()["hearsay_intel_target_spymaster_intrigue"])
+        self.assertIn("cp:councillor_spymaster ?=", values()["hearsay_intel_guard"])
 
     def test_target_trigger(self):
         body = triggers()["hearsay_intel_target_trigger"]
@@ -254,7 +270,7 @@ class TestIntel(unittest.TestCase):
 
     # --- edge cases ---
     def test_target_spymaster_guards_county(self):
-        self.assertIn("exists = scope:county", values()["hearsay_intel_target_spymaster_intrigue"])
+        self.assertIn("exists = scope:county", values()["hearsay_intel_guard"])
 
     def test_task_ends_when_nothing_is_left(self):
         self.assertIn("set_council_task = { task_type = task_disrupt_schemes }", effects()["hearsay_intel_done_effect"])
