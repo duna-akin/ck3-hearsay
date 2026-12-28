@@ -266,14 +266,14 @@ def build_rumors() -> tuple[str, str, dict[str, str]]:
     """(scripted effect, customizable localization, loc keys)"""
     effect = [
         "# Root = the subject of a rumor. When it will tell of their personality, picks one of the traits it brings to",
-        "# light for the event to hint at. Cleared by the event's option.",
+        "# light for the message or scene to hint at.",
         "hearsay_pick_rumor_effect = {",
         "\tif = {\n\t\tlimit = { has_variable = hearsay_rumor }\n\t\tremove_variable = hearsay_rumor\n\t}",
     ]
     for start, cert, manner in (("if", "2", True), ("else_if", "2.5", False)):
         effect += [f"\t{start} = {{", f"\t\tlimit = {{ hearsay_cert = {cert} }}", "\t\trandom_list = {",
                    *(f"\t\t\t1 = {{\n\t\t\t\ttrigger = {{ has_trait = {t} }}\n"
-                     f"\t\t\t\tset_variable = {{ name = hearsay_rumor value = flag:{t} }}\n\t\t\t}}"
+                     f"\t\t\t\tset_variable = {{ name = hearsay_rumor value = flag:{t} days = 90 }}\n\t\t\t}}"
                      for t in RUMORS if (t in MANNER) == manner), "\t\t}", "\t}"]
     effect.append("}")
     custom = ["# Root = the subject of a rumor, after hearsay_pick_rumor_effect.", "HearsayRumor = {", "\ttype = character"]

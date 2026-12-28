@@ -141,7 +141,7 @@ class TestScript(unittest.TestCase):
         self.assertIn("hearsay_raise_cert_effect = yes", meet)  # one step, never exact
         self.assertIn("remove_list_global_variable", meet)
         for body in (note, learn, meet):
-            self.assertNotIn("hearsay_mil", body.replace("hearsay_mil_learned_tt", ""))  # no army, no wealth
+            self.assertNotIn("hearsay_mil", body)  # no army, no wealth
         self.assertIn("hearsay_cert < 3", blocks("common/scripted_triggers/hearsay_triggers.txt")["hearsay_company_candidate_trigger"])
         change = blocks("common/on_action/hearsay_on_actions.txt")["hearsay_on_player_change"]
         self.assertIn("hearsay_company_forget_effect = yes", change)
@@ -231,14 +231,7 @@ class TestScript(unittest.TestCase):
         self.assertLess(u_at, set_at)
 
     # --- military reports ---
-    def test_mil_events_defined(self):
-        ev = blocks("events/hearsay_mil_events.txt")
-        for eid in ("hearsay.0011", "hearsay.0012", "hearsay.0013"):
-            self.assertIn(eid, ev)
-            self.assertIn("scope:hearsay_subject = { hearsay_raise_mil_effect = yes }", ev[eid])
-            self.assertIn("custom_tooltip = hearsay_mil_learned_tt", ev[eid])
-        self.assertIn("right_portrait", ev["hearsay.0013"])
-        self.assertIn("scope:hearsay_messenger", ev["hearsay.0013"])
+    def test_reports_stop_at_good_intelligence(self):
         raise_ = blocks("common/scripted_effects/hearsay_effects.txt")["hearsay_raise_mil_effect"]
         self.assertIn("hearsay_set_mil_at_least_effect = { LEVEL = 3 }", raise_)
         self.assertNotIn("LEVEL = 4", raise_)
@@ -246,16 +239,15 @@ class TestScript(unittest.TestCase):
     def test_roll_shares_budget(self):
         eff = blocks("common/scripted_effects/hearsay_effects.txt")
         roll = eff["hearsay_rumor_roll_effect"]
-        for gate in ("hearsay_rumor_cd", "hearsay_rumor_month", "chance = 20", "every_character_war"):
+        for gate in ("hearsay_rumor_cd", "hearsay_rumor_month", "chance = 35", "every_character_war"):
             self.assertIn(gate, roll)
         self.assertRegex(roll, r"50 = \{\s*trigger = \{ any_in_list = \{ list = hearsay_report_pool hearsay_mil_candidate_trigger = yes \} \}")
         # The weekly ticker triggers itself, so it would carry a permanent list, or an earlier subject, for good.
         self.assertNotIn("add_to_list", roll)
-        for pool, (merchant, traveler, letter) in {"report": (12, 11, 13), "rumor": (1, 2, 3)}.items():
+        for pool, following in (("report", r"hearsay_send_rumor_effect = \{ KIND = report LEARN = hearsay_raise_mil_effect \}"),
+                                ("rumor", r"if = \{\s*limit = \{ NOT = \{ has_variable = hearsay_tale_cd")):
             self.assertRegex(roll, rf"random_in_list = \{{\s*list = hearsay_{pool}_pool\s*limit = \{{ hearsay_\w+_candidate_trigger = yes \}}\s*"
-                             r"save_scope_as = hearsay_subject\s*root = \{ hearsay_send_rumor_effect = \{ "
-                             rf"MERCHANT = hearsay\.{merchant:04} TRAVELER = hearsay\.{traveler:04} LETTER = hearsay\.{letter:04} \}} \}}")
-        self.assertIn("days = 90", eff["hearsay_send_rumor_effect"])
+                             rf"save_scope_as = hearsay_subject\s*root = \{{\s*{following}")
         trig = blocks("common/scripted_triggers/hearsay_triggers.txt")["hearsay_mil_candidate_trigger"]
         self.assertIn("hearsay_mil_level < 3", trig)
         self.assertIn("is_landed = yes", trig)

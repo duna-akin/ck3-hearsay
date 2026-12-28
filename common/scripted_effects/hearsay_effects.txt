@@ -435,7 +435,7 @@ hearsay_rumor_roll_effect = {
 			days = 30
 		}
 		random = {
-			chance = 20
+			chance = 35
 			top_liege = {
 				every_neighboring_and_across_water_top_liege_realm_owner = {
 					add_to_temporary_list = hearsay_rumor_pool
@@ -508,7 +508,7 @@ hearsay_rumor_roll_effect = {
 						list = hearsay_report_pool
 						limit = { hearsay_mil_candidate_trigger = yes }
 						save_scope_as = hearsay_subject
-						root = { hearsay_send_rumor_effect = { MERCHANT = hearsay.0012 TRAVELER = hearsay.0011 LETTER = hearsay.0013 } }
+						root = { hearsay_send_rumor_effect = { KIND = report LEARN = hearsay_raise_mil_effect } }
 					}
 				}
 				50 = {
@@ -516,7 +516,13 @@ hearsay_rumor_roll_effect = {
 						list = hearsay_rumor_pool
 						limit = { hearsay_rumor_candidate_trigger = yes }
 						save_scope_as = hearsay_subject
-						root = { hearsay_send_rumor_effect = { MERCHANT = hearsay.0001 TRAVELER = hearsay.0002 LETTER = hearsay.0003 } }
+						root = {
+							if = {
+								limit = { NOT = { has_variable = hearsay_tale_cd } }
+								trigger_event = { on_action = hearsay_tales }
+							}
+							else = { hearsay_send_rumor_effect = { KIND = rumor LEARN = hearsay_raise_cert_effect } }
+						}
 					}
 				}
 			}
@@ -524,17 +530,18 @@ hearsay_rumor_roll_effect = {
 	}
 }
 
-# Root = the player, scope:hearsay_subject = whom the rumor is about. It comes with a merchant or another traveler, or
-# in a letter from a vassal or, without one, a courtier.
+# Root = the player. A rumor (KIND = rumor) or a report on forces (KIND = report) about scope:hearsay_subject that leaves nothing to
+# decide: a short message, and the player knows a little more.
 hearsay_send_rumor_effect = {
 	set_variable = {
 		name = hearsay_rumor_cd
 		value = yes
 		days = 90
 	}
+	scope:hearsay_subject = { hearsay_pick_rumor_effect = yes }
 	random_list = {
-		40 = { trigger_event = $MERCHANT$ }
-		40 = { trigger_event = $TRAVELER$ }
+		40 = { hearsay_rumor_toast_effect = { TEXT = hearsay_$KIND$_merchant_toast } }
+		40 = { hearsay_rumor_toast_effect = { TEXT = hearsay_$KIND$_traveler_toast } }
 		20 = {
 			trigger = {
 				OR = {
@@ -555,8 +562,55 @@ hearsay_send_rumor_effect = {
 					save_scope_as = hearsay_messenger
 				}
 			}
-			trigger_event = $LETTER$
+			hearsay_rumor_toast_effect = { TEXT = hearsay_$KIND$_letter_toast }
 		}
+	}
+	scope:hearsay_subject = { $LEARN$ = yes }
+}
+
+hearsay_rumor_toast_effect = {
+	send_interface_toast = {
+		type = event_toast_text_neutral
+		title = $TEXT$
+		desc = $TEXT$_desc
+		left_icon = scope:hearsay_subject
+	}
+}
+
+# Root = the player. Start of a scene in events/hearsay_tale_events.txt: at most one a year. The teller leaves when it is over.
+hearsay_begin_tale_effect = {
+	set_variable = {
+		name = hearsay_tale_cd
+		value = yes
+		years = 1
+	}
+	set_variable = {
+		name = hearsay_rumor_cd
+		value = yes
+		days = 90
+	}
+	scope:hearsay_subject = { hearsay_pick_rumor_effect = yes }
+	create_character = {
+		template = $TELLER$
+		location = root.location
+		culture = root.culture
+		faith = root.faith
+		dynasty = none
+		gender_female_chance = 50
+		save_scope_as = hearsay_teller
+	}
+}
+
+# Root = the player, in the option of a scene: as much as any rumor teaches, or twice as much.
+hearsay_hear_effect = {
+	custom_tooltip = hearsay_learned_tt
+	scope:hearsay_subject = { hearsay_raise_cert_effect = yes }
+}
+hearsay_hear_more_effect = {
+	custom_tooltip = hearsay_learned_more_tt
+	scope:hearsay_subject = {
+		hearsay_raise_cert_effect = yes
+		hearsay_raise_cert_effect = yes
 	}
 }
 

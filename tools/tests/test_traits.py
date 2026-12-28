@@ -215,13 +215,13 @@ class TestTraits(unittest.TestCase):
         manner, nature = effect.split("limit = { hearsay_cert = 2 }")[1].split("limit = { hearsay_cert = 2.5 }")
         self.assertEqual(set(re.findall(r"has_trait = (\w+)", manner)), set(RUMORS) & set(MANNER))
         self.assertEqual(set(re.findall(r"has_trait = (\w+)", nature)), set(RUMORS) - set(MANNER))
-        ev, texts = blocks("events/hearsay_rumor_events.txt"), read("localization/english/hearsay_l_english.yml")
         hint = blocks("common/customizable_localization/hearsay_trait_loc.txt")["HearsayRumorHint"]
         self.assertEqual(re.findall(r"localization_key = hearsay_hint_(\w+)", hint), ["nature", *gen_traits.gen_loc.SKILLS])
-        for e in ("hearsay.0001", "hearsay.0002", "hearsay.0003"):
-            self.assertIn("hearsay_pick_rumor_effect = yes", ev[e])
-            self.assertRegex(texts, rf"(?m)^ {e}\.desc: .*\[hearsay_subject\.Custom\('HearsayRumorHint'\)\]\"$")
-            self.assertRegex(ev[e], r"hearsay_raise_cert_effect = yes\s+if = \{\s*limit = \{ has_variable = hearsay_rumor \}\s*remove_variable")
+        # It clears itself: the message may still be on screen when everything else is done.
+        self.assertEqual(effect.count("set_variable = {"), effect.count("days = 90 }"))
+        effects = blocks("common/scripted_effects/hearsay_effects.txt")
+        for user in ("hearsay_send_rumor_effect", "hearsay_begin_tale_effect"):
+            self.assertIn("scope:hearsay_subject = { hearsay_pick_rumor_effect = yes }", effects[user])
 
     def test_types_file_sorts_first(self):
         self.assertTrue(all(gen_traits.TYPES_FILE < rel for rel, _ in gen_traits.gui_files()))

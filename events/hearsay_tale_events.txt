@@ -1,0 +1,497 @@
+﻿namespace = hearsay
+
+# Scenes around a rumor about scope:hearsay_subject, picked by the on_action hearsay_tales. Each is a choice between knowing more
+# and something else. What is told is always true.
+
+# A dismissed servant.
+hearsay.0041 = {
+	type = character_event
+	title = hearsay.0041.t
+	desc = hearsay.0041.desc
+	theme = intrigue
+	override_background = { reference = courtyard }
+	cooldown = { years = 10 }
+	immediate = {
+		hearsay_begin_tale_effect = { TELLER = servant_character }
+	}
+	left_portrait = {
+		character = scope:hearsay_teller
+		animation = worry
+	}
+	right_portrait = {
+		character = scope:hearsay_subject
+		animation = personality_rational
+	}
+	option = {
+		name = hearsay.0041.a
+		trigger = { scope:hearsay_subject = { hearsay_cert < 2.5 } }
+		remove_short_term_gold = minor_gold_value
+		hearsay_hear_more_effect = yes
+		stress_impact = { greedy = minor_stress_impact_gain }
+	}
+	option = {
+		name = hearsay.0041.b
+		hearsay_hear_effect = yes
+	}
+	option = {
+		name = hearsay.0041.c
+		add_prestige = miniscule_prestige_gain
+		scope:hearsay_subject = {
+			add_opinion = {
+				target = root
+				modifier = pleased_opinion
+				opinion = 10
+			}
+		}
+	}
+	after = {
+		scope:hearsay_teller = { silent_disappearance_effect = yes }
+	}
+}
+
+# A groom in the wine cellar.
+hearsay.0042 = {
+	type = character_event
+	title = hearsay.0042.t
+	desc = hearsay.0042.desc
+	theme = feast
+	override_background = { reference = tavern }
+	cooldown = { years = 10 }
+	trigger = {
+		scope:hearsay_subject = {
+			highest_held_title_tier >= tier_county
+			NOT = { is_at_war_with = root }
+		}
+	}
+	immediate = {
+		hearsay_begin_tale_effect = { TELLER = servant_character }
+	}
+	left_portrait = {
+		character = scope:hearsay_teller
+		animation = drink_goblet
+	}
+	right_portrait = {
+		character = scope:hearsay_subject
+		animation = personality_rational
+	}
+	option = {
+		name = hearsay.0042.a
+		trigger = { scope:hearsay_subject = { hearsay_cert < 2.5 } }
+		duel = {
+			skill = intrigue
+			value = medium_skill_rating
+			60 = {
+				desc = hearsay.0042.a.success
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 3.5
+					min = -50
+				}
+				hearsay_hear_more_effect = yes
+			}
+			40 = {
+				desc = hearsay.0042.a.failure
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -3.5
+					min = -35
+				}
+				scope:hearsay_subject = {
+					add_opinion = {
+						target = root
+						modifier = annoyed_opinion
+						opinion = -15
+					}
+				}
+			}
+		}
+	}
+	option = {
+		name = hearsay.0042.b
+		hearsay_hear_effect = yes
+	}
+	option = {
+		name = hearsay.0042.c
+		scope:hearsay_subject = {
+			add_opinion = {
+				target = root
+				modifier = pleased_opinion
+				opinion = 15
+			}
+		}
+	}
+	after = {
+		scope:hearsay_teller = { silent_disappearance_effect = yes }
+	}
+}
+
+# A bird that repeats its owner.
+hearsay.0043 = {
+	type = character_event
+	title = hearsay.0043.t
+	desc = hearsay.0043.desc
+	theme = merchant
+	override_background = { reference = market }
+	cooldown = { years = 10 }
+	immediate = {
+		hearsay_begin_tale_effect = { TELLER = merchant_template }
+	}
+	left_portrait = {
+		character = scope:hearsay_teller
+		animation = storyteller
+	}
+	right_portrait = {
+		character = scope:hearsay_subject
+		animation = shock
+	}
+	option = {
+		name = hearsay.0043.a
+		remove_short_term_gold = tiny_gold_value
+		hearsay_hear_effect = yes
+		add_stress = minor_stress_loss
+	}
+	option = {
+		name = hearsay.0043.b
+		remove_short_term_gold = tiny_gold_value
+		hearsay_hear_effect = yes
+		scope:hearsay_subject = {
+			add_opinion = {
+				target = root
+				modifier = pleased_opinion
+				opinion = 15
+			}
+		}
+	}
+	option = {
+		name = hearsay.0043.c
+		add_prestige = miniscule_prestige_gain
+	}
+	after = {
+		scope:hearsay_teller = { silent_disappearance_effect = yes }
+	}
+}
+
+# A ballad.
+hearsay.0051 = {
+	type = character_event
+	title = hearsay.0051.t
+	desc = hearsay.0051.desc
+	theme = court
+	override_background = { reference = throne_room }
+	cooldown = { years = 10 }
+	trigger = {
+		scope:hearsay_subject = { highest_held_title_tier >= tier_county }
+	}
+	immediate = {
+		hearsay_begin_tale_effect = { TELLER = bard_template }
+	}
+	left_portrait = {
+		character = scope:hearsay_teller
+		animation = storyteller
+	}
+	right_portrait = {
+		character = scope:hearsay_subject
+		animation = personality_bold
+	}
+	option = {
+		name = hearsay.0051.a
+		hearsay_hear_effect = yes
+		scope:hearsay_subject = {
+			add_opinion = {
+				target = root
+				modifier = pleased_opinion
+				opinion = 10
+			}
+		}
+	}
+	option = {
+		name = hearsay.0051.b
+		trigger = { scope:hearsay_subject = { hearsay_cert < 2.5 } }
+		remove_short_term_gold = tiny_gold_value
+		hearsay_hear_more_effect = yes
+	}
+	option = {
+		name = hearsay.0051.c
+		add_prestige = minor_prestige_gain
+		scope:hearsay_subject = {
+			add_opinion = {
+				target = root
+				modifier = annoyed_opinion
+				opinion = -15
+			}
+		}
+		stress_impact = { compassionate = minor_stress_impact_gain }
+	}
+	after = {
+		scope:hearsay_teller = { silent_disappearance_effect = yes }
+	}
+}
+
+# A puppet show.
+hearsay.0052 = {
+	type = character_event
+	title = hearsay.0052.t
+	desc = hearsay.0052.desc
+	theme = friendly
+	override_background = { reference = market }
+	cooldown = { years = 10 }
+	trigger = {
+		scope:hearsay_subject = { highest_held_title_tier >= tier_county }
+	}
+	immediate = {
+		hearsay_begin_tale_effect = { TELLER = bard_template }
+	}
+	left_portrait = {
+		character = scope:hearsay_teller
+		animation = laugh
+	}
+	right_portrait = {
+		character = scope:hearsay_subject
+		animation = disapproval
+	}
+	option = {
+		name = hearsay.0052.a
+		add_stress = minor_stress_loss
+		hearsay_hear_effect = yes
+		scope:hearsay_subject = {
+			add_opinion = {
+				target = root
+				modifier = annoyed_opinion
+				opinion = -10
+			}
+		}
+	}
+	option = {
+		name = hearsay.0052.b
+		trigger = { scope:hearsay_subject = { hearsay_cert < 2.5 } }
+		remove_short_term_gold = tiny_gold_value
+		hearsay_hear_more_effect = yes
+	}
+	option = {
+		name = hearsay.0052.c
+		add_dread = miniscule_dread_gain
+		scope:hearsay_subject = {
+			add_opinion = {
+				target = root
+				modifier = pleased_opinion
+				opinion = 15
+			}
+		}
+	}
+	after = {
+		scope:hearsay_teller = { silent_disappearance_effect = yes }
+	}
+}
+
+# A likeness for a suitor.
+hearsay.0053 = {
+	type = character_event
+	title = hearsay.0053.t
+	desc = hearsay.0053.desc
+	theme = marriage
+	override_background = { reference = study }
+	cooldown = { years = 10 }
+	trigger = {
+		scope:hearsay_subject = {
+			is_adult = yes
+			is_married = no
+			is_betrothed = no
+			is_ruler = no
+			hearsay_cert < 2
+		}
+	}
+	immediate = {
+		hearsay_begin_tale_effect = { TELLER = merchant_template }
+	}
+	left_portrait = {
+		character = scope:hearsay_teller
+		animation = personality_rational
+	}
+	right_portrait = {
+		character = scope:hearsay_subject
+		animation = personality_honorable
+	}
+	option = {
+		name = hearsay.0053.a
+		trigger = { scope:hearsay_subject = { hearsay_cert < 2.5 } }
+		remove_short_term_gold = tiny_gold_value
+		hearsay_hear_more_effect = yes
+	}
+	option = {
+		name = hearsay.0053.b
+		hearsay_hear_effect = yes
+	}
+	option = {
+		name = hearsay.0053.c
+		remove_short_term_gold = minor_gold_value
+		add_prestige = minor_prestige_gain
+	}
+	after = {
+		scope:hearsay_teller = { silent_disappearance_effect = yes }
+	}
+}
+
+# What they say of the player.
+hearsay.0061 = {
+	type = character_event
+	title = hearsay.0061.t
+	desc = {
+		desc = hearsay.0061.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { hearsay_feared_trigger = yes }
+				desc = {
+					random_valid = {
+						triggered_desc = {
+							trigger = { has_trait = sadistic }
+							desc = hearsay.0061.sadistic
+						}
+						triggered_desc = {
+							trigger = { has_trait = wrathful }
+							desc = hearsay.0061.wrathful
+						}
+						triggered_desc = {
+							trigger = { has_trait = vengeful }
+							desc = hearsay.0061.vengeful
+						}
+						triggered_desc = {
+							trigger = { has_trait = callous }
+							desc = hearsay.0061.callous
+						}
+					}
+				}
+			}
+			triggered_desc = {
+				trigger = { hearsay_admired_trigger = yes }
+				desc = {
+					random_valid = {
+						triggered_desc = {
+							trigger = { has_trait = brave }
+							desc = hearsay.0061.brave
+						}
+						triggered_desc = {
+							trigger = { has_trait = generous }
+							desc = hearsay.0061.generous
+						}
+						triggered_desc = {
+							trigger = { has_trait = just }
+							desc = hearsay.0061.just
+						}
+						triggered_desc = {
+							trigger = { has_trait = compassionate }
+							desc = hearsay.0061.compassionate
+						}
+					}
+				}
+			}
+			triggered_desc = {
+				trigger = { hearsay_mocked_trigger = yes }
+				desc = {
+					random_valid = {
+						triggered_desc = {
+							trigger = { has_trait = craven }
+							desc = hearsay.0061.craven
+						}
+						triggered_desc = {
+							trigger = { has_trait = gluttonous }
+							desc = hearsay.0061.gluttonous
+						}
+						triggered_desc = {
+							trigger = { has_trait = greedy }
+							desc = hearsay.0061.greedy
+						}
+						triggered_desc = {
+							trigger = { has_trait = lazy }
+							desc = hearsay.0061.lazy
+						}
+						triggered_desc = {
+							trigger = { has_trait = lustful }
+							desc = hearsay.0061.lustful
+						}
+					}
+				}
+			}
+			desc = hearsay.0061.nothing
+		}
+	}
+	theme = court
+	override_background = { reference = throne_room }
+	cooldown = { years = 10 }
+	trigger = {
+		is_adult = yes
+		scope:hearsay_subject = {
+			highest_held_title_tier >= tier_county
+			NOT = { is_at_war_with = root }
+		}
+	}
+	immediate = {
+		hearsay_begin_tale_effect = { TELLER = servant_character }
+	}
+	left_portrait = {
+		character = scope:hearsay_teller
+		animation = worry
+	}
+	right_portrait = {
+		character = scope:hearsay_subject
+		animation = schadenfreude
+	}
+	option = {
+		name = hearsay.0061.a
+		add_stress = minor_stress_loss
+	}
+	option = {
+		name = hearsay.0061.feared.o
+		trigger = {
+			hearsay_feared_trigger = yes
+		}
+		add_dread = minor_dread_gain
+	}
+	option = {
+		name = hearsay.0061.admired.o
+		trigger = {
+			hearsay_feared_trigger = no
+			hearsay_admired_trigger = yes
+		}
+		add_prestige = minor_prestige_gain
+	}
+	option = {
+		name = hearsay.0061.mocked.o
+		trigger = {
+			hearsay_feared_trigger = no
+			hearsay_admired_trigger = no
+			hearsay_mocked_trigger = yes
+		}
+		add_dread = minor_dread_gain
+		scope:hearsay_subject = {
+			add_opinion = {
+				target = root
+				modifier = annoyed_opinion
+				opinion = -10
+			}
+		}
+	}
+	option = {
+		name = hearsay.0061.nothing.o
+		trigger = {
+			hearsay_feared_trigger = no
+			hearsay_admired_trigger = no
+			hearsay_mocked_trigger = no
+		}
+		add_prestige = miniscule_prestige_gain
+	}
+	option = {
+		name = hearsay.0061.b
+		remove_short_term_gold = tiny_gold_value
+		hearsay_hear_effect = yes
+		scope:hearsay_subject = {
+			add_opinion = {
+				target = root
+				modifier = pleased_opinion
+				opinion = 15
+			}
+		}
+	}
+	after = {
+		scope:hearsay_teller = { silent_disappearance_effect = yes }
+	}
+}

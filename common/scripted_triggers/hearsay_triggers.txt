@@ -221,3 +221,30 @@ hearsay_intel_cruel_target_trigger = {
 		has_trait = wrathful
 	}
 }
+
+# Root = the player. What other courts say of them; the first that is true (hearsay.0061).
+hearsay_feared_trigger = {
+	OR = {
+		has_trait = sadistic
+		has_trait = wrathful
+		has_trait = vengeful
+		has_trait = callous
+	}
+}
+hearsay_admired_trigger = {
+	OR = {
+		has_trait = brave
+		has_trait = generous
+		has_trait = just
+		has_trait = compassionate
+	}
+}
+hearsay_mocked_trigger = {
+	OR = {
+		has_trait = craven
+		has_trait = gluttonous
+		has_trait = greedy
+		has_trait = lazy
+		has_trait = lustful
+	}
+}

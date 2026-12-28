@@ -133,3 +133,20 @@ hearsay_intel_monthly = {
 		100 = hearsay.0033 # Bad: wasted bribes
 	}
 }
+
+# Root = the player, scope:hearsay_subject = whom the rumor is about. A scene if one fits, else the usual message.
+hearsay_tales = {
+	random_events = {
+		100 = hearsay.0041
+		100 = hearsay.0042
+		60 = hearsay.0043
+		100 = hearsay.0051
+		100 = hearsay.0052
+		200 = hearsay.0053
+		100 = hearsay.0061
+	}
+	fallback = hearsay_talk
+}
+hearsay_talk = {
+	effect = { hearsay_send_rumor_effect = { KIND = rumor LEARN = hearsay_raise_cert_effect } }
+}
