@@ -26,9 +26,14 @@ def run(work: pathlib.Path, script: str) -> None:
         raise SystemExit(f"{script} failed:\n{done.stdout[-3000:]}{done.stderr[-3000:]}")
 
 
+def check_target(target: pathlib.Path) -> None:
+    """The target is replaced as a whole, so it may hold nothing that a release does not."""
+    if target.exists() and (other := sorted(p.name for p in target.iterdir() if p.name not in SHIPPED)):
+        raise SystemExit(f"{target} is not a release folder, it holds {', '.join(other)}")
+
+
 def build(target: pathlib.Path) -> None:
-    if target.exists() and any(target.iterdir()) and not (target / "descriptor.mod").exists():
-        raise SystemExit(f"{target} is not a release folder")
+    check_target(target)
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         work = pathlib.Path(tmp) / "hearsay"
         subprocess.run(["git", "clone", "-q", str(ROOT), str(work)], check=True)
