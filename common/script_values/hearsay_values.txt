@@ -23,6 +23,10 @@ hearsay_cert = {
 		value = 4
 	}
 	else_if = {
+		limit = { hearsay_well_known_trigger = yes }
+		value = 3
+	}
+	else_if = {
 		limit = {
 			is_alive = yes
 			has_variable = hearsay_cert
