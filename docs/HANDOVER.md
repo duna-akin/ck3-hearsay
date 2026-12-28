@@ -16,7 +16,8 @@ behind each feature.
 | 1.3.0 | Hidden traits and personalities, revealed in layers | on `main`, pushed |
 | 1.3.1 | Character search and skill sorting cannot reveal what is hidden | on `main`, pushed |
 | 1.3.2 | The same for the marriage and concubine windows; sorting by a skill keeps strangers, at the bottom; no tooltip or list prints true values | on `main`, pushed |
-| 1.4.0 | Hidden wealth and number of traits, the colored map of Gather Intelligence, the Foreign Spy, meeting guests at activities | on `feat/wealth`, not merged; seen in game except for the list under "Open items" |
+| 1.4.0 | Hidden wealth and number of traits, the colored map of Gather Intelligence, the Foreign Spy, meeting guests at activities | on `main`, pushed; seen in game except for the list under "Open items" |
+| 1.5.0 | Skills of the player's own people as letters, Gather Intelligence only in diplomatic range | on `feat/letter-skills`, not merged, not seen in game |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`.
@@ -50,6 +51,10 @@ Both scales are stored on the observed character as variables and read through s
 - Only `hearsay_set_cert_at_least_effect = { LEVEL = N }` (raise-only) and `hearsay_downgrade_known_effect` may
   write it. `tools/lint.py` enforces this through `CERT_WRITERS`.
 
+- Known live, without a stored value: family, spouses, council and liege are 4 (`hearsay_auto_known_trigger`); other courtiers,
+  guests and direct vassals are 3 (`hearsay_well_known_trigger`): every trait, and one letter per skill. Before 1.5 they were
+  4 too; `hearsay_start_effect` lowers old saves once (`global_var:hearsay_v15_migrated`).
+
 **Military level:** `var:hearsay_mil`, read through the value `hearsay_mil_level`.
 - Levels: 0 Unknown, 1 a faint estimate, 2 an estimate, 3 good intelligence, 4 exact.
 - 4 is never stored. It comes from `hearsay_mil_auto_exact_trigger`: true for the player, the player's
@@ -77,7 +82,7 @@ knowledge:
 - Whoever is there (state `passive` or `active`, not `travel`) is at least known by name and goes on the global list
   `hearsay_company`.
 - When the activity is over, the host and 2-6 others (`hearsay_company_size`, by diplomacy) become one step better known, up to
-  a Reliable account, and one toast names them. Exact knowledge stays for family, court and vassals. Before 1.4 everyone at
+  a Reliable account, and one toast names them. Exact knowledge stays for family, council and liege. Before 1.4 everyone at
   an activity became Known at once; what old saves learned that way stays.
 - The activity itself carries the mark `hearsay_company_noted`, so a tour with several stops counts once. An heir starts
   with an empty list.
