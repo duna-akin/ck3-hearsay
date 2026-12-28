@@ -271,7 +271,7 @@ knowledge:
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 180 tests
+cd tools && python3 -m unittest discover -s tests   # 183 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|quality|gui]   # regenerate military files; gui: all window copies
@@ -281,6 +281,7 @@ python3 tools/gen_intel_map.py                      # regenerate the map of Gath
 python3 tools/gen_traits.py [types|lines|masked|rumors]   # regenerate the GUI types, hidden-trait files, masked texts
 python3 tools/gen_sort.py                           # regenerate searching by trait and sorting by skill
 python3 tools/gen_loc.py                            # regenerate the skill loc replace file
+python3 tools/release.py <folder>                   # build the version for players, see below
 ```
 
 - Every `common/` and `events/` file needs exactly one UTF-8 BOM. Loc files start with BOM + `l_english:`.
@@ -293,6 +294,11 @@ python3 tools/gen_loc.py                            # regenerate the skill loc r
   read-only), on an `Xvfb` display, driven with XTest. It needs 8 GB of memory, so never beside the player's own game, and
   has no DLC. With the whole playset, start it without `-debug_mode` (which then reads all files once per mod) and lay tiny
   textures over the models of the mods.
+- The repo holds the version for the author's playset: many windows are adapted copies of other mods, so it is not for
+  players. `release.py` builds theirs from the last commit: it regenerates `gui/` and `localization/replace/` with
+  `HEARSAY_PLAIN=1` (`playset.PLAIN`: read the game alone), runs all checks, and ships no tools, notes or copies of mods.
+  What exists only in mods is listed in `FROM_MODS` (`gui_patches.py`, `gen_traits.py`). A window that a mod replaces in
+  the playset is tested by the player only in that form: look at the game's own form in the sealed game (`MOD=<folder>`).
 - Development docs: specs, plans, and spike results (in the v1.2 plan) are in `docs/superpowers/`.
 
 ## Engine lessons learned (hard-won; trust these)
@@ -368,5 +374,7 @@ python3 tools/gen_loc.py                            # regenerate the skill loc r
 
 ## Open items
 
+- Release on Steam: the plain-game version is built and seen in the sealed game; still to do are the cover image
+  (`thumbnail.png`), the page text with a note on mods that change the same windows, and the upload by the player.
 - Not yet seen in game: the maps of the kurultai tasks and of the real Convince De Jure (both need a DLC; stand-in tasks
   worked), prisoners in the outliner.
