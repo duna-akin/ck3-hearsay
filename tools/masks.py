@@ -176,6 +176,9 @@ RULES = [(re.compile(r"\[" + regex + r"(?:\|[^\[\]]*)?\]"), repl) for regex, rep
     (WHO + rf"\.(?P<call>{OF_SKILLS})", lambda m: either(exact(m["who"]), f"{m['who']}.{m['call']}", HIDDEN_SKILLS)),
 )] + [
     (re.compile(r'(?<=tooltip = ")\[SkillItem\.GetSkillBreakdownTooltip\](?=")'), "SKILL_ITEM_TOOLTIP"),
+    # A row that only names the personality.
+    (re.compile(r"""(?<=raw_text = ")\[Character\.Custom\('HearsayPersonalityLink'\)\](?=")"""), lambda m:
+     either(nature_known("Character"), "Character.GetAIPersonality", "Character.Custom('HearsayPersonality')")),
     # The points behind an aptitude.
     (re.compile(r'(?P<data>datacontext = "\[(?:AppointCourtPositionView\.GetAptitudeTooltip\(\s*(?P<who>Character)\.Self\s*\)|(?P<post>CourtPosition)'
                 r'\.GetAptitudeTooltip|DiarchyWindow\.GetDiarchAptitudeTooltip\(\s*Character\.Self\s*\))\]")(?P<line>\s*\n\s*)(?!\s|visible)'),

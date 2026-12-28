@@ -178,6 +178,10 @@ class TestMasks(unittest.TestCase):
             text = (ROOT / f"gui/{rel}.gui").read_text(encoding="utf-8-sig")
             tips = re.findall(r'(?:breakdown_tooltip = \{|"breakdown_datacontext"\s*\{)\s*(?:datacontext = "[^"]*"\s*)?visible = "\[StringIsEmpty\(', text)
             self.assertEqual(len(tips), count, rel)
+        # A row of its own says how well they are known; inside a sentence their name stands there instead.
+        row = (ROOT / "gui/window_court_position_appoint.gui").read_text(encoding="utf-8-sig")
+        self.assertIn(f"raw_text = \"[Select_CString( {masks.nature_known('Character')}, Character.GetAIPersonality, "
+                      "Character.Custom('HearsayPersonality') )]\"", row)
         # What someone achieves in office is seen, however little is known of them.
         self.assertEqual(masks.mask("[CourtPosition.GetEmployerBonuses]"), "[CourtPosition.GetEmployerBonuses]")
 

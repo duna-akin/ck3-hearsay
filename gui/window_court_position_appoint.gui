@@ -715,7 +715,7 @@ types AppointCourtPositionTypes
 									text_single = {
 										name = "character_relation"
 										layoutpolicy_horizontal = expanding
-										raw_text = "[Character.Custom('HearsayPersonalityLink')]"
+										raw_text = "[Select_CString( StringIsEmpty( Character.Custom('HearsayNatureVeil') ), Character.GetAIPersonality, Character.Custom('HearsayPersonality') )]"
 										default_format = "#low"
 										autoresize = no
 										align = nobaseline
