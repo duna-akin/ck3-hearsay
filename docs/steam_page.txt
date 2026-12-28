@@ -17,6 +17,7 @@ In the base game you can click on any stranger from Iceland to India and read th
 [*][b]The Foreign Spy[/b], a new court position. The spy speeds up the work, makes discovery less likely, and takes the blame if you are found out.
 [*][b]Time at court.[/b] New guests and courtiers are strangers at first. You get to know them week by week, faster if your diplomacy is high.
 [*][b]Friends and lovers[/b] confide in you, and so do those who have lived at your court for years. You can then tell a strong B from a weak one.
+[*][b]Rumors.[/b] Merchants, pilgrims and letters bring news. Now and then there is a choice: pay the dismissed servant, fill the groom's cup again, or ask the minstrel for the missing verses.
 [*][b]Activities.[/b] Feasts, hunts and other gatherings let you get to know the host and some of the guests.
 [*][b]War.[/b] Every battle teaches you about your enemy's strength.
 [/list]

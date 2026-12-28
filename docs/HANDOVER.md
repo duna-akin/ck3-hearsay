@@ -22,6 +22,7 @@ behind each feature.
 | 1.6.0 | Newcomers at court become known with time | on `main`, pushed; seen in game without the other mods |
 | next | Traits of the body hidden until the player has met them or heard talk; spies report on the family | on `feat/looks`; seen in game without the other mods |
 | next | Two more levels: known by reputation, confidant | on `feat/levels`; seen in game without the other mods |
+| next | Rumor scenes with choices, other rumors as messages; spying again when there is someone new | on `feat/tales`; seen in game without the other mods |
 | 1.6.1 | Gold in the declare war window and the skill of foreign spymasters no longer leak; builds for Steam | on `main`, pushed; seen in game without the other mods |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
@@ -115,7 +116,11 @@ knowledge:
 - `localization/replace/english/hearsay_skill_l_english.yml` (about 3000 lines) is **generated** by
   `tools/gen_loc.py`. It overrides the shared skill loc keys so every skill number goes through the certainty
   ranges.
-- Rumor events: `hearsay.0001`–`0003` in `events/hearsay_rumor_events.txt`.
+- Rumors (`hearsay_rumor_roll_effect`): a 35% chance a month, 90 days apart, half of them reports on forces.
+  - Nothing to decide: a message (`hearsay_send_rumor_effect`). The player wanted popups only for decisions.
+  - Scenes with a choice: `events/hearsay_tale_events.txt`, picked by the on_action `hearsay_tales`; at most one a year, each at most
+    once in ten years. If none fits, its fallback sends the message.
+  - Rumors are always true, also what others say of the player (`hearsay.0061`). False ones are an idea for later (issue #6).
 
 **Military (v1.1)**
 - `tools/gen_mil.py` generates:
@@ -126,7 +131,7 @@ knowledge:
     plus anchored regex patches in `tools/gui_patches.py`.
 - Ranges use K format: under 1000 plain, 1000–9999 one decimal K, 10000 and up whole K. War-overview side
   totals use the same format through `HearsayMilAttackers` / `HearsayMilDefenders`.
-- Report events: `hearsay.0011`–`0013`.
+- Reports on forces are messages, see the rumors above.
 
 **Gather Intelligence (v1.2)**
 - Council task `task_hearsay_gather_intel` (`common/council_tasks/hearsay_council_tasks.txt`):
