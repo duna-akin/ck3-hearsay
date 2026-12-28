@@ -55,7 +55,7 @@ def wealth_known(who: str) -> str:
 
 
 # Items of windows and the player's own top bar have getters of the same names.
-PERSON = r"(?!\w+Item\.|InGameTopbar\.)" + WHO
+PERSON = r"(?!(?!CharacterItem\.)\w+Item\.|InGameTopbar\.)" + WHO
 DOMICILE = r"(?P<who>(?!GetPlayer\b)(?:\w+\.)*?(?:Get)?Domicile)"
 AMOUNTS = {
     "GetGold": "HearsayGoldAmount",
@@ -98,7 +98,7 @@ def _wealth_tip(m, custom: str) -> str:
 
 def _sign(m) -> str:
     """Unless their wealth is exact, treat the amount as positive: the text itself tells of debt."""
-    who = _owner(m["who"]) if m["who"].endswith("Domicile") else m["who"]
+    who = _owner(m["who"]) if m["who"].endswith("Domicile") else _character(m["who"])
     if m["sign"] == "GreaterThanOrEqualTo":
         return f"Or( {m[0]}, StringIsEmpty( {who}.Custom('HearsayWealthExactFlag') ) )"
     return f"And( {m[0]}, {wealth_known(who)} )"
@@ -123,7 +123,7 @@ def _known_tip(m, who: str) -> str:
 
 
 def _character(who: str) -> str:
-    return "CharacterListItem.GetCharacter" if who == "CharacterListItem" else who
+    return f"{who}.GetCharacter" if who in ("CharacterListItem", "CharacterItem") else who
 
 
 RULES = [(re.compile(r"\[" + regex + r"(?:\|[^\[\]]*)?\]"), repl) for regex, repl in (
@@ -163,7 +163,7 @@ RULES = [(re.compile(r"\[" + regex + r"(?:\|[^\[\]]*)?\]"), repl) for regex, rep
     (DOMICILE + r"\.(?P<call>GetHerdBreakdown|GetHerdResourceTooltip)", lambda m: _wealth_tip(m, "HearsayHerd")),
     (DOMICILE + r"\.(?P<call>GetGoldResourceTooltip)", lambda m: _wealth_tip(m, "HearsayGold")),
     (PERSON + r"\.(?P<call>" + "|".join(map(re.escape, AMOUNTS)) + ")",
-     lambda m: f"[{m['who']}.Custom('{AMOUNTS[m['call']]}')]"),
+     lambda m: f"[{_character(m['who'])}.Custom('{AMOUNTS[m['call']]}')]"),
     (r"(?P<value>[^\[\]|]*\.ScriptValue\(\s*'(?P<name>" + "|".join(PAID) + r")'\s*\))", _paid),
     (DOMICILE + r"\.GetHerd", lambda m: f"[{_owner(m['who'])}.Custom('HearsayHerdAmount')]"),
     # Aptitude for an office: the word, and the effects of whoever is picked, as their size tells the same.

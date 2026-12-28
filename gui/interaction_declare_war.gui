@@ -1529,10 +1529,10 @@ types CharacterGold
 
         text_single = {
             name = "gold_value_positive"
-            visible = "[GreaterThanOrEqualTo_CFixedPoint(CharacterItem.GetGold, '(CFixedPoint)0')]"
+            visible = "[Or( GreaterThanOrEqualTo_CFixedPoint(CharacterItem.GetGold, '(CFixedPoint)0'), StringIsEmpty( CharacterItem.GetCharacter.Custom('HearsayWealthExactFlag') ) )]"
             layoutpolicy_horizontal = expanding
 
-            text = "[CharacterItem.GetGold|0]"
+            text = "[CharacterItem.GetCharacter.Custom('HearsayGoldAmount')]"
             align = nobaseline
             default_format = "#high"
             using = Font_Size_Medium
@@ -1541,10 +1541,10 @@ types CharacterGold
 
         text_single = {
             name = "gold_value_negative"
-            visible = "[LessThan_CFixedPoint(CharacterItem.GetGold, '(CFixedPoint)0')]"
+            visible = "[And( LessThan_CFixedPoint(CharacterItem.GetGold, '(CFixedPoint)0'), Not( StringIsEmpty( CharacterItem.GetCharacter.Custom('HearsayWealthExactFlag') ) ) )]"
             layoutpolicy_horizontal = expanding
 
-            text = "[CharacterItem.GetGold|0]"
+            text = "[CharacterItem.GetCharacter.Custom('HearsayGoldAmount')]"
             default_format = "#N"
             using = Font_Size_Medium
             max_width = 50

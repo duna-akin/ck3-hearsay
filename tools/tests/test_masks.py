@@ -186,6 +186,16 @@ class TestMasks(unittest.TestCase):
         # What someone achieves in office is seen, however little is known of them.
         self.assertEqual(masks.mask("[CourtPosition.GetEmployerBonuses]"), "[CourtPosition.GetEmployerBonuses]")
 
+    def test_gold_when_declaring_war(self):
+        self.assertEqual(masks.mask('text = "[CharacterItem.GetGold|0]"'),
+                         "text = \"[CharacterItem.GetCharacter.Custom('HearsayGoldAmount')]\"")
+        text = (ROOT / "gui/interaction_declare_war.gui").read_text(encoding="utf-8-sig")
+        signs = re.findall(r'visible = "([^"\n]*CharacterItem\.GetGold[^"\n]*)"', text)
+        self.assertEqual(len(signs), 2)
+        for sign in signs:
+            self.assertIn("CharacterItem.GetCharacter.Custom('HearsayWealthExactFlag')", sign)
+        self.assertEqual(masks.mask("[PlayerValueItem.GetBalance]"), "[PlayerValueItem.GetBalance]")
+
     def test_councillors_show_the_grade(self):
         """The council window prints skills in two ways of its own, the seats of advisors in one."""
         self.assertEqual(masks.mask('tooltip = "[SkillItem.GetSkillBreakdownTooltip]"'), 'tooltip = "SKILL_ITEM_TOOLTIP"')

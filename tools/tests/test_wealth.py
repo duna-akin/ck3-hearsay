@@ -93,7 +93,7 @@ class TestWealth(unittest.TestCase):
             self.assertEqual(masks.mask(text), text)
             self.assertEqual(text.count("("), text.count(")"))
         for own in ("[GetPlayer.GetGold|0]", "[InGameTopbar.GetTreasuryBalance|=1]", "[GetPlayer.GetDomicile.GetHerd|0]",
-                    "[MyRealmWindowVassalItem.GetHerdBreakdown]", "[CharacterItem.GetGold|0]",
+                    "[MyRealmWindowVassalItem.GetHerdBreakdown]",
                     "[LessThan_CFixedPoint(GetPlayer.GetGold, '(CFixedPoint)0')]"):
             self.assertEqual(masks.mask(own), own)
 
