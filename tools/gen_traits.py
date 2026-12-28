@@ -209,12 +209,19 @@ TYPES = {
     "widget_character_list_item": lambda t: patch_list_row("widget_character_list_item", t),
     "widget_character_list_item_finder": lambda t: trait_rows.close_gaps(patch_list_row("widget_character_list_item_finder", t)),
     "icon_trait": patch_icon_trait,
-    "hbox_character_relation_and_ai": lambda t: _patch_personality("hbox_character_relation_and_ai", t, 6, 4),
+    "hbox_character_relation_and_ai": lambda t: _patch_personality(
+        "hbox_character_relation_and_ai", t, *((1, 1) if playset.PLAIN else (6, 4))),
     "window_character_filter": patch_character_filter,
     "filter_item": patch_filter_item,
     "cooltip_type": lambda t: _patch_personality("cooltip_type", t),
     **{name: patch_masked(name) for name in MASKED},
 }
+# Types that only exist in mods, or only there print a true value; the release leaves them out.
+FROM_MODS = {"barbershop_coa_realm", "better_outliner_pinned_character_compact_row", "duel_overlay", "edu_qol_adult_guardian_badge",
+             "edu_qol_character_edu_bar_content", "js_cap_advisor_card", "miv_lb_vassal_tooltip", "outliner_prisoners_info",
+             "skill", "skills_hbox", "ueig_knight_card_trial"}
+if playset.PLAIN:
+    TYPES = {name: patch for name, patch in TYPES.items() if name not in FROM_MODS}
 
 
 def build_types() -> tuple[str, dict]:
@@ -223,7 +230,7 @@ def build_types() -> tuple[str, dict]:
         base, text = type_winner(name)
         sha = hashlib.sha256(text.encode()).hexdigest()
         bases[name] = {"base": str(base), "sha256": sha}
-        out.append(f"# {name} from {base}\n" + patch(text))
+        out.append(f"# {name} from {playset.label(base)}\n" + patch(text))
     return "\n".join(out) + "\n}\n", bases
 
 

@@ -15,6 +15,7 @@ import gen_mil  # noqa: E402
 import gen_traits  # noqa: E402
 import gui_patches  # noqa: E402
 import lint  # noqa: E402
+import playset  # noqa: E402
 
 ROOT = lint.ROOT
 BASES = json.loads((ROOT / "tools/gui_bases.json").read_text())
@@ -118,6 +119,7 @@ class TestGui(unittest.TestCase):
         for f in files:
             self.assertNotIn("ScriptValue( 'hearsay_mil_level' )", f.read_text(encoding="utf-8"), f.name)
 
+    @unittest.skipIf(playset.PLAIN, "about mods")
     def test_miv_defender_rows_hidden_unless_exact(self):
         text = (ROOT / "gui/interaction_declare_war.gui").read_text(encoding="utf-8")
         for name in ("miv_defender_answering", "miv_defender_withheld", "miv_defender_betraying"):

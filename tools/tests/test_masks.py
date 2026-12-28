@@ -201,6 +201,7 @@ class TestMasks(unittest.TestCase):
         own = "[Character.GetOpinionBreakdownText( GetPlayer )]"
         self.assertEqual(masks.mask(own), own)
 
+    @unittest.skipIf(playset.PLAIN, "about mods")
     def test_values_other_mods_work_out_from_skills(self):
         types = (ROOT / gen_traits.TYPES_FILE).read_text(encoding="utf-8-sig")
         badge = gen_traits.extract_type(types, "edu_qol_adult_guardian_badge")

@@ -7,11 +7,15 @@ import sqlite3
 PDX = pathlib.Path(os.path.expanduser("~/.local/share/Paradox Interactive/Crusader Kings III"))
 GAME = pathlib.Path(os.path.expanduser("~/.local/share/Steam/steamapps/common/Crusader Kings III/game"))
 HEARSAY = pathlib.Path(__file__).resolve().parent.parent
+# Set by release.py: build from the game alone, as if no mod were installed.
+PLAIN = bool(os.environ.get("HEARSAY_PLAIN"))
 LOC_LINE = re.compile(r'^\s*([A-Za-z0-9_.\-]+):\d*\s*"(.*)"', re.M)
 
 
 def enabled_mod_dirs() -> list[pathlib.Path]:
     """Enabled mods of the active playset, in load order (Hearsay itself excluded)."""
+    if PLAIN:
+        return []
     db = PDX / "launcher-v2.sqlite"
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     try:
@@ -27,6 +31,12 @@ def enabled_mod_dirs() -> list[pathlib.Path]:
 
 def game_and_mod_dirs() -> list[pathlib.Path]:
     return [GAME] + enabled_mod_dirs()
+
+
+def label(path: pathlib.Path) -> str:
+    """Where a file comes from, without the folders of this computer: "game/gui/..." or "<workshop id>/gui/..."."""
+    parts = path.parts
+    return "/".join(parts[parts.index("1158310") + 1:] if "1158310" in parts else parts[parts.index("game"):])
 
 
 def _loc_files(d: pathlib.Path):

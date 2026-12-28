@@ -388,7 +388,7 @@ def write_gui() -> pathlib.Path:
             if base is None:
                 raise SystemExit(f"{rel}: no base file found")
             sha = hashlib.sha256(base.read_bytes()).hexdigest()
-            header = f"{HEADER}# Base: {base} sha256 {sha}\n"
+            header = f"{HEADER}# Base: {playset.label(base)} sha256 {sha}\n"
             tmp = ROOT / ".gen_gui_tmp" / rel
             gui_patches.apply(base, patches, tmp, header)  # raises before anything real is written
             staged.append((tmp, ROOT / rel))

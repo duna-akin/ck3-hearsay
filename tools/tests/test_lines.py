@@ -41,6 +41,7 @@ class TestLines(unittest.TestCase):
             undone = undone.replace("[Character.Custom('HearsayMilRealmNote')]", "")  # realm tooltip addition
             self.assertEqual(undone, original, key)
 
+    @unittest.skipIf(playset.PLAIN, "about mods")
     def test_starts_from_winning_text(self):
         # Descriptions for Everything replaces the realm tooltip; ours must build on its version.
         self.assertIn("ck3de_realm_title", self.gen["COA_REALM_TOOLTIP_CHARACTER_ALIVE"])
@@ -96,7 +97,8 @@ class TestLines(unittest.TestCase):
         self.assertIn("CharacterWindow.GetCharacter.Custom('HearsayMilQuality')", text)
         self.assertIn("AddLocalizationIf(", text)
         # More Interactive Vassals' replace version wins, and its vassal-strength part is gated.
-        self.assertIn("MIV_BANNERMEN_STRENGTH", text)
+        if not playset.PLAIN:
+            self.assertIn("MIV_BANNERMEN_STRENGTH", text)
         for part in re.findall(r"AddLocalizationIf\(.*?'[A-Z_]+' ?\)", text):
             self.assertIn("HearsayMilExactFlag", part, part)
 

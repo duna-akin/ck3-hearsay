@@ -65,7 +65,8 @@ class TestTraits(unittest.TestCase):
             "ansf_secret_witch": ["nature"],
             "beauty_good_3": ["body"], "scarred": ["body"], "leper": ["body"], "giant": ["body"], "wounded_1": ["body"],
         }.items():
-            self.assertEqual(self.layer_of(trait), layer, trait)
+            if not (playset.PLAIN and trait in ("exam_degree_s", "ansf_secret_witch")):  # from mods
+                self.assertEqual(self.layer_of(trait), layer, trait)
 
     def test_veil_rules(self):
         hidden = blocks("common/scripted_triggers/hearsay_triggers.txt")["hearsay_trait_hidden_trigger"]
@@ -206,7 +207,7 @@ class TestTraits(unittest.TestCase):
     def test_no_raw_personality_left(self):
         text = read(gen_traits.TYPES_FILE)
         self.assertNotIn("GetAIPersonality", text)
-        self.assertEqual(text.count("Custom('HearsayPersonality')"), 7)
+        self.assertEqual(text.count("Custom('HearsayPersonality')"), 2 if playset.PLAIN else 7)
         for name in ("GetSexualityFrame",):
             for m in re.finditer(name, text):
                 self.assertIn("HearsayNatureVeil", text[max(0, m.start() - 400): m.start()])

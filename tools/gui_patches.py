@@ -8,6 +8,7 @@ import pathlib
 import re
 
 import masks
+import playset
 from trait_rows import VEIL, close_gaps, slot_overrides
 from gen_sort import CHUNK, SKILLS, SORTED
 
@@ -482,6 +483,15 @@ INTEL_MAP = [
 \t\t}}"""),
 ]
 
+# Windows that only exist in mods; the release leaves them out.
+FROM_MODS = {"gui/00_esr_portrait_opinion.gui", "gui/00_sotc_story_list.gui", "gui/multie_window.gui",
+             "gui/shared/RewReg_cooltip.gui", "gui/sotc_curia_window.gui"}
+# More Interactive Vassals tells how many of a defender's vassals will answer.
+MIV_VASSALS = [
+    (r'(name = "miv_defender_(?:answering|withheld|betraying)"\s*\n\s*visible = "\[)(.*?)(\]")', 3,
+     lambda m: f"{m.group(1)}And( {lvl(DEF)}, {m.group(2)} ){m.group(3)}"),
+]
+
 PATCHES = {
     "gui/window_council.gui": INTEL_MAP + [
         masked,
@@ -577,8 +587,7 @@ PATCHES = {
         (r'frame = "\[GuiMilitaryStrength\.GetFrame\]"\s*\n\s*\}', 1, lambda m: m.group(0) + "\n" + DW_SPACER),
         guard_box(r"DeclareWarInteractionWindow\.GetDefenderTopLiegeCharacter", f"Or( Not( {MIGHT_JOIN} ), {lvl(TOP)} )",
                   estimate_text(f"And( {MIGHT_JOIN}, Not( {lvl(TOP)} ) )", f"{TOP}.Custom('HearsayMilStrength')", f"{TOP}.Custom('HearsayMilQuality')")),
-        (r'(name = "miv_defender_(?:answering|withheld|betraying)"\s*\n\s*visible = "\[)(.*?)(\]")', 3,
-         lambda m: f"{m.group(1)}And( {lvl(DEF)}, {m.group(2)} ){m.group(3)}"),
+        *([] if playset.PLAIN else MIV_VASSALS),
         add_visible(r'name = "icon_strength_balance"', DW_EXACT),
         (r'text = "\[DeclareWarInteractionWindow\.GetMilitaryStrength\]"', 1,
          (f'text = "[{COMPARE}]"\n' + f'\ttooltip = "[{DEF}.Custom(\'HearsayMilQuality\')]"').replace("\\", "\\\\")),
@@ -599,6 +608,9 @@ PATCHES = {
          r"\1" + f'\n\tvisible = "[And( {side_exact(WD, "attackers")}, {side_exact(WD, "defenders")} )]"' + r"\2"),
     ],
 }
+if playset.PLAIN:
+    PATCHES = {rel: patches for rel, patches in PATCHES.items() if rel not in FROM_MODS}
+    PATCHES["gui/window_knights.gui"] = [masked]  # a mod replaces it in the author's playset
 
 
 def apply(base: pathlib.Path, patches, out: pathlib.Path, header: str = "") -> str:

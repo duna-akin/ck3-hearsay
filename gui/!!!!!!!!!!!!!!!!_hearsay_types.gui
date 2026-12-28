@@ -2,7 +2,7 @@
 # Whole GUI types with small edits; the first definition of a type wins.
 types HearsayTypes
 {
-# hbox_traits_list from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3856221484/gui/shared/00_edu_qol_traits.gui
+# hbox_traits_list from 3856221484/gui/shared/00_edu_qol_traits.gui
 type hbox_traits_list = hbox
 	{
 		layoutpolicy_horizontal = expanding
@@ -277,7 +277,7 @@ icon_trait = {
 		}
 		expand = {}
 	}
-# hbox_traits_list_small from /home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/lists.gui
+# hbox_traits_list_small from game/gui/shared/lists.gui
 type hbox_traits_list_small = hbox
 	{
 		layoutpolicy_horizontal = expanding
@@ -500,7 +500,7 @@ icon_trait = {
 		}
 		expand = {}
 	}
-# edu_qol_adult_guardian_badge from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3856221484/gui/00_edu_qol_character.gui
+# edu_qol_adult_guardian_badge from 3856221484/gui/00_edu_qol_character.gui
 type edu_qol_adult_guardian_badge = hbox
 	{
 		name = "edu_qol_adult_guardian_badge"
@@ -574,7 +574,7 @@ type edu_qol_adult_guardian_badge = hbox
 			}
 		}
 	}
-# edu_qol_character_edu_bar_content from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3856221484/gui/00_edu_qol_character.gui
+# edu_qol_character_edu_bar_content from 3856221484/gui/00_edu_qol_character.gui
 type edu_qol_character_edu_bar_content = hbox
 	{
 		visible = "[StringIsEmpty( Character.Custom('HearsayNatureVeil') )]"
@@ -1405,7 +1405,7 @@ type edu_qol_character_edu_bar_content = hbox
 					}
 		}
 	}
-# hbox_character_view_secondary_stats_bar from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/0000000_ihc_tao_types.gui
+# hbox_character_view_secondary_stats_bar from 3828582426/gui/0000000_ihc_tao_types.gui
 type hbox_character_view_secondary_stats_bar = hbox {
 		name = "character_view_secondary_stats_bar"
 		visible = "[Character.IsAlive]"
@@ -1848,7 +1848,7 @@ text_single = {
 			}
 		}
 	}
-# dropdown_sort_characterlist from /home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/lists.gui
+# dropdown_sort_characterlist from game/gui/shared/lists.gui
 type dropdown_sort_characterlist = dropDown {
 		name = "sort_options"
 		block "size_button_drop" {   ########### only used for character finder
@@ -1925,7 +1925,7 @@ type dropdown_sort_characterlist = dropDown {
 			}
 		}
 	}
-# widget_character_list_item from /home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/lists.gui
+# widget_character_list_item from game/gui/shared/lists.gui
 type widget_character_list_item = widget {
 		datacontext = "[CharacterListItem.GetCharacter]"
 		size = { 10 110 }
@@ -2256,7 +2256,7 @@ type widget_character_list_item = widget {
 			}
 		}
 	}
-# widget_character_list_item_finder from /home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/lists.gui
+# widget_character_list_item_finder from game/gui/shared/lists.gui
 type widget_character_list_item_finder = widget {
 		datacontext = "[CharacterListItem.GetCharacter]"
 		size = { 200 94 }
@@ -2533,7 +2533,7 @@ icon_trait = {
 			}
 		}
 	}
-# icon_trait from /home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/shared/icons.gui
+# icon_trait from game/gui/shared/icons.gui
 type icon_trait = container
 	{
 		block "faith_context"
@@ -2632,7 +2632,7 @@ trait_icon_base = {
 		}
 	}
 }
-# hbox_character_relation_and_ai from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/!!!!!!!!_ihc_emfr_relation_types.gui
+# hbox_character_relation_and_ai from 3828582426/gui/!!!!!!!!_ihc_emfr_relation_types.gui
 type hbox_character_relation_and_ai = vbox
 	{
 		layoutpolicy_horizontal = expanding
@@ -3047,7 +3047,7 @@ type hbox_character_relation_and_ai = vbox
 			}
 		}
 	}
-# window_character_filter from /home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_character_filter.gui
+# window_character_filter from game/gui/window_character_filter.gui
 type window_character_filter = window {
 		name = "character_filter_window"
 		visible_at_creation = no
@@ -3554,7 +3554,7 @@ text = "[Select_CString( StringIsEmpty( GuiScope.SetRoot( GetPlayer.MakeScope ).
 		}
 		window_character_filter_manage_presets = {}
 	}
-# filter_item from /home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_character_filter.gui
+# filter_item from game/gui/window_character_filter.gui
 type filter_item = hbox {
 		visible = "[Not( EqualTo_string( CharacterListFilter.GetName, Localize('sexuality_filter') ) )]"
 		spacing = 10
@@ -3589,7 +3589,7 @@ type filter_item = hbox {
 			}
 		}
 	}
-# cooltip_type from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/!!!!!!!!_ihc_emfr_relation_types.gui
+# cooltip_type from 3828582426/gui/!!!!!!!!_ihc_emfr_relation_types.gui
 type cooltip_type = widget {
 		name = "character_tooltip"
 		alwaystransparent = no
@@ -4017,7 +4017,7 @@ type cooltip_type = widget {
 			}
 		}
 	}
-# outliner_pinned_characters_info from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/00_00_ihc_beo_pinned_notes_outliner.gui
+# outliner_pinned_characters_info from 3828582426/gui/00_00_ihc_beo_pinned_notes_outliner.gui
 type outliner_pinned_characters_info = vbox {
 		# One normalization per section opening, instead of one per source row.
 		state = {
@@ -4668,7 +4668,7 @@ type outliner_pinned_characters_info = vbox {
 			layoutpolicy_horizontal = expanding
 		}
 	}
-# better_outliner_pinned_character_compact_row from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/hud_outliner.gui
+# better_outliner_pinned_character_compact_row from 3828582426/gui/hud_outliner.gui
 type better_outliner_pinned_character_compact_row = hbox {
 		name = "pinned_character_compact_item"
 		datacontext = "[Scope.Char]"
@@ -5106,7 +5106,7 @@ type better_outliner_pinned_character_compact_row = hbox {
 			}
 		}
 	}
-# skills_hbox from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2636170225/gui/duel_overlay_types.gui
+# skills_hbox from 2636170225/gui/duel_overlay_types.gui
 type skills_hbox = hbox {
 		margin = { 2 0 }
 		skill = {
@@ -5130,7 +5130,7 @@ type skills_hbox = hbox {
 			blockoverride "frame" { frame = 5 }
 		}
 	}
-# skill from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2636170225/gui/duel_overlay_types.gui
+# skill from 2636170225/gui/duel_overlay_types.gui
 type skill = vbox {
 		spacing = -3
 
@@ -5165,7 +5165,7 @@ type skill = vbox {
 			}
 		}
 	}
-# duel_overlay from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2636170225/gui/duel_overlay_types.gui
+# duel_overlay from 2636170225/gui/duel_overlay_types.gui
 type duel_overlay = hbox {
 		datacontext = "[EventWindow.AccessEventWindowData]"
 		layoutpolicy_horizontal = expanding
@@ -5759,7 +5759,7 @@ type duel_overlay = hbox {
 			}
 		}
 	}
-# miv_lb_vassal_tooltip from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2712590542/gui/miv_loyalty_balance.gui
+# miv_lb_vassal_tooltip from 2712590542/gui/miv_loyalty_balance.gui
 type miv_lb_vassal_tooltip = miv_value_breakdown_list {
         using = GeneralTooltipSetup
         visible = "[And( Not( GetPlayer.MakeScope.Var('miv_lb_invalid').IsSet ), GetScriptedGui('miv_lb_vassal_valid').IsShown( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'liege', GetPlayer.MakeScope.Var('miv_lb_ruler').GetCharacter.MakeScope ).End ) )]"
@@ -5815,7 +5815,7 @@ type miv_lb_vassal_tooltip = miv_value_breakdown_list {
             }
         }
     }
-# barbershop_coa_realm from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2220326926/gui/window_barbershop.gui
+# barbershop_coa_realm from 2220326926/gui/window_barbershop.gui
 type barbershop_coa_realm = hbox {
 		vbox = {
 			coa_realm_huge_crown = {
@@ -5909,7 +5909,7 @@ type barbershop_coa_realm = hbox {
 			expand = { }
 		}
 	}
-# widget_confederation_title_item from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3783913999/gui/window_confederation.gui
+# widget_confederation_title_item from 3783913999/gui/window_confederation.gui
 type widget_confederation_title_item = widget {
 		minimumsize = { 0 60 }
 		allow_outside = yes
@@ -6027,7 +6027,7 @@ type widget_confederation_title_item = widget {
 		}
 
 	}
-# widget_confederation_member_list_item from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3783913999/gui/window_confederation.gui
+# widget_confederation_member_list_item from 3783913999/gui/window_confederation.gui
 type widget_confederation_member_list_item = widget {
 		hbox = {
 			layoutpolicy_horizontal = expanding
@@ -6134,7 +6134,7 @@ type widget_confederation_member_list_item = widget {
 			}
 		}
 	}
-# widget_christian_church_character_list_item from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3827420629/gui/window_pam_christian_church.gui
+# widget_christian_church_character_list_item from 3827420629/gui/window_pam_christian_church.gui
 type widget_christian_church_character_list_item = widget
 	{
 		datacontext = "[CharacterListItem.GetCharacter]"
@@ -6351,7 +6351,7 @@ type widget_christian_church_character_list_item = widget
 			}
 		}
 	}
-# dynastic_cycle_participant_groups from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3783913999/gui/window_tgp_dynastic_cycle.gui
+# dynastic_cycle_participant_groups from 3783913999/gui/window_tgp_dynastic_cycle.gui
 type dynastic_cycle_participant_groups = window  {
 		name = "dynastic_cycle_participant_groups"
 		widgetanchor = right
@@ -6507,7 +6507,7 @@ type dynastic_cycle_participant_groups = window  {
 			}
 		}
 	}
-# widget_councillor_item from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/00_iqta_types.gui
+# widget_councillor_item from 3828582426/gui/00_iqta_types.gui
 type widget_councillor_item = widget {
 		size = { 260 250 }
 
@@ -7204,7 +7204,7 @@ type widget_councillor_item = widget {
 			}
 		}
 	}
-# domicile_location_icon from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/!!!!!!!_ihc_er_map_icons.gui
+# domicile_location_icon from 3828582426/gui/!!!!!!!_ihc_er_map_icons.gui
 type domicile_location_icon = widget
 	{
 		name = "domicile_map_icon" #lesson_china_open_estate uses this
@@ -7831,7 +7831,7 @@ type domicile_location_icon = widget
 			}
 		}
 	}
-# outliner_prisoners_info from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/hud_outliner.gui
+# outliner_prisoners_info from 3828582426/gui/hud_outliner.gui
 type outliner_prisoners_info = vbox {
 		name = "prisoners"
 		layoutpolicy_horizontal = expanding
@@ -8939,7 +8939,7 @@ type outliner_prisoners_info = vbox {
 			layoutpolicy_horizontal = expanding
 		}
 	}
-# ueig_knight_card_trial from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3817982211/gui/shared/ueig_knight_cards_trial.gui
+# ueig_knight_card_trial from 3817982211/gui/shared/ueig_knight_cards_trial.gui
 type ueig_knight_card_trial = widget {
 		size = { 230 224 }
 		vbox = {
@@ -9107,7 +9107,7 @@ type ueig_knight_card_trial = widget {
 			}
 		}
 	}
-# js_cap_advisor_card from /home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2992026311/gui/council_advisors_mod.gui
+# js_cap_advisor_card from 2992026311/gui/council_advisors_mod.gui
 type js_cap_advisor_card = widget {
 		size = { 260 250 }
 
