@@ -20,6 +20,7 @@ behind each feature.
 | 1.5.0 | Skills of all who serve the player as letters, Gather Intelligence only in diplomatic range | on `main`, pushed |
 | 1.6.0 | Personal modifiers hidden below a Reliable account | on `main`, pushed; seen in game |
 | 1.6.0 | Newcomers at court become known with time | on `main`, pushed; seen in game without the other mods |
+| next | Traits of the body hidden until the player has met them or heard talk | on `feat/looks`; not yet seen in game |
 | 1.6.1 | Gold in the declare war window and the skill of foreign spymasters no longer leak; builds for Steam | on `main`, pushed; seen in game without the other mods |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
@@ -191,8 +192,12 @@ knowledge:
 - Formulas are mirrored in `tools/hearsay_intel.py`; the tests compare its constants with the script.
 
 **Hidden traits (v1.3)**, design in `docs/superpowers/specs/2026-12-26-hearsay-traits-design.md`
-- Traits reuse skill certainty: body always visible, renown at 1, upbringing at 2, nature at 3. The lists `BODY`,
-  `RENOWN` and `NATURE` are in `tools/hearsay_traits.py`; `tools/gen_layers.py` writes the triggers and the number of
+- Traits reuse skill certainty: renown at 1, upbringing at 2, nature at 3. The body needs `hearsay_looks` instead: 1 for what is
+  striking (giant, leper, a great beauty), 2 for the rest. That is the certainty, but at least 2 for anyone the player has met.
+  - Met (`hearsay_met_trigger`): courtiers, guests and prisoners live, and whoever has `hearsay_seen`. The weekly event sets that
+    for them and for everyone at the same activity, so that it outlasts the meeting. Direct vassals, family and the liege
+    are at 3 or 4 anyway. Battles and other rulers of the realm do not count, and portraits stay. The player chose this.
+- The lists `BODY`, `STRIKING`, `RENOWN` and `NATURE` are in `tools/hearsay_traits.py`; `tools/gen_layers.py` writes the triggers and the number of
   traits shown. A trait in no list (also any that a mod adds) is upbringing, so it is never plain by mistake.
   - Body is only what one could see. Renown is only what the whole world talks about, scandals included. Habits,
     lifestyles, exam degrees and unseen illnesses are upbringing. The player chose this.
