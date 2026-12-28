@@ -374,7 +374,7 @@ python3 tools/release.py <folder>                   # build the version for play
 
 ## Open items
 
-- Release on Steam: the plain-game version is built and seen in the sealed game; still to do are the cover image
-  (`thumbnail.png`), the page text with a note on mods that change the same windows, and the upload by the player.
+- Release on Steam: the plain-game version is built and seen in the sealed game; the cover is
+  `thumbnail.png`; still to do are the page text with a note on mods that change the same windows, and the upload by the player.
 - Not yet seen in game: the maps of the kurultai tasks and of the real Convince De Jure (both need a DLC; stand-in tasks
   worked), prisoners in the outliner.
