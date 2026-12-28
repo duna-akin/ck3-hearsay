@@ -25,10 +25,17 @@ You know your family, your spouses and your liege exactly. You know your direct 
 [h2]Compatibility[/h2]
 [list]
 [*]Made for Crusader Kings III 1.21. No DLC and no other mods needed.
-[*]Can be added to a running game. It starts within three months of game time.
+[*]Save-game compatible: you can add it to a running game. It starts within three months of game time.
+[*]Before you remove it from a running game, give your spymaster another task than Gather Intelligence.
 [*]Made for single player.
 [*]English only for now.
 [*]Hearsay changes many windows, among them the character, council, court, marriage, declare war, war overview, knights, title and ledger windows. Another mod that changes the same windows will conflict: whichever loads last wins. If the other mod wins, exact numbers can show up in that window. Place Hearsay below such mods in your playset; their changes to those windows are then lost.
 [/list]
+
+[h2]Immersive Historical Collection[/h2]
+Hearsay was made and played together with the [url=https://steamcommunity.com/workshop/filedetails/?id=3493464410]Immersive Historical Collection (IHC)[/url] by PreFire. Place Hearsay at the very bottom, below the IHC - Mega Compatch. Some windows, such as the character window, then have the form of the base game, without what the collection adds to them.
+
+[h2]Credits[/h2]
+Hearsay was inspired by [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2874007571]obfusCKate - Hidden Information[/url], which first took away the all-knowing eye in Crusader Kings III. Thank you for the idea!
 
 If you find a window that still gives a secret away, please leave a comment with a screenshot.
