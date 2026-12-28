@@ -107,17 +107,17 @@ hearsay_raise_cert_effect = {
 	}
 }
 
-# Scope = the player; there is no root at game start. Stores what they know of their family, council, court and vassals, so it outlasts the
+# Scope = the player; there is no root at game start. Stores what they know of their family, council and vassals, so it outlasts the
 # relationship (and the player's death).
 hearsay_store_known_effect = {
 	save_temporary_scope_as = hearsay_self
 	every_close_family_member = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }
 	every_spouse = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }
-	every_courtier = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }
-	every_pool_guest = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }
-	every_foreign_court_guest = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }
 	every_vassal = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }
-	every_councillor = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }
+	every_councillor = {
+		limit = { NOT = { is_courtier_of = scope:hearsay_self } }
+		hearsay_set_cert_at_least_effect = { LEVEL = 3 }
+	}
 	liege ?= {
 		if = {
 			limit = { NOT = { this = scope:hearsay_self } }
@@ -170,6 +170,29 @@ hearsay_refresh_effect = {
 				name = hearsay_tracked
 				target = scope:hearsay_dead_character
 			}
+		}
+	}
+}
+
+# Root = the player, weekly. Whoever lives at court, as a courtier or a guest, becomes known with time.
+# 520 is a year with a diplomacy of 10, half a year with 20 and two years with 5.
+hearsay_acquaint_effect = {
+	every_courtier_or_guest = {
+		limit = { hearsay_cert < 3 }
+		set_variable = {
+			name = hearsay_acquaintance
+			value = hearsay_acquaintance
+		}
+		if = {
+			limit = { var:hearsay_acquaintance >= 520 }
+			hearsay_set_cert_at_least_effect = { LEVEL = 3 }
+		}
+		else_if = {
+			limit = { var:hearsay_acquaintance >= 260 }
+			hearsay_set_cert_at_least_effect = { LEVEL = 2 }
+		}
+		else = {
+			hearsay_set_cert_at_least_effect = { LEVEL = 1 }
 		}
 	}
 }
@@ -327,6 +350,11 @@ hearsay_start_effect = {
 	}
 	if = {
 		limit = { NOT = { has_variable = hearsay_ticker } }
+		# They know the court they start with, or had before they inherited. Newcomers of the last ruler stay newcomers.
+		every_courtier_or_guest = {
+			limit = { NOT = { has_variable = hearsay_acquaintance } }
+			hearsay_set_cert_at_least_effect = { LEVEL = 3 }
+		}
 		set_variable = {
 			name = hearsay_ticker
 			value = yes

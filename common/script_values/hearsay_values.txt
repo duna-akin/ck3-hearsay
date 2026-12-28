@@ -36,6 +36,20 @@ hearsay_cert = {
 	}
 }
 
+# Root = someone at the player's court. How well they are known after one more week there: see hearsay_acquaint_effect.
+hearsay_acquaintance = {
+	value = 0
+	add = {
+		value = global_var:hearsay_player.diplomacy
+		min = 5
+		max = 20
+	}
+	if = {
+		limit = { has_variable = hearsay_acquaintance }
+		add = var:hearsay_acquaintance
+	}
+}
+
 # Packs certainty and the character's two fixed random offsets into one number for the display:
 # cert * 6 + o3 * 2 + b  (0-29; 24 and above means Known).
 hearsay_state = {

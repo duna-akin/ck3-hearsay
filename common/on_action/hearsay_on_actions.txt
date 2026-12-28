@@ -12,10 +12,6 @@ quarterly_playable_pulse = {
 	on_actions = { hearsay_on_quarterly }
 }
 
-on_leave_court = {
-	on_actions = { hearsay_on_leave_court }
-}
-
 on_death = {
 	on_actions = { hearsay_on_death hearsay_mil_on_death }
 }
@@ -57,18 +53,6 @@ hearsay_on_quarterly = {
 	trigger = { is_ai = no }
 	effect = {
 		hearsay_start_effect = yes
-	}
-}
-
-# Root = the character leaving, scope:old_employer = the court they left.
-hearsay_on_leave_court = {
-	trigger = {
-		exists = global_var:hearsay_player
-		exists = scope:old_employer
-		scope:old_employer = global_var:hearsay_player
-	}
-	effect = {
-		hearsay_set_cert_at_least_effect = { LEVEL = 3 }
 	}
 }
 

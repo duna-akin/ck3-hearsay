@@ -39,25 +39,40 @@ class TestScript(unittest.TestCase):
         effects = blocks("common/scripted_effects/hearsay_effects.txt")
         self.assertIn("hearsay_store_known_effect", effects["hearsay_refresh_effect"])
 
-    def test_own_people_are_known_by_letter(self):
-        """Council, vassals, courtiers and guests: a Reliable account, live. Family and liege stay exact."""
+    def test_vassals_and_council_are_known_by_letter(self):
+        """Vassals and landed councillors: a Reliable account, live. Family and liege stay exact."""
         trig = blocks("common/scripted_triggers/hearsay_triggers.txt")
         exact, well = trig["hearsay_auto_known_trigger"], trig["hearsay_well_known_trigger"]
-        effects = blocks("common/scripted_effects/hearsay_effects.txt")
-        store = effects["hearsay_store_known_effect"]
-        for check, each in (("is_courtier_of", ("every_courtier",)), ("is_vassal_of", ("every_vassal",)),
-                            ("is_councillor_of", ("every_councillor",)),
-                            ("is_foreign_court_or_pool_guest_of", ("every_pool_guest", "every_foreign_court_guest"))):
-            self.assertNotIn(check, exact)
-            self.assertIn(check, well)
-            for name in each:
-                self.assertIn(f"{name} = {{ hearsay_set_cert_at_least_effect = {{ LEVEL = 3 }} }}", store)
+        store = blocks("common/scripted_effects/hearsay_effects.txt")["hearsay_store_known_effect"]
+        self.assertIn("is_vassal_of", well)
+        self.assertIn("every_vassal = { hearsay_set_cert_at_least_effect = { LEVEL = 3 } }", store)
+        # A seat on the council does not make a newcomer at court better known.
+        self.assertRegex(well, r"is_councillor_of = global_var:hearsay_player\s*NOT = \{ is_courtier_of = global_var:hearsay_player \}")
+        self.assertRegex(store, r"every_councillor = \{\s*limit = \{ NOT = \{ is_courtier_of = scope:hearsay_self \} \}")
         for check in ("is_close_family_of", "is_spouse_of"):
             self.assertIn(check, exact)
         cert = blocks("common/script_values/hearsay_values.txt")["hearsay_cert"]
         self.assertRegex(cert, r"hearsay_well_known_trigger = yes[^=]*AND = \{[^{}]*\}\s*\}\s*\}\s*value = 3")
         self.assertLess(cert.index("hearsay_auto_known_trigger"), cert.index("hearsay_well_known_trigger"))
-        self.assertIn("LEVEL = 3", blocks("common/on_action/hearsay_on_actions.txt")["hearsay_on_leave_court"])
+
+    def test_newcomers_become_known_with_time(self):
+        """Guests and new courtiers: a faint rumor first, more every week they are there, the faster the higher the diplomacy."""
+        effects = {k: re.sub(r"#.*", "", v) for k, v in blocks("common/scripted_effects/hearsay_effects.txt").items()}
+        values = blocks("common/script_values/hearsay_values.txt")
+        acquaint = effects["hearsay_acquaint_effect"]
+        self.assertRegex(acquaint, r"every_courtier_or_guest = \{\s*limit = \{ hearsay_cert < 3 \}")
+        self.assertRegex(acquaint, r"(?s)hearsay_acquaintance >= 520.*LEVEL = 3.*hearsay_acquaintance >= 260.*LEVEL = 2.*LEVEL = 1")
+        low, high = (int(re.search(rf"{end} = (\d+)", values["hearsay_acquaintance"])[1]) for end in ("min", "max"))
+        self.assertEqual([520 / week for week in (high, 10, low)], [26, 52, 104])  # weeks: half a year, one, two
+        self.assertIn("hearsay_acquaint_effect = yes", blocks("events/hearsay_ticker_events.txt")["hearsay.9000"])
+        # Being at court alone makes nobody known: neither live, nor when what is known gets stored, nor by leaving.
+        self.assertNotIn("guest", blocks("common/scripted_triggers/hearsay_triggers.txt")["hearsay_well_known_trigger"])
+        self.assertNotRegex(effects["hearsay_store_known_effect"], r"every_(courtier|\w*guest)")
+        self.assertNotIn("on_leave_court", blocks("common/on_action/hearsay_on_actions.txt"))
+        # The court someone starts with, or already had as an heir, is no court of strangers. Newcomers of the last ruler stay so.
+        self.assertRegex(effects["hearsay_start_effect"],
+                         r"NOT = \{ has_variable = hearsay_ticker \}[\s\S]*every_courtier_or_guest = \{\s*"
+                         r"limit = \{ NOT = \{ has_variable = hearsay_acquaintance \} \}\s*hearsay_set_cert_at_least_effect = \{ LEVEL = 3 \}")
 
     def test_exact_knowledge_is_never_stored(self):
         """Exact comes from the live relation alone. Old saves hold a 4, which must count as 3 from the first moment."""

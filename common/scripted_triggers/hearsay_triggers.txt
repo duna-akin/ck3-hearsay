@@ -9,14 +9,16 @@ hearsay_auto_known_trigger = {
 	}
 }
 
-# Root = a character. True if the player always has a Reliable account of them (live check).
+# Root = a character. True if the player always has a Reliable account of them (live check). Whoever lives at court becomes known
+# with time instead, in office or not: hearsay_acquaint_effect.
 hearsay_well_known_trigger = {
 	exists = global_var:hearsay_player
 	OR = {
-		is_courtier_of = global_var:hearsay_player
 		is_vassal_of = global_var:hearsay_player
-		is_councillor_of = global_var:hearsay_player
-		is_foreign_court_or_pool_guest_of = global_var:hearsay_player
+		AND = {
+			is_councillor_of = global_var:hearsay_player
+			NOT = { is_courtier_of = global_var:hearsay_player }
+		}
 	}
 }
 
