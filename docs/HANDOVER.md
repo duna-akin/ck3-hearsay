@@ -271,7 +271,7 @@ knowledge:
 ## Workflow
 
 ```bash
-cd tools && python3 -m unittest discover -s tests   # 179 tests
+cd tools && python3 -m unittest discover -s tests   # 180 tests
 python3 tools/lint.py                               # BOMs, writer whitelists, structure
 python3 tools/check_gui_bases.py                    # after game/mod updates: are GUI bases unchanged and still winning?
 python3 tools/gen_mil.py [values|loc|lines|quality|gui]   # regenerate military files; gui: all window copies
