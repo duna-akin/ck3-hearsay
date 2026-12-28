@@ -54,6 +54,16 @@ hearsay_finder_trait = {
 		}
 		if = {
 			limit = {
+				hearsay_trait_manner_trigger = yes
+				var:hearsay_finder_cert < 2.5
+			}
+			set_variable = {
+				name = hearsay_finder_cert
+				value = 2.5
+			}
+		}
+		if = {
+			limit = {
 				hearsay_trait_upbringing_trigger = yes
 				var:hearsay_finder_cert < 2
 			}
@@ -1102,6 +1112,16 @@ hearsay_picker_trait = {
 			set_variable = {
 				name = hearsay_picker_cert
 				value = 3
+			}
+		}
+		if = {
+			limit = {
+				hearsay_trait_manner_trigger = yes
+				var:hearsay_picker_cert < 2.5
+			}
+			set_variable = {
+				name = hearsay_picker_cert
+				value = 2.5
 			}
 		}
 		if = {

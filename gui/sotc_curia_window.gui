@@ -292,7 +292,7 @@ widget = {
 										}
 										blockoverride "value"
 										{
-											text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]"
+											text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]"
 										}
 										blockoverride "tooltip"
 										{
@@ -910,7 +910,7 @@ widget = {
 										}
 										blockoverride "value"
 										{
-											text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_stewardship' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_stewardship' ) ) ) ) ) )]"
+											text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_stewardship' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_stewardship' ) ) ) ) ) )]"
 										}
 										blockoverride "tooltip"
 										{
@@ -1528,7 +1528,7 @@ widget = {
 										}
 										blockoverride "value"
 										{
-											text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_intrigue' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_intrigue' ) ) ) ) ) )]"
+											text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_intrigue' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_intrigue' ) ) ) ) ) )]"
 										}
 										blockoverride "tooltip"
 										{
@@ -2082,7 +2082,7 @@ widget = {
 										parentanchor = center
 										margin_bottom = 4
 										align = center
-										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]"
+										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]"
 									}
 									background = {
 										name = "skill_icon_bg"
@@ -2101,7 +2101,7 @@ widget = {
 										parentanchor = center
 										margin_bottom = 4
 										align = center
-										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_martial' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_martial' ) ) ) ) ) )]"
+										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_martial' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_martial' ) ) ) ) ) )]"
 									}
 									background = {
 										name = "skill_icon_bg"
@@ -2120,7 +2120,7 @@ widget = {
 										parentanchor = center
 										margin_bottom = 4
 										align = center
-										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_stewardship' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_stewardship' ) ) ) ) ) )]"
+										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_stewardship' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_stewardship' ) ) ) ) ) )]"
 									}
 									background = {
 										name = "skill_icon_bg"
@@ -2139,7 +2139,7 @@ widget = {
 										parentanchor = center
 										margin_bottom = 4
 										align = center
-										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_intrigue' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_intrigue' ) ) ) ) ) )]"
+										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_intrigue' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_intrigue' ) ) ) ) ) )]"
 									}
 									background = {
 										name = "skill_icon_bg"
@@ -2158,7 +2158,7 @@ widget = {
 										parentanchor = center
 										margin_bottom = 4
 										align = center
-										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_learning' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_learning' ) ) ) ) ) )]"
+										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_learning' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_learning' ) ) ) ) ) )]"
 									}
 									background = {
 										name = "skill_icon_bg"
@@ -2311,7 +2311,7 @@ widget = {
 																	parentanchor = center
 																	margin_bottom = 4
 																	align = center
-																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]"
+																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]"
 																}
 																background = {
 																	name = "skill_icon_bg"
@@ -2330,7 +2330,7 @@ widget = {
 																	parentanchor = center
 																	margin_bottom = 4
 																	align = center
-																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_martial' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_martial' ) ) ) ) ) )]"
+																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_martial' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_martial' ) ) ) ) ) )]"
 																}
 																background = {
 																	name = "skill_icon_bg"
@@ -2349,7 +2349,7 @@ widget = {
 																	parentanchor = center
 																	margin_bottom = 4
 																	align = center
-																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_stewardship' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_stewardship' ) ) ) ) ) )]"
+																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_stewardship' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_stewardship' ) ) ) ) ) )]"
 																}
 																background = {
 																	name = "skill_icon_bg"
@@ -2368,7 +2368,7 @@ widget = {
 																	parentanchor = center
 																	margin_bottom = 4
 																	align = center
-																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_intrigue' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_intrigue' ) ) ) ) ) )]"
+																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_intrigue' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_intrigue' ) ) ) ) ) )]"
 																}
 																background = {
 																	name = "skill_icon_bg"
@@ -2387,7 +2387,7 @@ widget = {
 																	parentanchor = center
 																	margin_bottom = 4
 																	align = center
-																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_learning' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_learning' ) ) ) ) ) )]"
+																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_learning' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_learning' ) ) ) ) ) )]"
 																}
 																background = {
 																	name = "skill_icon_bg"
@@ -2716,7 +2716,7 @@ widget = {
 										parentanchor = center
 										margin_bottom = 4
 										align = center
-										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]"
+										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]"
 									}
 									background = {
 										name = "skill_icon_bg"
@@ -2735,7 +2735,7 @@ widget = {
 										parentanchor = center
 										margin_bottom = 4
 										align = center
-										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_martial' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_martial' ) ) ) ) ) )]"
+										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_martial' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_martial' ) ) ) ) ) )]"
 									}
 									background = {
 										name = "skill_icon_bg"
@@ -2754,7 +2754,7 @@ widget = {
 										parentanchor = center
 										margin_bottom = 4
 										align = center
-										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_stewardship' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_stewardship' ) ) ) ) ) )]"
+										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_stewardship' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_stewardship' ) ) ) ) ) )]"
 									}
 									background = {
 										name = "skill_icon_bg"
@@ -2773,7 +2773,7 @@ widget = {
 										parentanchor = center
 										margin_bottom = 4
 										align = center
-										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_intrigue' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_intrigue' ) ) ) ) ) )]"
+										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_intrigue' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_intrigue' ) ) ) ) ) )]"
 									}
 									background = {
 										name = "skill_icon_bg"
@@ -2792,7 +2792,7 @@ widget = {
 										parentanchor = center
 										margin_bottom = 4
 										align = center
-										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_learning' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_learning' ) ) ) ) ) )]"
+										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_learning' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_learning' ) ) ) ) ) )]"
 									}
 									background = {
 										name = "skill_icon_bg"
@@ -2945,7 +2945,7 @@ widget = {
 																	parentanchor = center
 																	margin_bottom = 4
 																	align = center
-																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]"
+																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]"
 																}
 																background = {
 																	name = "skill_icon_bg"
@@ -2964,7 +2964,7 @@ widget = {
 																	parentanchor = center
 																	margin_bottom = 4
 																	align = center
-																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_martial' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_martial' ) ) ) ) ) )]"
+																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_martial' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_martial' ) ) ) ) ) )]"
 																}
 																background = {
 																	name = "skill_icon_bg"
@@ -2983,7 +2983,7 @@ widget = {
 																	parentanchor = center
 																	margin_bottom = 4
 																	align = center
-																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_stewardship' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_stewardship' ) ) ) ) ) )]"
+																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_stewardship' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_stewardship' ) ) ) ) ) )]"
 																}
 																background = {
 																	name = "skill_icon_bg"
@@ -3002,7 +3002,7 @@ widget = {
 																	parentanchor = center
 																	margin_bottom = 4
 																	align = center
-																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_intrigue' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_intrigue' ) ) ) ) ) )]"
+																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_intrigue' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_intrigue' ) ) ) ) ) )]"
 																}
 																background = {
 																	name = "skill_icon_bg"
@@ -3021,7 +3021,7 @@ widget = {
 																	parentanchor = center
 																	margin_bottom = 4
 																	align = center
-																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_learning' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_learning' ) ) ) ) ) )]"
+																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_learning' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_learning' ) ) ) ) ) )]"
 																}
 																background = {
 																	name = "skill_icon_bg"
@@ -3350,7 +3350,7 @@ widget = {
 										parentanchor = center
 										margin_bottom = 4
 										align = center
-										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]"
+										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]"
 									}
 									background = {
 										name = "skill_icon_bg"
@@ -3369,7 +3369,7 @@ widget = {
 										parentanchor = center
 										margin_bottom = 4
 										align = center
-										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_martial' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_martial' ) ) ) ) ) )]"
+										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_martial' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_martial' ) ) ) ) ) )]"
 									}
 									background = {
 										name = "skill_icon_bg"
@@ -3388,7 +3388,7 @@ widget = {
 										parentanchor = center
 										margin_bottom = 4
 										align = center
-										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_stewardship' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_stewardship' ) ) ) ) ) )]"
+										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_stewardship' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_stewardship' ) ) ) ) ) )]"
 									}
 									background = {
 										name = "skill_icon_bg"
@@ -3407,7 +3407,7 @@ widget = {
 										parentanchor = center
 										margin_bottom = 4
 										align = center
-										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_intrigue' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_intrigue' ) ) ) ) ) )]"
+										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_intrigue' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_intrigue' ) ) ) ) ) )]"
 									}
 									background = {
 										name = "skill_icon_bg"
@@ -3426,7 +3426,7 @@ widget = {
 										parentanchor = center
 										margin_bottom = 4
 										align = center
-										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_learning' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_learning' ) ) ) ) ) )]"
+										text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_learning' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_learning' ) ) ) ) ) )]"
 									}
 									background = {
 										name = "skill_icon_bg"
@@ -3579,7 +3579,7 @@ widget = {
 																	parentanchor = center
 																	margin_bottom = 4
 																	align = center
-																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]"
+																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]"
 																}
 																background = {
 																	name = "skill_icon_bg"
@@ -3598,7 +3598,7 @@ widget = {
 																	parentanchor = center
 																	margin_bottom = 4
 																	align = center
-																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_martial' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_martial' ) ) ) ) ) )]"
+																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_martial' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_martial' ) ) ) ) ) )]"
 																}
 																background = {
 																	name = "skill_icon_bg"
@@ -3617,7 +3617,7 @@ widget = {
 																	parentanchor = center
 																	margin_bottom = 4
 																	align = center
-																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_stewardship' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_stewardship' ) ) ) ) ) )]"
+																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_stewardship' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_stewardship' ) ) ) ) ) )]"
 																}
 																background = {
 																	name = "skill_icon_bg"
@@ -3636,7 +3636,7 @@ widget = {
 																	parentanchor = center
 																	margin_bottom = 4
 																	align = center
-																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_intrigue' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_intrigue' ) ) ) ) ) )]"
+																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_intrigue' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_intrigue' ) ) ) ) ) )]"
 																}
 																background = {
 																	name = "skill_icon_bg"
@@ -3655,7 +3655,7 @@ widget = {
 																	parentanchor = center
 																	margin_bottom = 4
 																	align = center
-																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_learning' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_learning' ) ) ) ) ) )]"
+																	text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_learning' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_learning' ) ) ) ) ) )]"
 																}
 																background = {
 																	name = "skill_icon_bg"

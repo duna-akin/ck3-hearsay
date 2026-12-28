@@ -13,10 +13,33 @@ hearsay_grade_diplomacy = {
 	floor = yes
 	max = 5
 }
+# Place inside the grade, 0 to 3 (hearsay_ranges.mark_of).
+hearsay_mark_diplomacy = {
+	value = diplomacy
+	subtract = 1
+	min = 0
+	subtract = {
+		value = hearsay_grade_diplomacy
+		multiply = 4
+	}
+	max = 3
+}
 # The display code of gen_loc.py: (state * 10 + frame) * 6 + grade.
 hearsay_code_diplomacy = {
 	value = hearsay_state
-	max = 24
+	if = {
+		# A confidant; whoever is known better stays above the maximum.
+		limit = {
+			is_alive = yes
+			has_variable = hearsay_cert
+			var:hearsay_cert = 3.5
+		}
+		add = {
+			value = hearsay_mark_diplomacy
+			multiply = 6
+		}
+	}
+	max = 240
 	multiply = 10
 	add = 1
 	multiply = 6
@@ -54,6 +77,30 @@ hearsay_belief_diplomacy = {
 	}
 	else_if = {
 		limit = { hearsay_cert >= 3 }
+		add = hearsay_grade_diplomacy
+		multiply = 4
+		add = 2.5
+		if = {
+			limit = {
+				hearsay_cert >= 3.5
+				hearsay_mark_diplomacy <= 0
+			}
+			subtract = 1.5
+		}
+		else_if = {
+			limit = {
+				hearsay_cert >= 3.5
+				hearsay_mark_diplomacy >= 3
+			}
+			add = 1.5
+		}
+	}
+	else_if = {
+		# What they are known for.
+		limit = {
+			hearsay_cert >= 2.5
+			hearsay_best_skill = 0
+		}
 		add = hearsay_grade_diplomacy
 		multiply = 4
 		add = 2.5
@@ -96,10 +143,33 @@ hearsay_grade_martial = {
 	floor = yes
 	max = 5
 }
+# Place inside the grade, 0 to 3 (hearsay_ranges.mark_of).
+hearsay_mark_martial = {
+	value = martial
+	subtract = 1
+	min = 0
+	subtract = {
+		value = hearsay_grade_martial
+		multiply = 4
+	}
+	max = 3
+}
 # The display code of gen_loc.py: (state * 10 + frame) * 6 + grade.
 hearsay_code_martial = {
 	value = hearsay_state
-	max = 24
+	if = {
+		# A confidant; whoever is known better stays above the maximum.
+		limit = {
+			is_alive = yes
+			has_variable = hearsay_cert
+			var:hearsay_cert = 3.5
+		}
+		add = {
+			value = hearsay_mark_martial
+			multiply = 6
+		}
+	}
+	max = 240
 	multiply = 10
 	add = 2
 	multiply = 6
@@ -137,6 +207,30 @@ hearsay_belief_martial = {
 	}
 	else_if = {
 		limit = { hearsay_cert >= 3 }
+		add = hearsay_grade_martial
+		multiply = 4
+		add = 2.5
+		if = {
+			limit = {
+				hearsay_cert >= 3.5
+				hearsay_mark_martial <= 0
+			}
+			subtract = 1.5
+		}
+		else_if = {
+			limit = {
+				hearsay_cert >= 3.5
+				hearsay_mark_martial >= 3
+			}
+			add = 1.5
+		}
+	}
+	else_if = {
+		# What they are known for.
+		limit = {
+			hearsay_cert >= 2.5
+			hearsay_best_skill = 1
+		}
 		add = hearsay_grade_martial
 		multiply = 4
 		add = 2.5
@@ -179,10 +273,33 @@ hearsay_grade_stewardship = {
 	floor = yes
 	max = 5
 }
+# Place inside the grade, 0 to 3 (hearsay_ranges.mark_of).
+hearsay_mark_stewardship = {
+	value = stewardship
+	subtract = 1
+	min = 0
+	subtract = {
+		value = hearsay_grade_stewardship
+		multiply = 4
+	}
+	max = 3
+}
 # The display code of gen_loc.py: (state * 10 + frame) * 6 + grade.
 hearsay_code_stewardship = {
 	value = hearsay_state
-	max = 24
+	if = {
+		# A confidant; whoever is known better stays above the maximum.
+		limit = {
+			is_alive = yes
+			has_variable = hearsay_cert
+			var:hearsay_cert = 3.5
+		}
+		add = {
+			value = hearsay_mark_stewardship
+			multiply = 6
+		}
+	}
+	max = 240
 	multiply = 10
 	add = 3
 	multiply = 6
@@ -220,6 +337,30 @@ hearsay_belief_stewardship = {
 	}
 	else_if = {
 		limit = { hearsay_cert >= 3 }
+		add = hearsay_grade_stewardship
+		multiply = 4
+		add = 2.5
+		if = {
+			limit = {
+				hearsay_cert >= 3.5
+				hearsay_mark_stewardship <= 0
+			}
+			subtract = 1.5
+		}
+		else_if = {
+			limit = {
+				hearsay_cert >= 3.5
+				hearsay_mark_stewardship >= 3
+			}
+			add = 1.5
+		}
+	}
+	else_if = {
+		# What they are known for.
+		limit = {
+			hearsay_cert >= 2.5
+			hearsay_best_skill = 2
+		}
 		add = hearsay_grade_stewardship
 		multiply = 4
 		add = 2.5
@@ -262,10 +403,33 @@ hearsay_grade_intrigue = {
 	floor = yes
 	max = 5
 }
+# Place inside the grade, 0 to 3 (hearsay_ranges.mark_of).
+hearsay_mark_intrigue = {
+	value = intrigue
+	subtract = 1
+	min = 0
+	subtract = {
+		value = hearsay_grade_intrigue
+		multiply = 4
+	}
+	max = 3
+}
 # The display code of gen_loc.py: (state * 10 + frame) * 6 + grade.
 hearsay_code_intrigue = {
 	value = hearsay_state
-	max = 24
+	if = {
+		# A confidant; whoever is known better stays above the maximum.
+		limit = {
+			is_alive = yes
+			has_variable = hearsay_cert
+			var:hearsay_cert = 3.5
+		}
+		add = {
+			value = hearsay_mark_intrigue
+			multiply = 6
+		}
+	}
+	max = 240
 	multiply = 10
 	add = 4
 	multiply = 6
@@ -303,6 +467,30 @@ hearsay_belief_intrigue = {
 	}
 	else_if = {
 		limit = { hearsay_cert >= 3 }
+		add = hearsay_grade_intrigue
+		multiply = 4
+		add = 2.5
+		if = {
+			limit = {
+				hearsay_cert >= 3.5
+				hearsay_mark_intrigue <= 0
+			}
+			subtract = 1.5
+		}
+		else_if = {
+			limit = {
+				hearsay_cert >= 3.5
+				hearsay_mark_intrigue >= 3
+			}
+			add = 1.5
+		}
+	}
+	else_if = {
+		# What they are known for.
+		limit = {
+			hearsay_cert >= 2.5
+			hearsay_best_skill = 3
+		}
 		add = hearsay_grade_intrigue
 		multiply = 4
 		add = 2.5
@@ -345,10 +533,33 @@ hearsay_grade_learning = {
 	floor = yes
 	max = 5
 }
+# Place inside the grade, 0 to 3 (hearsay_ranges.mark_of).
+hearsay_mark_learning = {
+	value = learning
+	subtract = 1
+	min = 0
+	subtract = {
+		value = hearsay_grade_learning
+		multiply = 4
+	}
+	max = 3
+}
 # The display code of gen_loc.py: (state * 10 + frame) * 6 + grade.
 hearsay_code_learning = {
 	value = hearsay_state
-	max = 24
+	if = {
+		# A confidant; whoever is known better stays above the maximum.
+		limit = {
+			is_alive = yes
+			has_variable = hearsay_cert
+			var:hearsay_cert = 3.5
+		}
+		add = {
+			value = hearsay_mark_learning
+			multiply = 6
+		}
+	}
+	max = 240
 	multiply = 10
 	add = 5
 	multiply = 6
@@ -386,6 +597,30 @@ hearsay_belief_learning = {
 	}
 	else_if = {
 		limit = { hearsay_cert >= 3 }
+		add = hearsay_grade_learning
+		multiply = 4
+		add = 2.5
+		if = {
+			limit = {
+				hearsay_cert >= 3.5
+				hearsay_mark_learning <= 0
+			}
+			subtract = 1.5
+		}
+		else_if = {
+			limit = {
+				hearsay_cert >= 3.5
+				hearsay_mark_learning >= 3
+			}
+			add = 1.5
+		}
+	}
+	else_if = {
+		# What they are known for.
+		limit = {
+			hearsay_cert >= 2.5
+			hearsay_best_skill = 4
+		}
 		add = hearsay_grade_learning
 		multiply = 4
 		add = 2.5
@@ -428,10 +663,33 @@ hearsay_grade_prowess = {
 	floor = yes
 	max = 5
 }
+# Place inside the grade, 0 to 3 (hearsay_ranges.mark_of).
+hearsay_mark_prowess = {
+	value = prowess
+	subtract = 1
+	min = 0
+	subtract = {
+		value = hearsay_grade_prowess
+		multiply = 4
+	}
+	max = 3
+}
 # The display code of gen_loc.py: (state * 10 + frame) * 6 + grade.
 hearsay_code_prowess = {
 	value = hearsay_state
-	max = 24
+	if = {
+		# A confidant; whoever is known better stays above the maximum.
+		limit = {
+			is_alive = yes
+			has_variable = hearsay_cert
+			var:hearsay_cert = 3.5
+		}
+		add = {
+			value = hearsay_mark_prowess
+			multiply = 6
+		}
+	}
+	max = 240
 	multiply = 10
 	add = 6
 	multiply = 6

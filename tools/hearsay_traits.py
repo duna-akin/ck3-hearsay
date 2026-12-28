@@ -70,7 +70,14 @@ STRIKING = [
     "giant", "dwarf", "leper", "blind", "one_legged", "disfigured", "beauty_bad_3", "beauty_good_3", "eoe_beauty_good_4",
 ]
 
-# Who they are, besides the traits of the categories personality and childhood: needs a reliable account.
+# How they act before others, with the category childhood: known by reputation (certainty 2.5). Every other personality trait,
+# also one that a mod adds, is part of the nature. Opposites belong together, or the lack of one would hint at the other.
+MANNER = [
+    "gluttonous", "temperate", "greedy", "generous", "lazy", "diligent", "wrathful", "calm", "patient", "impatient",
+    "arrogant", "humble", "craven", "brave", "shy", "gregarious", "arbitrary", "just", "stubborn", "fickle", "eccentric",
+]
+
+# Who they are, besides the rest of the category personality: needs a reliable account.
 NATURE = [
     "depressed_1", "depressed_genetic", "lunatic_1", "lunatic_genetic", "possessed_1", "possessed_genetic",
     "impotent", "infertile", "fecund",

@@ -19,15 +19,13 @@ HearsayTraitMark = {
 	type = character
 	text = {
 		trigger = {
-			exists = this
-			exists = scope:trait
+			hearsay_trait_hidden_trigger = yes
 			scope:trait = {
 				OR = {
 					has_trait_category = personality
 					has_trait_category = childhood
 				}
 			}
-			hearsay_cert < 3
 		}
 		localization_key = hearsay_veil_nature
 	}
@@ -104,9 +102,16 @@ HearsayPersonality = {
 	text = {
 		trigger = {
 			exists = this
-			hearsay_cert < 3
+			hearsay_cert < 2.5
 		}
 		localization_key = hearsay_personality_2
+	}
+	text = {
+		trigger = {
+			exists = this
+			hearsay_cert < 3
+		}
+		localization_key = hearsay_personality_reputation
 	}
 	text = {
 		fallback = yes
@@ -144,6 +149,12 @@ HearsayLearned = {
 			hearsay_cert < 2
 		}
 		localization_key = hearsay_learned_upbringing
+	}
+	text = {
+		trigger = {
+			hearsay_cert < 2.5
+		}
+		localization_key = hearsay_learned_manner
 	}
 	text = {
 		fallback = yes

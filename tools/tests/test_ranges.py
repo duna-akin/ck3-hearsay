@@ -15,7 +15,7 @@ from hearsay_ranges import (  # noqa: E402
     range_words,
 )
 
-COMBOS = list(itertools.product(range(6), (1, 2, 3), range(3), range(2)))
+COMBOS = list(itertools.product(range(6), (1, 2, 2.5, 3, 3.5), range(3), range(2)))
 
 
 class TestRanges(unittest.TestCase):

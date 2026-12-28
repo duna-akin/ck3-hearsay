@@ -25,6 +25,17 @@ hearsay_assign_offsets_effect = {
 # The only effect allowed to write hearsay_cert.
 hearsay_set_cert_at_least_effect = {
 	hearsay_assign_offsets_effect = yes
+	# Before 1.5 a 4 was stored too: it counts as 3.
+	if = {
+		limit = {
+			has_variable = hearsay_cert
+			var:hearsay_cert >= 4
+		}
+		set_variable = {
+			name = hearsay_cert
+			value = 3
+		}
+	}
 	if = {
 		limit = {
 			OR = {
@@ -102,6 +113,10 @@ hearsay_raise_cert_effect = {
 		hearsay_set_cert_at_least_effect = { LEVEL = 2 }
 	}
 	else_if = {
+		limit = { hearsay_cert < 2.5 }
+		hearsay_set_cert_at_least_effect = { LEVEL = 2.5 }
+	}
+	else_if = {
 		limit = { hearsay_cert < 3 }
 		hearsay_set_cert_at_least_effect = { LEVEL = 3 }
 	}
@@ -175,10 +190,10 @@ hearsay_refresh_effect = {
 }
 
 # Root = the player, weekly. Whoever lives at court, as a courtier or a guest, becomes known with time.
-# 520 is a year with a diplomacy of 10, half a year with 20 and two years with 5.
+# 520 is a year with a diplomacy of 10, half a year with 20 and two years with 5. After four times that they are confidants.
 hearsay_acquaint_effect = {
 	every_courtier_or_guest = {
-		limit = { hearsay_cert < 3 }
+		limit = { hearsay_cert < 3.5 }
 		set_variable = {
 			name = hearsay_acquaintance
 			value = hearsay_acquaintance
@@ -188,8 +203,16 @@ hearsay_acquaint_effect = {
 			value = yes
 		}
 		if = {
+			limit = { var:hearsay_acquaintance >= 2080 }
+			hearsay_set_cert_at_least_effect = { LEVEL = 3.5 }
+		}
+		else_if = {
 			limit = { var:hearsay_acquaintance >= 520 }
 			hearsay_set_cert_at_least_effect = { LEVEL = 3 }
+		}
+		else_if = {
+			limit = { var:hearsay_acquaintance >= 390 }
+			hearsay_set_cert_at_least_effect = { LEVEL = 2.5 }
 		}
 		else_if = {
 			limit = { var:hearsay_acquaintance >= 260 }
@@ -206,6 +229,21 @@ hearsay_acquaint_effect = {
 			name = hearsay_seen
 			value = yes
 		}
+	}
+}
+
+# Root = the player, weekly. Friends and lovers become confidants, and stay so when the bond ends.
+hearsay_confide_effect = {
+	every_relation = {
+		type = friend
+		type = best_friend
+		type = lover
+		type = soulmate
+		limit = {
+			is_alive = yes
+			hearsay_cert < 3.5
+		}
+		hearsay_set_cert_at_least_effect = { LEVEL = 3.5 }
 	}
 }
 

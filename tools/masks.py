@@ -5,6 +5,8 @@ A value counts as printed when it stands alone in brackets: "[Character.GetProwe
 """
 import re
 
+from hearsay_ranges import KNOWN, RELIABLE
+
 # A character in a text: "Character", "enemy", "ROOT.Char", "EventWindowData.GetPortraitCharacter('left_portrait')".
 WHO = r"(?P<who>(?!GetPlayer\b)[A-Za-z_]\w*(?:\.\w+(?:\((?:[^()'\"\[\]]|'[^']*')*\))?)*?)"
 
@@ -15,12 +17,12 @@ def number(who: str, value: str) -> str:
 
 def exact(who: str) -> str:
     """Their skills are known to the point."""
-    return f"GreaterThanOrEqualTo_int32( {number(who, 'hearsay_state')}, '(int32)24' )"
+    return f"GreaterThanOrEqualTo_int32( {number(who, 'hearsay_state')}, '(int32){KNOWN}' )"
 
 
 def well_known(who: str) -> str:
     """At least a Reliable account of them, as of all who serve the player."""
-    return f"GreaterThanOrEqualTo_int32( {number(who, 'hearsay_state')}, '(int32)18' )"
+    return f"GreaterThanOrEqualTo_int32( {number(who, 'hearsay_state')}, '(int32){RELIABLE}' )"
 
 
 def advantage_known(who: str) -> str:

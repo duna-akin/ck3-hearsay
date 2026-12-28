@@ -504,7 +504,7 @@ icon_trait = {
 type edu_qol_adult_guardian_badge = hbox
 	{
 		name = "edu_qol_adult_guardian_badge"
-		visible = "[And( EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_adult_is_eligible'), '(CFixedPoint)1' ), GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)18' ) )]"
+		visible = "[And( EqualTo_CFixedPoint( Character.MakeScope.ScriptValue('edu_qol_adult_is_eligible'), '(CFixedPoint)1' ), GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)180' ) )]"
 		ignoreinvisible = yes
 
 		hbox = {
@@ -5110,23 +5110,23 @@ type better_outliner_pinned_character_compact_row = hbox {
 type skills_hbox = hbox {
 		margin = { 2 0 }
 		skill = {
-			blockoverride "text" { text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]" }
+			blockoverride "text" { text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]" }
 			blockoverride "frame" { frame = 1 }
 		}
 		skill = {
-			blockoverride "text" { text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_martial' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_martial' ) ) ) ) ) )]" }
+			blockoverride "text" { text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_martial' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_martial' ) ) ) ) ) )]" }
 			blockoverride "frame" { frame = 2 }
 		}
 		skill = {
-			blockoverride "text" { text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_stewardship' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_stewardship' ) ) ) ) ) )]" }
+			blockoverride "text" { text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_stewardship' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_stewardship' ) ) ) ) ) )]" }
 			blockoverride "frame" { frame = 3 }
 		}
 		skill = {
-			blockoverride "text" { text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_intrigue' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_intrigue' ) ) ) ) ) )]" }
+			blockoverride "text" { text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_intrigue' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_intrigue' ) ) ) ) ) )]" }
 			blockoverride "frame" { frame = 4 }
 		}
 		skill = {
-			blockoverride "text" { text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_learning' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_learning' ) ) ) ) ) )]" }
+			blockoverride "text" { text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_learning' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_learning' ) ) ) ) ) )]" }
 			blockoverride "frame" { frame = 5 }
 		}
 	}
@@ -5149,7 +5149,7 @@ type skill = vbox {
 		text_single = {
 			name = "skill_value"
 			block "text" {
-				text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]"
+				text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_diplomacy' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_diplomacy' ) ) ) ) ) )]"
 			}
 			default_format = "#high"
 			align = nobaseline
@@ -5221,7 +5221,7 @@ type duel_overlay = hbox {
 								text_multi = {
 									max_width = 350
 									autoresize = yes
-									text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), EventWindowData.GetPortraitCharacter('left_portrait').GetProwessBreakdown, Localize( Concatenate( 'HSY_W', IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
+									text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), EventWindowData.GetPortraitCharacter('left_portrait').GetProwessBreakdown, Localize( Concatenate( 'HSY_W', IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
 								}
 
 								margin_widget = {
@@ -5251,7 +5251,7 @@ type duel_overlay = hbox {
 
 					text_single = {
 						name = "prowess_value"
-						raw_text = "#high [Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.ScriptValue( 'hearsay_skill_prowess' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
+						raw_text = "#high [Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.ScriptValue( 'hearsay_skill_prowess' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('left_portrait').MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
 						align = vcenter|nobaseline
 						fontsize = 20
 						autoresize = no
@@ -5718,7 +5718,7 @@ type duel_overlay = hbox {
 								text_multi = {
 									max_width = 350
 									autoresize = yes
-									text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), EventWindowData.GetPortraitCharacter('right_portrait').GetProwessBreakdown, Localize( Concatenate( 'HSY_W', IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
+									text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), EventWindowData.GetPortraitCharacter('right_portrait').GetProwessBreakdown, Localize( Concatenate( 'HSY_W', IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
 								}
 								
 								margin_widget = {
@@ -5741,7 +5741,7 @@ type duel_overlay = hbox {
 					
 					text_single = {
 						name = "prowess_value"
-						raw_text = "#high [Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.ScriptValue( 'hearsay_skill_prowess' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
+						raw_text = "#high [Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.ScriptValue( 'hearsay_skill_prowess' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( EventWindowData.GetPortraitCharacter('right_portrait').MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
 						align = right|nobaseline
 						fontsize = 20
 						autoresize = no
@@ -9092,8 +9092,8 @@ type ueig_knight_card_trial = widget {
 					using = Font_Size_Medium
 				}
 				text_single = {
-					text = "[prowess_i][Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_prowess' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
-					tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), Character.GetProwessBreakdown, Localize( Concatenate( 'HSY_W', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
+					text = "[prowess_i][Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_prowess' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
+					tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), Character.GetProwessBreakdown, Localize( Concatenate( 'HSY_W', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
 					default_format = "#high"
 					using = Font_Size_Medium
 				}

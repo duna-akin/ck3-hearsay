@@ -12,7 +12,7 @@ import gen_sort  # noqa: E402
 import gen_traits  # noqa: E402
 import gui_patches  # noqa: E402
 import lint  # noqa: E402
-from hearsay_ranges import effective_offsets, grade_of, grade_range  # noqa: E402
+from hearsay_ranges import effective_offsets, grade_of, grade_range, mark_of  # noqa: E402
 
 ROOT = lint.ROOT
 WINDOWS = {
@@ -31,7 +31,7 @@ def evaluate(name, env):
         return float(name)
     except ValueError:
         pass
-    tokens = re.findall(r"[\w.:-]+|>=|=|\{|\}", VALUES[name])
+    tokens = re.findall(r"[\w.:-]+|>=|<=|=|\{|\}", VALUES[name])
 
     def run(i, value, active):
         taken = False
@@ -41,22 +41,26 @@ def evaluate(name, env):
                 i += 3
                 ok = True
                 if tokens[i] == "limit":
-                    if tokens[i + 3] == "has_variable":
-                        ok = True
-                        assert tokens[i + 6] == "}"
-                    else:
-                        assert tokens[i + 4] == ">="
-                        ok = evaluate(tokens[i + 3], env) >= float(tokens[i + 5])
-                        assert tokens[i + 6] == "}"
-                    i += 7
+                    i += 3
+                    while tokens[i] != "}":
+                        left, sign, right = tokens[i:i + 3]
+                        if left not in ("has_variable", "is_alive"):
+                            a, b = evaluate(left, env), evaluate(right, env)
+                            ok = ok and {">=": a >= b, "<=": a <= b, "=": a == b}[sign]
+                        i += 3
+                    i += 1
                 taken = taken and op != "if"
                 go = active and ok and not taken
                 i, value = run(i, value, go)
                 taken = taken or go
                 i += 1
                 continue
-            arg = 0 if tokens[i + 2] == "yes" else evaluate(tokens[i + 2], env) if active else 0
-            i += 3
+            if tokens[i + 2] == "{":
+                i, arg = run(i + 3, 0, active)
+                i += 1
+            else:
+                arg = 0 if tokens[i + 2] == "yes" else evaluate(tokens[i + 2], env) if active else 0
+                i += 3
             if active:
                 value = {"value": lambda: arg, "add": lambda: value + arg, "subtract": lambda: value - arg,
                          "multiply": lambda: value * arg, "divide": lambda: value / arg, "min": lambda: max(value, arg),
@@ -70,10 +74,11 @@ def evaluate(name, env):
 class TestSort(unittest.TestCase):
     def cases(self):
         for (frame, skill), cert, o3, b, v in itertools.product(
-                enumerate(gen_sort.SKILLS, 1), range(5), range(3), range(2), range(0, 27)):
+                enumerate(gen_sort.SKILLS, 1), (0, 1, 2, 2.5, 3, 3.5, 4), range(3), range(2), range(0, 27)):
+            best = (v + o3) % 5  # any
             yield frame, skill, cert, o3, b, v, {
-                skill: v, "hearsay_cert": cert, "var:hearsay_o3": o3, "var:hearsay_b": b,
-                "hearsay_state": cert * 6 + o3 * 2 + b}
+                skill: v, "hearsay_cert": cert, "var:hearsay_cert": cert, "var:hearsay_o3": o3, "var:hearsay_b": b,
+                "hearsay_best_skill": best, "hearsay_state": int(cert * 60) + o3 * 2 + b + (best * 6 if cert == 2.5 else 0)}
 
     def test_belief_is_the_middle_of_the_range_shown(self):
         for frame, skill, cert, o3, b, v, env in self.cases():
@@ -81,8 +86,11 @@ class TestSort(unittest.TestCase):
                 continue
             expected = v
             if cert < 4:
-                low, high = grade_range(grade_of(v), cert, *effective_offsets(o3, b, frame))
+                known = 3 if cert == 2.5 and env["hearsay_best_skill"] == frame - 1 else cert
+                low, high = grade_range(grade_of(v), known, *effective_offsets(o3, b, frame))
                 expected = (low + high) / 2 * 4 + 2.5
+                if cert == 3.5:  # no finer than the letter with its sign
+                    expected += (-1.5, 0, 0, 1.5)[mark_of(v)]
             self.assertEqual(evaluate(f"hearsay_belief_{skill}", env), expected, (skill, cert, o3, b, v))
 
     def test_code_matches_the_display(self):
@@ -175,10 +183,10 @@ class TestSort(unittest.TestCase):
         hidden = lint.top_level_blocks((ROOT / "common/scripted_triggers/hearsay_triggers.txt")
                                        .read_text(encoding="utf-8-sig"))["hearsay_trait_hidden_trigger"]
         body = lint.top_level_blocks(gen_sort.build_guis())["hearsay_picker_trait"]
-        rules = re.findall(r"hearsay_trait_(\w+)_trigger = yes\s+hearsay_(cert|looks) < (\d)", hidden)
-        self.assertEqual(len(rules), 5)
-        self.assertEqual(rules, re.findall(r"hearsay_trait_(\w+)_trigger = yes\s+var:hearsay_picker_(cert|looks) < (\d)", body))
-        self.assertEqual([c for *_, c in rules], re.findall(r"value = (\d)", body))
+        rules = re.findall(r"hearsay_trait_(\w+)_trigger = yes\s+hearsay_(cert|looks) < ([\d.]+)", hidden)
+        self.assertEqual(len(rules), 6)
+        self.assertEqual(rules, re.findall(r"hearsay_trait_(\w+)_trigger = yes\s+var:hearsay_picker_(cert|looks) < ([\d.]+)", body))
+        self.assertEqual([c for *_, c in rules], re.findall(r"value = ([\d.]+)", body))
         guis = lint.top_level_blocks(gen_sort.build_guis())
         self.assertIn("name = hearsay_picker_looks", guis["hearsay_picker_begin"])
         for name, gui in guis.items():

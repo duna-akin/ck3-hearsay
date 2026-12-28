@@ -14,6 +14,15 @@ hearsay_cert = {
 		value = 4
 	}
 	else_if = {
+		# A confidant.
+		limit = {
+			is_alive = yes
+			has_variable = hearsay_cert
+			var:hearsay_cert = 3.5
+		}
+		value = 3.5
+	}
+	else_if = {
 		limit = {
 			OR = {
 				hearsay_well_known_trigger = yes
@@ -59,11 +68,45 @@ hearsay_acquaintance = {
 	}
 }
 
+# Root = a character. What they are best at, prowess aside: 0 diplomacy, 1 martial, 2 stewardship, 3 intrigue, 4 learning.
+hearsay_best_skill = {
+	value = 4
+	if = {
+		limit = { diplomacy >= martial diplomacy >= stewardship diplomacy >= intrigue diplomacy >= learning }
+		value = 0
+	}
+	else_if = {
+		limit = { martial >= stewardship martial >= intrigue martial >= learning }
+		value = 1
+	}
+	else_if = {
+		limit = { stewardship >= intrigue stewardship >= learning }
+		value = 2
+	}
+	else_if = {
+		limit = { intrigue >= learning }
+		value = 3
+	}
+}
+
 # Packs certainty and the character's two fixed random offsets into one number for the display:
-# cert * 6 + o3 * 2 + b  (0-29; 24 and above means Known).
+# cert * 60 + o3 * 2 + b, and + best skill * 6 at 2.5. Limits in tools/hearsay_ranges.py: 180 Reliable account, 240 Known.
 hearsay_state = {
 	value = hearsay_cert
-	multiply = 6
+	multiply = 60
+	if = {
+		# The variable first: it is cheap, and rules out nearly everyone.
+		limit = {
+			is_alive = yes
+			has_variable = hearsay_cert
+			var:hearsay_cert = 2.5
+			hearsay_cert = 2.5
+		}
+		add = {
+			value = hearsay_best_skill
+			multiply = 6
+		}
+	}
 	if = {
 		limit = {
 			is_alive = yes

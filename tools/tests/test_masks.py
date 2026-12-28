@@ -134,9 +134,9 @@ class TestMasks(unittest.TestCase):
         self.assertNotIn('"[CharacterListItem.GetInt(\'\')]"', picker)
 
     def test_texts_promise_only_what_can_be_learned(self):
-        """Meeting someone or a report never leads beyond a Reliable account (state 18 to 23)."""
+        """Meeting someone or a report never leads beyond a Reliable account (3)."""
         keys = gen_loc.build()
-        for state, more in ((6, True), (17, True), (18, False), (23, False)):
+        for state, more in ((60, True), (125, True), (179, True), (180, False), (210, False)):
             text = keys[f"HSY_W{gen_loc.display_code(state, 0, 10)}"]
             self.assertEqual("to learn more" in text, more, state)
         self.assertIn("hearsay_breakdown_skills", masks.mask("[Character.GetCommanderAdvantageDesc]"))

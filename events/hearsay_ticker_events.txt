@@ -16,6 +16,7 @@ hearsay.9000 = {
 			value = root
 		}
 		hearsay_acquaint_effect = yes
+		hearsay_confide_effect = yes
 		hearsay_attendance_effect = yes
 		hearsay_mil_war_contact_effect = yes
 		hearsay_rumor_roll_effect = yes

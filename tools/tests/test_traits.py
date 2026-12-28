@@ -10,10 +10,10 @@ import lint  # noqa: E402
 import playset  # noqa: E402
 import trait_rows  # noqa: E402
 import gen_layers  # noqa: E402
-from hearsay_traits import BODY, NATURE, RENOWN, RUMORS, STRIKING  # noqa: E402
+from hearsay_traits import BODY, MANNER, NATURE, RENOWN, RUMORS, STRIKING  # noqa: E402
 
 ROOT = lint.ROOT
-LISTS = {"body": BODY, "striking": STRIKING, "nature": NATURE, "renown": RENOWN}
+LISTS = {"body": BODY, "striking": STRIKING, "manner": MANNER, "nature": NATURE, "renown": RENOWN}
 
 
 def read(rel):
@@ -34,9 +34,12 @@ class TestTraits(unittest.TestCase):
 
     def layer_of(self, trait):
         category = self.traits[trait]
-        return [n for n, body in self.layers.items()
-                if re.search(rf"this = trait:{trait}\b", body)
-                or (category and re.search(rf"has_trait_category = {category}\b", body))] or ["upbringing"]
+        found = [n for n, body in self.layers.items()
+                 if re.search(rf"this = trait:{trait}\b", body)
+                 or (category and re.search(rf"has_trait_category = {category}\b", body))] or ["upbringing"]
+        # The nature is every personality trait but those of the manner.
+        self.assertIn("hearsay_trait_manner_trigger = no", self.layers["nature"])
+        return ["manner"] if found == ["nature", "manner"] or found == ["manner", "nature"] else found
 
     def test_named_traits_exist(self):
         for body in self.layers.values():
@@ -57,7 +60,7 @@ class TestTraits(unittest.TestCase):
 
     def test_expected_layers(self):
         for trait, layer in {
-            "brave": ["nature"], "bossy": ["nature"], "lunatic_1": ["nature"],
+            "deceitful": ["nature"], "ambitious": ["nature"], "brave": ["manner"], "bossy": ["manner"], "lunatic_1": ["nature"],
             "education_martial_3": ["upbringing"], "intellect_good_3": ["upbringing"], "reaver": ["upbringing"],
             "drunkard": ["upbringing"], "lifestyle_hunter": ["upbringing"], "lifestyle_traveler": ["upbringing"],
             "confucian_education": ["upbringing"], "exam_degree_s": ["upbringing"], "cancer": ["upbringing"],
@@ -73,17 +76,25 @@ class TestTraits(unittest.TestCase):
     def test_veil_rules(self):
         hidden = blocks("common/scripted_triggers/hearsay_triggers.txt")["hearsay_trait_hidden_trigger"]
         self.assertRegex(hidden, r"^\s*exists = this\s+exists = scope:trait\s+OR = \{")
-        self.assertEqual(re.findall(r"AND = \{\s*hearsay_trait_(\w+)_trigger = yes\s+(\w+) < (\d)\s*\}", hidden),
-                         [("nature", "hearsay_cert", "3"), ("upbringing", "hearsay_cert", "2"), ("renown", "hearsay_cert", "1"),
+        self.assertEqual(re.findall(r"AND = \{\s*hearsay_trait_(\w+)_trigger = yes\s+(\w+) < ([\d.]+)\s*\}", hidden),
+                         [("nature", "hearsay_cert", "3"), ("manner", "hearsay_cert", "2.5"), ("upbringing", "hearsay_cert", "2"), ("renown", "hearsay_cert", "1"),
                           ("body", "hearsay_looks", "2"), ("striking", "hearsay_looks", "1")])
         loc = blocks("common/customizable_localization/hearsay_trait_loc.txt")
         for name, rule in (("Veil", "hearsay_trait_hidden_trigger = yes"), ("Gone", "hearsay_trait_hidden_trigger = yes"),
                            ("Seen", r"has_trait = scope:trait\s+hearsay_trait_hidden_trigger = no")):
             self.assertRegex(loc[f"HearsayTrait{name}"], rule + r"(?s:.)*localization_key = hearsay_veil_flag\s*\}\s*"
                                                          r"text = \{\s*fallback = yes\s+localization_key = hearsay_veil_none")
-        self.assertRegex(loc["HearsayTraitMark"], r"personality\s.*childhood\s.*hearsay_cert < 3\s*\}\s*localization_key = hearsay_veil_nature\b(?s:.)*"
+        self.assertRegex(loc["HearsayTraitMark"], r"hearsay_trait_hidden_trigger = yes\s.*personality\s.*childhood\s.*\}\s*localization_key = hearsay_veil_nature\b(?s:.)*"
                                r"education \}\s*hearsay_cert < 2\s*\}\s*localization_key = hearsay_veil_upbringing\b".replace(".*", r"(?s:.)*?"))
         self.assertIn(' hearsay_veil_none: ""', read("localization/english/hearsay_traits_l_english.yml"))
+
+    def test_opposites_are_in_one_layer(self):
+        """Else the lack of one that is known by now would hint at the other."""
+        texts = "".join(f.read_text(encoding="utf-8-sig") for f in sorted((playset.GAME / "common/traits").glob("*.txt")))
+        pairs = [(a, b) for a, body in lint.top_level_blocks(texts).items() if self.traits.get(a) == "personality"
+                 for m in re.findall(r"\bopposites = \{([^{}]*)\}", body) for b in m.split() if b in self.traits]
+        self.assertGreater(len(pairs), 20)
+        self.assertEqual([p for p in pairs if (p[0] in MANNER) != (p[1] in MANNER)], [])
 
     def test_who_was_met_is_known_by_sight(self):
         """Meeting someone shows their body, and nothing else about them."""
@@ -102,7 +113,7 @@ class TestTraits(unittest.TestCase):
         gone = blocks("common/customizable_localization/hearsay_trait_loc.txt")["HearsayTraitGone"]
         self.assertEqual(re.findall(r"has_trait_category = (\w+)", gone), ["personality", "childhood", "education"])
         # HearsayTraitMark asks for the certainty of their layer.
-        layers = {"personality": ["nature"], "childhood": ["nature"], "education": ["upbringing"]}
+        layers = {"childhood": ["manner"], "education": ["upbringing"]}
         self.assertEqual([t for t, c in self.traits.items() if self.layer_of(t) != layers.get(c, self.layer_of(t))], [])
 
     def test_size_of_the_row_counts_only_drawn_traits(self):
@@ -200,7 +211,10 @@ class TestTraits(unittest.TestCase):
 
     def test_rumor_only_hints_when_it_reveals(self):
         effect = blocks("common/scripted_effects/hearsay_rumor_effects.txt")["hearsay_pick_rumor_effect"]
-        self.assertIn("limit = { hearsay_cert = 2 }", effect)
+        # Only a trait that this very rumor brings to light.
+        manner, nature = effect.split("limit = { hearsay_cert = 2 }")[1].split("limit = { hearsay_cert = 2.5 }")
+        self.assertEqual(set(re.findall(r"has_trait = (\w+)", manner)), set(RUMORS) & set(MANNER))
+        self.assertEqual(set(re.findall(r"has_trait = (\w+)", nature)), set(RUMORS) - set(MANNER))
         ev, texts = blocks("events/hearsay_rumor_events.txt"), read("localization/english/hearsay_l_english.yml")
         hint = blocks("common/customizable_localization/hearsay_trait_loc.txt")["HearsayRumorHint"]
         self.assertEqual(re.findall(r"localization_key = hearsay_hint_(\w+)", hint), ["nature", *gen_traits.gen_loc.SKILLS])

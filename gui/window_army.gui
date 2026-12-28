@@ -736,7 +736,7 @@ container = {
 											widget = {
 												size = { 45 35 }
 												visible = "[Character.IsValid]"
-												tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), Character.GetCommanderAdvantageDesc, Localize( 'hearsay_breakdown_skills' ) )]"
+												tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), Character.GetCommanderAdvantageDesc, Localize( 'hearsay_breakdown_skills' ) )]"
 
 												hbox = {
 													name = "martial_skill_commander"
@@ -2358,7 +2358,7 @@ types ArmyWindow
 		text_single = {
 			name = "prowess"
 			visible = "[Character.IsValid]"
-			text = "[prowess_i][Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_prowess' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
+			text = "[prowess_i][Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_skill_prowess' ) ) ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_prowess' ) ) ) ) ) )]"
 			default_format = "#high"
 		}
 

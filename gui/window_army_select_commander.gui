@@ -238,7 +238,7 @@ types army_select_commander
 			spacing = 5
 
 			hbox = {
-				tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), Character.GetCommanderLeadingOwnAdvantageDesc( GetPlayer ), Localize( 'hearsay_breakdown_skills' ) )]"
+				tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), Character.GetCommanderLeadingOwnAdvantageDesc( GetPlayer ), Localize( 'hearsay_breakdown_skills' ) )]"
 
 				icon = {
 					name = "skill_icon"
@@ -255,7 +255,7 @@ types army_select_commander
 
 				text_single = {
 					name = "skill_value"
-					text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), IntToString( CharacterListItem.GetInt('') ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_martial' ) ) ) ) ) )]"
+					text = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), IntToString( CharacterListItem.GetInt('') ), Localize( Concatenate( 'HSY_V', IntToString( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_code_martial' ) ) ) ) ) )]"
 					default_format = "#high"
 					using = Font_Size_Big
 				}

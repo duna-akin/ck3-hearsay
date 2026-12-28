@@ -2903,7 +2903,7 @@ template unit_icon_item_tooltip {
 						}
 
 						hbox = {
-							tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)24' ), Character.GetCommanderAdvantageDesc, Localize( 'hearsay_breakdown_skills' ) )]"
+							tooltip = "[Select_CString( GreaterThanOrEqualTo_int32( FixedPointToInt( Character.MakeScope.ScriptValue( 'hearsay_state' ) ), '(int32)240' ), Character.GetCommanderAdvantageDesc, Localize( 'hearsay_breakdown_skills' ) )]"
 							icon = {
 								name = "skill_icon"
 								texture = "gfx/interface/icons/icon_commander_advantage.dds"

@@ -112,6 +112,10 @@ hearsay_trait_hidden_trigger = {
 			hearsay_cert < 3
 		}
 		AND = {
+			hearsay_trait_manner_trigger = yes
+			hearsay_cert < 2.5
+		}
+		AND = {
 			hearsay_trait_upbringing_trigger = yes
 			hearsay_cert < 2
 		}

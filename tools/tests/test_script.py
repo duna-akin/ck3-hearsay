@@ -25,12 +25,12 @@ class TestScript(unittest.TestCase):
 
     def test_known_state_codes_resolve_to_defined_empty_keys(self):
         keys = gen_loc.build()
-        for state in range(24, 30):
+        for state in range(240, 246):
             for frame in range(10):
                 code = gen_loc.display_code(state, frame, 14)
                 self.assertEqual(keys.get(f"HSY_V{code}"), "", (state, frame))
                 self.assertEqual(keys.get(f"HSY_W{code}"), "", (state, frame))
-        self.assertIn("Min_int32( FixedPointToInt", keys["SKILL_ITEM_VALUE"])
+        self.assertIn("Min_int32( Add_int32( FixedPointToInt", keys["SKILL_ITEM_VALUE"])
 
     def test_death_stores_auto_known_before_succession(self):
         oa = blocks("common/on_action/hearsay_on_actions.txt")
@@ -60,8 +60,9 @@ class TestScript(unittest.TestCase):
         effects = {k: re.sub(r"#.*", "", v) for k, v in blocks("common/scripted_effects/hearsay_effects.txt").items()}
         values = blocks("common/script_values/hearsay_values.txt")
         acquaint = effects["hearsay_acquaint_effect"]
-        self.assertRegex(acquaint, r"every_courtier_or_guest = \{\s*limit = \{ hearsay_cert < 3 \}")
-        self.assertRegex(acquaint, r"(?s)hearsay_acquaintance >= 520.*LEVEL = 3.*hearsay_acquaintance >= 260.*LEVEL = 2.*LEVEL = 1")
+        self.assertRegex(acquaint, r"every_courtier_or_guest = \{\s*limit = \{ hearsay_cert < 3\.5 \}")
+        self.assertRegex(acquaint, r"(?s)hearsay_acquaintance >= 2080.*LEVEL = 3\.5.*hearsay_acquaintance >= 520.*LEVEL = 3 .*"
+                                   r"hearsay_acquaintance >= 390.*LEVEL = 2\.5.*hearsay_acquaintance >= 260.*LEVEL = 2.*LEVEL = 1")
         low, high = (int(re.search(rf"{end} = (\d+)", values["hearsay_acquaintance"])[1]) for end in ("min", "max"))
         self.assertEqual([520 / week for week in (high, 10, low)], [26, 52, 104])  # weeks: half a year, one, two
         self.assertIn("hearsay_acquaint_effect = yes", blocks("events/hearsay_ticker_events.txt")["hearsay.9000"])
@@ -74,11 +75,27 @@ class TestScript(unittest.TestCase):
                          r"NOT = \{ has_variable = hearsay_ticker \}[\s\S]*every_courtier_or_guest = \{\s*"
                          r"limit = \{ NOT = \{ has_variable = hearsay_acquaintance \} \}\s*hearsay_set_cert_at_least_effect = \{ LEVEL = 3 \}")
 
+    def test_who_becomes_a_confidant(self):
+        """Friends, lovers and those long at court. Neither spies nor rumors get that far, and it is never forgotten."""
+        effects = {k: re.sub(r"#.*", "", v) for k, v in blocks("common/scripted_effects/hearsay_effects.txt").items()}
+        confide = effects["hearsay_confide_effect"]
+        self.assertEqual(set(re.findall(r"type = (\w+)", confide)), {"friend", "best_friend", "lover", "soulmate"})
+        self.assertRegex(confide, r"every_relation = \{[\s\S]*hearsay_set_cert_at_least_effect = \{ LEVEL = 3\.5 \}")
+        self.assertIn("hearsay_confide_effect = yes", blocks("events/hearsay_ticker_events.txt")["hearsay.9000"])
+        self.assertEqual(re.findall(r"LEVEL = ([\d.]+)", effects["hearsay_raise_cert_effect"]), ["1", "2", "2.5", "3"])
+        writers = [p.name for p in [*(ROOT / "common").rglob("*.txt"), *(ROOT / "events").rglob("*.txt")]
+                   if "LEVEL = 3.5" in p.read_text(encoding="utf-8-sig")]
+        self.assertEqual(writers, ["hearsay_effects.txt"])
+
     def test_exact_knowledge_is_never_stored(self):
         """Exact comes from the live relation alone. Old saves hold a 4, which must count as 3 from the first moment."""
         values = blocks("common/script_values/hearsay_values.txt")["hearsay_cert"]
         self.assertLess(values.index("hearsay_auto_known_trigger"), values.index("var:hearsay_cert"))
         self.assertRegex(values, r"var:hearsay_cert >= 3\s*\}\s*\}\s*\}\s*value = 3")
+        self.assertRegex(values, r"var:hearsay_cert = 3\.5\s*\}\s*value = 3\.5")
+        # Nor may that 4 keep an old friend from becoming a confidant.
+        setter = blocks("common/scripted_effects/hearsay_effects.txt")["hearsay_set_cert_at_least_effect"]
+        self.assertRegex(setter, r"var:hearsay_cert >= 4\s*\}\s*set_variable = \{\s*name = hearsay_cert\s+value = 3\s*\}")
         for path in (ROOT / "common").rglob("*.txt"):
             self.assertNotIn("hearsay_set_cert_at_least_effect = { LEVEL = 4 }", path.read_text(encoding="utf-8-sig"), path.name)
 

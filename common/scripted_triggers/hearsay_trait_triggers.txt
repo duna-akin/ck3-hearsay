@@ -69,12 +69,41 @@ hearsay_trait_striking_trigger = {
 	}
 }
 
+# How they act before others: known by reputation (certainty 2.5).
+hearsay_trait_manner_trigger = {
+	scope:trait = {
+		OR = {
+			has_trait_category = childhood
+			this = trait:gluttonous
+			this = trait:temperate
+			this = trait:greedy
+			this = trait:generous
+			this = trait:lazy
+			this = trait:diligent
+			this = trait:wrathful
+			this = trait:calm
+			this = trait:patient
+			this = trait:impatient
+			this = trait:arrogant
+			this = trait:humble
+			this = trait:craven
+			this = trait:brave
+			this = trait:shy
+			this = trait:gregarious
+			this = trait:arbitrary
+			this = trait:just
+			this = trait:stubborn
+			this = trait:fickle
+			this = trait:eccentric
+		}
+	}
+}
+
 # Who they are: needs a reliable account (certainty 3).
 hearsay_trait_nature_trigger = {
 	scope:trait = {
 		OR = {
 			has_trait_category = personality
-			has_trait_category = childhood
 			this = trait:depressed_1
 			this = trait:depressed_genetic
 			this = trait:lunatic_1
@@ -91,6 +120,7 @@ hearsay_trait_nature_trigger = {
 			this = trait:ansf_secret_incestuous
 		}
 	}
+	hearsay_trait_manner_trigger = no
 }
 
 # What the whole world talks about: needs at least a faint rumor (certainty 1).
@@ -192,6 +222,7 @@ hearsay_trait_upbringing_trigger = {
 		NOR = {
 			hearsay_trait_body_trigger = yes
 			hearsay_trait_striking_trigger = yes
+			hearsay_trait_manner_trigger = yes
 			hearsay_trait_nature_trigger = yes
 			hearsay_trait_renown_trigger = yes
 		}
