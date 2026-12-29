@@ -228,6 +228,7 @@ class TestMasks(unittest.TestCase):
             self.assertIn(known, new, text)
             self.assertEqual(masks.mask(new), new)
             self.assertEqual(new.count("("), new.count(")"))
+            self.assertNotIn("mil_unknown", new)  # grey, and the color of an opinion darkens it further
             self.assertNotIn("OfTint", new)  # the color would tell as much as the number
         # What others think of each other, and the player's own vassals, stay.
         for text in ("[Character.GetOpinionOf( Character.GetLiege )|=]", "[recipient.GetOpinionOf( GetPlayer )|+=]"):
@@ -237,7 +238,7 @@ class TestMasks(unittest.TestCase):
         lines = read_yml("localization/replace/english/zzz_hearsay_masked_lines_l_english.yml")
         for key, (who, _) in masks.OFFERS.items():
             self.assertIn(f"{who}.Custom('Hearsay", lines[key], key)
-            self.assertIn("'$VALUE|", lines[key], key)
+            self.assertRegex(lines[key], r"'\$VALUE\|[^$]+q\$'", key)  # q: the game wants it for a value within quotes
 
     def test_when_an_opinion_is_known(self):
         triggers = lint.top_level_blocks((ROOT / "common/scripted_triggers/hearsay_triggers.txt").read_text(encoding="utf-8"))

@@ -117,7 +117,7 @@ template character_opinion_tooltip {
 
 					block "ott_opinion_value_text"
 					{
-						text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_mil_unknown' )]"
+						text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_opinion_unknown' )]"
 						fonttintcolor = "[GetOpinionTint( Select_int32( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), Character.GetOpinionOf( GetPlayer ), '(int32)0' ) )]"
 					}
 

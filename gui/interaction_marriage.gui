@@ -1726,7 +1726,7 @@ types Marriage {
 								}
 								
 								text_single = {
-									text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_mil_unknown' )]"
+									text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_opinion_unknown' )]"
 								}
 							}
 						

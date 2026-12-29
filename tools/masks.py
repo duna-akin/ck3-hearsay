@@ -140,9 +140,13 @@ def _tint(known: str, opinion: str) -> str:
     return f"GetOpinionTint( Select_int32( {known}, {opinion}, '(int32)0' ) )"
 
 
+# Without a color of its own: the color of the opinion lies on it.
+NO_OPINION = "hearsay_opinion_unknown"
+
+
 def _opinion_of_us(m) -> str:
     if m["who"] == "Character":  # a text of its own keeps the sign
-        return f"[SelectLocalization( {opinion_known('Character')}, 'hearsay_opinion_of_us', 'hearsay_mil_unknown' )]"
+        return f"[SelectLocalization( {opinion_known('Character')}, 'hearsay_opinion_of_us', '{NO_OPINION}' )]"
     return either(opinion_known(m["who"]), f"IntToString( {m['who']}.GetOpinionOf( GetPlayer ) )", UNKNOWN)
 
 
@@ -161,7 +165,7 @@ OFFERS = {
 def mask_offer(key: str, text: str) -> str:
     """The number only: the total stays, so that marriages can still be planned."""
     who, known = OFFERS[key]
-    return re.sub(r"\$VALUE\|[^$]+\$", lambda m: either(known(who), f"'{m[0]}'", UNKNOWN), text)
+    return re.sub(r"\$VALUE\|([^$]+)\$", lambda m: either(known(who), f"'$VALUE|{m[1]}q$'", UNKNOWN), text)
 
 
 def _known_tip(m, who: str) -> str:
@@ -193,7 +197,7 @@ RULES = [(re.compile(r"\[" + regex + r"(?:\|[^\[\]]*)?\]"), repl) for regex, rep
     (THINKER + r"\.GetOpinionBreakdownText" + OF_US, lambda m: either(
         opinion_known(m["who"]), f"{m['who']}.GetOpinionBreakdownText( GetPlayer )", "Localize( 'hearsay_opinion_hidden' )")),
     (r"GetPlayer\.GetOpinionOf\(\s*(?P<who>Character)\.Self\s*\)", lambda m:
-     f"[SelectLocalization( {regard_known('Character')}, 'hearsay_opinion_of_them', 'hearsay_mil_unknown' )]"),
+     f"[SelectLocalization( {regard_known('Character')}, 'hearsay_opinion_of_them', '{NO_OPINION}' )]"),
     (r"CharacterWindow\.GetCachedMilitaryStrengthText", lambda m: "[CharacterWindow.GetCharacter.Custom('HearsayMilStrength')]"),
     (WHO + r"(?<!Window)\.Get(?:Current|Max)?MilitaryStrength(?:Text|WithoutHires)?",
      lambda m: f"[{_character(m['who'])}.Custom('HearsayMilStrength')]"),

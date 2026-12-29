@@ -59,7 +59,7 @@ template esr_my_opinion_tooltip {
 					max_width = 45
 					align = nobaseline
 
-					text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayRegardVeil') ), 'hearsay_opinion_of_them', 'hearsay_mil_unknown' )]"
+					text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayRegardVeil') ), 'hearsay_opinion_of_them', 'hearsay_opinion_unknown' )]"
 					fonttintcolor = "[GetOpinionTint( Select_int32( StringIsEmpty( Character.Custom('HearsayRegardVeil') ), GetPlayer.GetOpinionOf( Character.Self ), '(int32)0' ) )]"
 
 					default_format = "#true_white"
@@ -140,7 +140,7 @@ types EsrPortraitOpinionTypes
 			default_format = "#true_white"
 
 			block "opinion_text" {
-				text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_mil_unknown' )]"
+				text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_opinion_unknown' )]"
 				fonttintcolor = "[GetOpinionTint( Select_int32( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), Character.GetOpinionOf( GetPlayer ), '(int32)0' ) )]"
 			}
 		}
@@ -164,7 +164,7 @@ types EsrPortraitOpinionTypes
 
 				block "opinion_text" {
 					datacontext = "[Character.MakeScope]"
-					text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayRegardVeil') ), 'hearsay_opinion_of_them', 'hearsay_mil_unknown' )]"
+					text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayRegardVeil') ), 'hearsay_opinion_of_them', 'hearsay_opinion_unknown' )]"
 					fonttintcolor = "[GetOpinionTint( Select_int32( StringIsEmpty( Character.Custom('HearsayRegardVeil') ), GetPlayer.GetOpinionOf( Character.Self ), '(int32)0' ) )]"
 				}
 			}
@@ -210,7 +210,7 @@ types EsrPortraitOpinionTypes
 			default_format = "#true_white"
 
 			block "opinion_text" {
-				text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_mil_unknown' )]"
+				text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_opinion_unknown' )]"
 				fonttintcolor = "[GetOpinionTint( Select_int32( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), Character.GetOpinionOf( GetPlayer ), '(int32)0' ) )]"
 			}
 		}
@@ -236,7 +236,7 @@ types EsrPortraitOpinionTypes
 
 				block "opinion_text" {
 					datacontext = "[Character.MakeScope]"
-					text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayRegardVeil') ), 'hearsay_opinion_of_them', 'hearsay_mil_unknown' )]"
+					text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayRegardVeil') ), 'hearsay_opinion_of_them', 'hearsay_opinion_unknown' )]"
 					fonttintcolor = "[GetOpinionTint( Select_int32( StringIsEmpty( Character.Custom('HearsayRegardVeil') ), GetPlayer.GetOpinionOf( Character.Self ), '(int32)0' ) )]"
 				}
 			}

@@ -4462,7 +4462,7 @@ type outliner_pinned_characters_info = vbox {
 												min_width = 30
 
 												text_single = {
-													text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_mil_unknown' )]"
+													text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_opinion_unknown' )]"
 													fonttintcolor = "[GetOpinionTint( Select_int32( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), Character.GetOpinionOf( GetPlayer ), '(int32)0' ) )]"
 													default_format = "#medium;glow_color:{0.1,0.1,0.1,1}"
 													align = top|right
@@ -5043,7 +5043,7 @@ type better_outliner_pinned_character_compact_row = hbox {
 					}
 
 					text_single = {
-						text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_mil_unknown' )]"
+						text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_opinion_unknown' )]"
 						fonttintcolor = "[GetOpinionTint( Select_int32( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), Character.GetOpinionOf( GetPlayer ), '(int32)0' ) )]"
 						default_format = "#medium;glow_color:{0.1,0.1,0.1,1}"
 						align = right|nobaseline
@@ -8205,7 +8205,7 @@ type outliner_prisoners_info = vbox {
 	                                            parentanchor = left|vcenter
 	                                            position = { 70 0 }
 	                                            text_single = {
-	                                                text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_mil_unknown' )]"
+	                                                text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_opinion_unknown' )]"
 	                                                fonttintcolor = "[GetOpinionTint( Select_int32( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), Character.GetOpinionOf( GetPlayer ), '(int32)0' ) )]"
 	                                                default_format = "#medium;glow_color:{0.1,0.1,0.1,1}"
 	                                                align = top|right
@@ -8778,7 +8778,7 @@ type outliner_prisoners_info = vbox {
 					parentanchor = left|vcenter
 					position = { 46 0 } # 6 units of air before the custody icon
 					text_single = {
-						text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_mil_unknown' )]"
+						text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_opinion_unknown' )]"
 						fonttintcolor = "[GetOpinionTint( Select_int32( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), Character.GetOpinionOf( GetPlayer ), '(int32)0' ) )]"
 						default_format = "#medium;glow_color:{0.1,0.1,0.1,1}"
 						align = top|right
@@ -9601,7 +9601,7 @@ type portrait_opinion = flowcontainer {
 			using = tooltip_es
 			default_format = "#true_white"
 			block "opinion_text" {
-				text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_mil_unknown' )]"
+				text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_opinion_unknown' )]"
 				fonttintcolor = "[GetOpinionTint( Select_int32( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), Character.GetOpinionOf( GetPlayer ), '(int32)0' ) )]"
 			}
 		}
@@ -9626,7 +9626,7 @@ type portrait_opinion = flowcontainer {
 
 				block "opinion_text" {
 					datacontext = "[Character.MakeScope]"
-					text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayRegardVeil') ), 'hearsay_opinion_of_them', 'hearsay_mil_unknown' )]"
+					text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayRegardVeil') ), 'hearsay_opinion_of_them', 'hearsay_opinion_unknown' )]"
 					fonttintcolor = "[GetOpinionTint( Select_int32( StringIsEmpty( Character.Custom('HearsayRegardVeil') ), GetPlayer.GetOpinionOf( Character.Self ), '(int32)0' ) )]"
 				}
 			}
@@ -9672,7 +9672,7 @@ type portrait_opinion_small = flowcontainer {
 			default_format = "#true_white"
 
 			block "opinion_text" {
-				text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_mil_unknown' )]"
+				text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_opinion_unknown' )]"
 				fonttintcolor = "[GetOpinionTint( Select_int32( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), Character.GetOpinionOf( GetPlayer ), '(int32)0' ) )]"
 			}
 		}
@@ -9698,7 +9698,7 @@ type portrait_opinion_small = flowcontainer {
 
 				block "opinion_text" {
 					datacontext = "[Character.MakeScope]"
-					text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayRegardVeil') ), 'hearsay_opinion_of_them', 'hearsay_mil_unknown' )]"
+					text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayRegardVeil') ), 'hearsay_opinion_of_them', 'hearsay_opinion_unknown' )]"
 					fonttintcolor = "[GetOpinionTint( Select_int32( StringIsEmpty( Character.Custom('HearsayRegardVeil') ), GetPlayer.GetOpinionOf( Character.Self ), '(int32)0' ) )]"
 				}
 			}
@@ -9735,7 +9735,7 @@ type widget_christian_church_participant_portrait = widget
 				widget_schism_stance = {}
 
 				text_single = {
-					text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_mil_unknown' )]"
+					text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_opinion_unknown' )]"
 					align = nobaseline
 					default_format = "#true_white"
 					fonttintcolor = "[GetOpinionTint( Select_int32( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), Character.GetOpinionOf( GetPlayer ), '(int32)0' ) )]"
@@ -9800,7 +9800,7 @@ type sotc_inq_group_portrait = widget {
 					ignoreinvisible = yes
 
 					text_single = {
-						text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_mil_unknown' )]"
+						text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_opinion_unknown' )]"
 						align = nobaseline
 						default_format = "#true_white"
 						fonttintcolor = "[GetOpinionTint( Select_int32( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), Character.GetOpinionOf( GetPlayer ), '(int32)0' ) )]"
