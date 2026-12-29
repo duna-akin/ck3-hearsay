@@ -6,6 +6,7 @@ In the base game you can click on any stranger from Iceland to India and read th
 [list]
 [*][b]Skills[/b] appear as letter grades from F to S. A stranger shows "?", a rumor gives a wide range such as D-B, and a reliable account gives one letter.
 [*][b]Traits and personality[/b] stay hidden until you learn them. First you hear how someone acts before others, such as brave or generous. Only a reliable account tells you what they hide, such as deceitful or paranoid. You know what people look like once you have met them, at your court or at a feast. Until then there is only talk, and it speaks first of giants, lepers and great beauties.
+[*][b]Opinions[/b] show "?" between people who have barely heard of each other. Once you are famous, you learn what the world thinks of you.
 [*][b]Armies[/b] of other realms are estimates such as 1.6-4.2K, not exact numbers.
 [*][b]Wealth[/b] is a word such as "Poor" until you know more.
 [*][b]Searching and sorting[/b] only use what you know, so the character finder and the marriage list do not give secrets away.

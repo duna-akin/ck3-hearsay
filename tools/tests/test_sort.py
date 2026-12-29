@@ -140,6 +140,21 @@ class TestSort(unittest.TestCase):
             self.assertEqual(re.findall(r"order_by = (\w+)", body), [belief, belief, f"hearsay_{kind}_place_order"])
             self.assertEqual(re.findall(r"hearsay_cert (>=|<) (\d)", body), [(">=", "4"), ("<", "4")])
 
+    def test_sorting_by_opinion(self):
+        """Those whose opinion the player knows, then everyone else as the window has them."""
+        guis = lint.top_level_blocks(gen_sort.build_guis())
+        for kind, way in itertools.product(gen_sort.KINDS, ("desc", "asc")):
+            body = guis[f"hearsay_{kind}_sort_opinion_{way}"]
+            place = f"hearsay_{kind}_place_order"
+            self.assertEqual(re.findall(r"order_by = (\w+)", body), ["hearsay_opinion_of_us" + "_asc" * (way == "asc"), place, place])
+            self.assertEqual(re.findall(r"hearsay_opinion_hidden_trigger = (\w+)", body), ["no", "yes"])
+            self.assertEqual(body.count("hearsay_cert >= root.var:"), 2)  # a trait searched for still counts
+        # The game's own sort follows the truth: only for a player whom everyone has heard of. Ours for all others.
+        for rel in WINDOWS:
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            self.assertIn(f"Or( {gui_patches.FAMOUS}, Not( EqualTo_string( CharacterListSortItem.GetName, Localize('SORT_OPINION') ) ) )", text)
+            self.assertIn(f'visible = "[Not( {gui_patches.FAMOUS} )]"', text)
+
     def test_the_dead_hold_no_variables(self):
         guis = lint.top_level_blocks(gen_sort.build_guis())
         for kind in gen_sort.KINDS:
@@ -151,7 +166,7 @@ class TestSort(unittest.TestCase):
             text = (ROOT / rel).read_text(encoding="utf-8")
             self.assertNotIn("SortBySkill(", text)
             self.assertEqual(text.count('blockoverride "skill_sort_buttons"'), 1)
-            for skill in gen_sort.SORTED:
+            for skill in gen_sort.BUTTONS:
                 for way in ("desc", "asc"):
                     self.assertEqual(text.count(f"Set( '{search.skill}', '{skill}_{way}' )"), 1)
 

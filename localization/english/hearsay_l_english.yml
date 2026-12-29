@@ -15,3 +15,7 @@
  hearsay_met_5_toast_desc: "We came to know [hearsay_met.GetTitledFirstName] and four others better."
  hearsay_met_6_toast_desc: "We came to know [hearsay_met.GetTitledFirstName] and five others better."
  hearsay_met_7_toast_desc: "We came to know [hearsay_met.GetTitledFirstName] and six others better."
+ hearsay_opinion_of_us: "[Character.GetOpinionOf( GetPlayer )|=]"
+ hearsay_opinion_of_them: "[GetPlayer.GetOpinionOf( Character.Self )|=]"
+ hearsay_opinion_hidden: "We have heard too little of each other to have an opinion."
+ hearsay_sort_by_opinion: "Sort by [opinion|E] of you"

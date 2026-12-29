@@ -1063,6 +1063,180 @@ hearsay_finder_sort_learning_asc = {
 	}
 }
 
+hearsay_finder_sort_opinion_desc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_finder_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_finder_rank
+		}
+		set_variable = {
+			name = hearsay_finder_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_finder_count
+			value = 0
+		}
+		ordered_in_list = {
+			variable = hearsay_finder_known
+			limit = {
+				is_alive = yes
+				hearsay_opinion_hidden_trigger = no
+				hearsay_cert >= root.var:hearsay_finder_cert
+				hearsay_looks >= root.var:hearsay_finder_looks
+			}
+			order_by = hearsay_opinion_of_us
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_finder_known
+			limit = {
+				is_alive = yes
+				hearsay_opinion_hidden_trigger = yes
+				hearsay_cert >= root.var:hearsay_finder_cert
+				hearsay_looks >= root.var:hearsay_finder_looks
+			}
+			order_by = hearsay_finder_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_finder_known
+			limit = {
+				is_alive = yes
+			}
+			order_by = hearsay_finder_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_finder_gap
+				value = {
+					value = var:hearsay_finder_place
+					subtract = root.var:hearsay_finder_count
+					add = root.var:hearsay_finder_shown
+				}
+			}
+			root = {
+				change_variable = {
+					name = hearsay_finder_count
+					add = 1
+				}
+			}
+		}
+	}
+}
+
+hearsay_finder_sort_opinion_asc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_finder_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_finder_rank
+		}
+		set_variable = {
+			name = hearsay_finder_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_finder_count
+			value = 0
+		}
+		ordered_in_list = {
+			variable = hearsay_finder_known
+			limit = {
+				is_alive = yes
+				hearsay_opinion_hidden_trigger = no
+				hearsay_cert >= root.var:hearsay_finder_cert
+				hearsay_looks >= root.var:hearsay_finder_looks
+			}
+			order_by = hearsay_opinion_of_us_asc
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_finder_known
+			limit = {
+				is_alive = yes
+				hearsay_opinion_hidden_trigger = yes
+				hearsay_cert >= root.var:hearsay_finder_cert
+				hearsay_looks >= root.var:hearsay_finder_looks
+			}
+			order_by = hearsay_finder_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_finder_rank
+				value = root.var:hearsay_finder_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_finder_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_finder_known
+			limit = {
+				is_alive = yes
+			}
+			order_by = hearsay_finder_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_finder_gap
+				value = {
+					value = var:hearsay_finder_place
+					subtract = root.var:hearsay_finder_count
+					add = root.var:hearsay_finder_shown
+				}
+			}
+			root = {
+				change_variable = {
+					name = hearsay_finder_count
+					add = 1
+				}
+			}
+		}
+	}
+}
+
 # A new search, or the end of one.
 hearsay_picker_begin = {
 	scope = character
@@ -2086,6 +2260,180 @@ hearsay_picker_sort_learning_asc = {
 				hearsay_looks >= root.var:hearsay_picker_looks
 			}
 			order_by = hearsay_belief_learning_asc
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+			}
+			order_by = hearsay_picker_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_gap
+				value = {
+					value = var:hearsay_picker_place
+					subtract = root.var:hearsay_picker_count
+					add = root.var:hearsay_picker_shown
+				}
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_count
+					add = 1
+				}
+			}
+		}
+	}
+}
+
+hearsay_picker_sort_opinion_desc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_picker_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_picker_rank
+		}
+		set_variable = {
+			name = hearsay_picker_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_picker_count
+			value = 0
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_opinion_hidden_trigger = no
+				hearsay_cert >= root.var:hearsay_picker_cert
+				hearsay_looks >= root.var:hearsay_picker_looks
+			}
+			order_by = hearsay_opinion_of_us
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_opinion_hidden_trigger = yes
+				hearsay_cert >= root.var:hearsay_picker_cert
+				hearsay_looks >= root.var:hearsay_picker_looks
+			}
+			order_by = hearsay_picker_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+			}
+			order_by = hearsay_picker_place_order
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_gap
+				value = {
+					value = var:hearsay_picker_place
+					subtract = root.var:hearsay_picker_count
+					add = root.var:hearsay_picker_shown
+				}
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_count
+					add = 1
+				}
+			}
+		}
+	}
+}
+
+hearsay_picker_sort_opinion_asc = {
+	scope = character
+
+	effect = {
+		every_in_list = {
+			variable = hearsay_picker_known
+			limit = { is_alive = yes }
+			remove_variable = hearsay_picker_rank
+		}
+		set_variable = {
+			name = hearsay_picker_shown
+			value = 0
+		}
+		set_variable = {
+			name = hearsay_picker_count
+			value = 0
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_opinion_hidden_trigger = no
+				hearsay_cert >= root.var:hearsay_picker_cert
+				hearsay_looks >= root.var:hearsay_picker_looks
+			}
+			order_by = hearsay_opinion_of_us_asc
+			max = 100000
+			check_range_bounds = no
+			set_variable = {
+				name = hearsay_picker_rank
+				value = root.var:hearsay_picker_shown
+			}
+			root = {
+				change_variable = {
+					name = hearsay_picker_shown
+					add = 1
+				}
+			}
+		}
+		ordered_in_list = {
+			variable = hearsay_picker_known
+			limit = {
+				is_alive = yes
+				hearsay_opinion_hidden_trigger = yes
+				hearsay_cert >= root.var:hearsay_picker_cert
+				hearsay_looks >= root.var:hearsay_picker_looks
+			}
+			order_by = hearsay_picker_place_order
 			max = 100000
 			check_range_bounds = no
 			set_variable = {

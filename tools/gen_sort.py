@@ -28,6 +28,8 @@ def place(kind: str) -> str:
 # The skills with a button to sort by them, and how many people are looked at in one step.
 SORTED = SKILLS[:5]
 CHUNK = 2000
+# Everything with a button of its own; what someone thinks of the player comes first in the row.
+BUTTONS = ("opinion", *SORTED)
 
 
 def build_values() -> str:
@@ -165,6 +167,15 @@ hearsay_belief_{skill}_asc = {{
 	multiply = -1
 }}
 """)
+    out.append("""# Root = a character. What they think of the player.
+hearsay_opinion_of_us = {
+	value = "opinion(global_var:hearsay_player)"
+}
+hearsay_opinion_of_us_asc = {
+	value = hearsay_opinion_of_us
+	multiply = -1
+}
+""")
     for kind in KINDS:
         out.append(f"""# The first in the window's list comes first.
 {place(kind)}_order = {{
@@ -248,6 +259,12 @@ def _by_skill(kind: str, skill: str, direction: str) -> str:
     return _sort(kind, ((("hearsay_cert >= 4",), order_by), (("hearsay_cert < 4", *_enough(kind)), order_by)))
 
 
+def _by_opinion(kind: str, direction: str) -> str:
+    """Those whose opinion of the player is known, then everyone else in the window's own order."""
+    return _sort(kind, ((("hearsay_opinion_hidden_trigger = no", *_enough(kind)), "hearsay_opinion_of_us" + "_asc" * (direction == "asc")),
+                        (("hearsay_opinion_hidden_trigger = yes", *_enough(kind)), f"{place(kind)}_order")))
+
+
 def _gui(name: str, effect: str) -> str:
     return f"{name} = {{\n\tscope = character\n\n\teffect = {{\n{effect}\t}}\n}}\n"
 
@@ -327,6 +344,7 @@ def build_guis() -> str:
                 + _gui(f"hearsay_{kind}_sort_none", _sort(kind, ((_enough(kind), f"{place(kind)}_order"),)))]
         out += [_gui(f"hearsay_{kind}_sort_{skill}_{direction}", _by_skill(kind, skill, direction))
                 for skill in SORTED for direction in ("desc", "asc")]
+        out += [_gui(f"hearsay_{kind}_sort_opinion_{direction}", _by_opinion(kind, direction)) for direction in ("desc", "asc")]
     return "\n".join(out)
 
 

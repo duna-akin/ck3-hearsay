@@ -696,6 +696,15 @@ hearsay_code_prowess = {
 	add = hearsay_grade_prowess
 }
 
+# Root = a character. What they think of the player.
+hearsay_opinion_of_us = {
+	value = "opinion(global_var:hearsay_player)"
+}
+hearsay_opinion_of_us_asc = {
+	value = hearsay_opinion_of_us
+	multiply = -1
+}
+
 # The first in the window's list comes first.
 hearsay_finder_place_order = {
 	value = 0

@@ -27,6 +27,10 @@
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2756456587/gui/multie_window.gui",
     "sha256": "91ddcd048722f2abf84145a8d3a3dfa2b424703fd14c1406a32eafd6b564601f"
   },
+  "gui/shared/00_miv_cooltip.gui": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2712590542/gui/shared/00_miv_cooltip.gui",
+    "sha256": "872f14e0af424615b1d25dbc0eadf7bdd7b03def84876c7172d142ff1adab9f0"
+  },
   "gui/shared/RewReg_cooltip.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3582007365/gui/shared/RewReg_cooltip.gui",
     "sha256": "6eecc2b1d74074330472dc4bc032dd1a32512e676aa8178c2053e5f055e12dc2"

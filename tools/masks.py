@@ -34,6 +34,16 @@ def nature_known(who: str) -> str:
     return f"StringIsEmpty( {who}.Custom('HearsayNatureVeil') )"
 
 
+def opinion_known(who: str) -> str:
+    """What they think of the player: known of whoever is Rumored, and to a player whose fame has reached them."""
+    return f"StringIsEmpty( {who}.Custom('HearsayOpinionVeil') )"
+
+
+def regard_known(who: str) -> str:
+    """The player has heard enough of them to think something of them."""
+    return f"StringIsEmpty( {who}.Custom('HearsayRegardVeil') )"
+
+
 def strength_known(who: str) -> str:
     """Custom loc, not ScriptValue: in game the GUI ScriptValue read 4 for unknown rulers."""
     return f"Not( StringIsEmpty( {who}.Custom('HearsayMilExactFlag') ) )"
@@ -120,6 +130,40 @@ OWNER = r"(?P<owner>\w+Window)\.(?P<call>GetMilitaryStrengthTooltip|GetCharacter
 OPINION_OF = (r"(?P<call>\w+(?:\.\w+)*\.GetOpinionBreakdownText)\(\s*(?P<who>(?!GetPlayer\b)\w+(?:\.\w+)*?)(?P<self>(?:\.Self)?)\s*\)")
 
 
+# Those who think something of the player. `recipient` and ROOT.Char are the player's own vassals, priest and physician there.
+THINKER = r"(?!recipient\b|ROOT\.Char\b)" + WHO
+OF_US = r"\(\s*GetPlayer\s*\)"
+
+
+def _tint(known: str, opinion: str) -> str:
+    """The color of an opinion, or that of none."""
+    return f"GetOpinionTint( Select_int32( {known}, {opinion}, '(int32)0' ) )"
+
+
+def _opinion_of_us(m) -> str:
+    if m["who"] == "Character":  # a text of its own keeps the sign
+        return f"[SelectLocalization( {opinion_known('Character')}, 'hearsay_opinion_of_us', 'hearsay_mil_unknown' )]"
+    return either(opinion_known(m["who"]), f"IntToString( {m['who']}.GetOpinionOf( GetPlayer ) )", UNKNOWN)
+
+
+# Lines of offers and schemes that print an opinion as $VALUE$: whose, and what the player must know for it.
+OFFERS = {
+    **{key: ("CHARACTER", opinion_known) for key in (
+        "AI_OPINION_REASON", "AI_OPINION_REASON_ACTOR", "AI_OPINION_REASON_LIEGE", "AI_OPINION_REASON_SPOUSE", "AI_SPOUSE_OPINION")},
+    "AI_SIMPLE_OPINION_REASON": ("recipient", opinion_known),
+    "MIGRATION_INTERACTION_OPINION_ACCEPTANCE": ("recipient", opinion_known),
+    "ACTIVITY_GUEST_OPINION_REASON": ("ROOT.Char", opinion_known),
+    "SCHEME_BEFRIEND_THEIR_OPINION": ("target", opinion_known),
+    "SCHEME_MY_OPINION_OF_TARGET": ("target", regard_known),
+}
+
+
+def mask_offer(key: str, text: str) -> str:
+    """The number only: the total stays, so that marriages can still be planned."""
+    who, known = OFFERS[key]
+    return re.sub(r"\$VALUE\|[^$]+\$", lambda m: either(known(who), f"'{m[0]}'", UNKNOWN), text)
+
+
 def _known_tip(m, who: str) -> str:
     return f'{m["before"]}{m["tab"]}tooltip_visible = "[{nature_known(who)}]"\n{m["tab"]}'
 
@@ -145,6 +189,11 @@ RULES = [(re.compile(r"\[" + regex + r"(?:\|[^\[\]]*)?\]"), repl) for regex, rep
     (r"(?P<value>Character\.MakeScope\.ScriptValue\(\s*'esr_dip_(?:rival|coalition_side)_strength_value'\s*\))", lambda m: either(
         strength_known("Character"), f"IntToString( FixedPointToInt( {m['value']} ) )", UNKNOWN)),
     (OPINION_OF, lambda m: either(nature_known(m["who"]), f"{m['call']}( {m['who']}{m['self']} )", HIDDEN)),
+    (THINKER + r"\.GetOpinionOf" + OF_US, _opinion_of_us),
+    (THINKER + r"\.GetOpinionBreakdownText" + OF_US, lambda m: either(
+        opinion_known(m["who"]), f"{m['who']}.GetOpinionBreakdownText( GetPlayer )", "Localize( 'hearsay_opinion_hidden' )")),
+    (r"GetPlayer\.GetOpinionOf\(\s*(?P<who>Character)\.Self\s*\)", lambda m:
+     f"[SelectLocalization( {regard_known('Character')}, 'hearsay_opinion_of_them', 'hearsay_mil_unknown' )]"),
     (r"CharacterWindow\.GetCachedMilitaryStrengthText", lambda m: "[CharacterWindow.GetCharacter.Custom('HearsayMilStrength')]"),
     (WHO + r"(?<!Window)\.Get(?:Current|Max)?MilitaryStrength(?:Text|WithoutHires)?",
      lambda m: f"[{_character(m['who'])}.Custom('HearsayMilStrength')]"),
@@ -181,6 +230,11 @@ RULES = [(re.compile(r"\[" + regex + r"(?:\|[^\[\]]*)?\]"), repl) for regex, rep
         nature_known("AppointCourtPositionView.GetSelectedCharacter"), m[0].strip("[]"), UNKNOWN)),
     (WHO + rf"\.(?P<call>{OF_SKILLS})", lambda m: either(exact(m["who"]), f"{m['who']}.{m['call']}", HIDDEN_SKILLS)),
 )] + [
+    # The color of an opinion, also inside other calls.
+    (re.compile(r"(?<![\w.])" + THINKER + r"\.GetOpinionOfTint" + OF_US),
+     lambda m: _tint(opinion_known(m["who"]), f"{m['who']}.GetOpinionOf( GetPlayer )")),
+    (re.compile(r"(?<![\w.])GetPlayer\.GetOpinionOfTint\(\s*(?P<who>Character)\.Self\s*\)"),
+     lambda m: _tint(regard_known("Character"), "GetPlayer.GetOpinionOf( Character.Self )")),
     (re.compile(r'(?<=tooltip = ")\[SkillItem\.GetSkillBreakdownTooltip\](?=")'), "SKILL_ITEM_TOOLTIP"),
     # A row that only names the personality.
     (re.compile(r"""(?<=raw_text = ")\[Character\.Custom\('HearsayPersonalityLink'\)\](?=")"""), lambda m:
@@ -231,7 +285,7 @@ def build_lines(index: dict, done: set) -> dict[str, str]:
     """Every text of the playset that prints a true value, except those other generators write (`done`)."""
     out = {}
     for key, (text, _) in sorted(index.items()):
-        new = mask_trait(text) if TRAIT_LINES.fullmatch(key) else mask(text)
+        new = mask_trait(text) if TRAIT_LINES.fullmatch(key) else mask_offer(key, text) if key in OFFERS else mask(text)
         if new != text and key not in done:
             out[key] = new
     return out

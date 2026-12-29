@@ -10,7 +10,7 @@ import re
 import masks
 import playset
 from trait_rows import VEIL, close_gaps, slot_overrides
-from gen_sort import CHUNK, SKILLS, SORTED
+from gen_sort import BUTTONS, CHUNK, SKILLS, SORTED
 
 
 class AnchorError(Exception):
@@ -202,10 +202,13 @@ def each(visible: str, model: str, item: str) -> str:
 
 # Sorts that would rank everyone by what is hidden, with no belief of our own to offer instead.
 CLOSED_SORTS = ("SORT_MILITARY_STRENGTH", "CHARACTER_SORT_ALL_SKILLS", "ALLIANCE_POWER_SORT")
+# The game may still sort by what everyone thinks of the player when their fame has told them.
+FAMOUS = "StringIsEmpty( GetPlayer.Custom('HearsayFameVeil') )"
 SORT_OPTIONS = ('blockoverride "sort_dropdown" {\n\tdropdown_sort_characterlist = {\n\t\tblockoverride "hearsay_sort_option" {\n'
-                f'\t\t\tvisible = "[Not( Or{len(CLOSED_SORTS)}( '
+                f'\t\t\tvisible = "[And( Or( {FAMOUS}, Not( EqualTo_string( CharacterListSortItem.GetName, Localize(\'SORT_OPINION\') ) ) ), '
+                f'Not( Or{len(CLOSED_SORTS)}( '
                 + ", ".join(f"EqualTo_string( CharacterListSortItem.GetName, Localize('{key}') )" for key in CLOSED_SORTS)
-                + ' ) )]"\n\t\t}\n\t}\n}\n')
+                + ' ) ) )]"\n\t\t}\n\t}\n}\n')
 
 PEOPLE = "CharacterSelectionList.GetList"
 # The engine numbers its sorts, skills first. There are fewer than this.
@@ -296,7 +299,7 @@ class Search:
             # 4. Sort them. Another skill needs only this step.
             watcher(f"And( {flag(found)}, Not( {flag(self.skill)} ) )", run(f"hearsay_{kind}_sort_none")),
             *(watcher(f"And( {flag(found)}, {self.sorting(skill, direction)} )", run(f"hearsay_{kind}_sort_{skill}_{direction}"))
-              for skill in SORTED for direction in ("desc", "asc")),
+              for skill in BUTTONS for direction in ("desc", "asc")),
         ))
 
     def grid(self, cell: tuple[int, int], row: str) -> str:
@@ -318,17 +321,20 @@ class Search:
     def buttons(self) -> str:
         """The skill buttons: best first, worst first, then back to the sort of the menu. The engine never sorts by skill."""
         out = 'blockoverride "skill_sort_buttons" {\n\thbox = {\n'
-        for frame, skill in enumerate(SORTED, 1):
+        for frame, skill in enumerate(BUTTONS):  # frame 0 = opinion, the skills after it
             down, up = self.sorting(skill, "desc"), self.sorting(skill, "asc")
-            out += f"\t\twidget = {{\n\t\t\tsize = {{ 32 32 }}\n"
+            out += f"\t\twidget = {{\n\t\t\tsize = {{ 32 32 }}\n" + ("" if frame else f'\t\t\tvisible = "[Not( {FAMOUS} )]"\n')
+            icon = (f'texture = "gfx/interface/icons/icon_skills.dds"\n\t\t\t\t\tsize = {{ 32 32 }}\n'
+                    f"\t\t\t\t\tframesize = {{ 60 60 }}\n\t\t\t\t\tframe = {frame}" if frame else
+                    'texture = "gfx/interface/icons/icon_opinion.dds"\n\t\t\t\t\tparentanchor = center\n\t\t\t\t\tsize = { 24 24 }')
+            tip = f"SORT_BY_{skill.upper()}" if frame else "hearsay_sort_by_opinion"
             for visible, click, arrow in (
                     (f"Not( Or( {down}, {up} ) )", f"GetVariableSystem.Set( '{self.skill}', '{skill}_desc' )", 0),
                     (down, f"GetVariableSystem.Set( '{self.skill}', '{skill}_asc' )", 1),
                     (up, f"GetVariableSystem.Clear( '{self.skill}' )", 2)):
                 out += (f'\t\t\tbutton_standard_hover = {{\n\t\t\t\tsize = {{ 32 32 }}\n\t\t\t\tvisible = "[{visible}]"\n'
-                        '\t\t\t\ticon = {\n\t\t\t\t\ttexture = "gfx/interface/icons/icon_skills.dds"\n\t\t\t\t\tsize = { 32 32 }\n'
-                        f"\t\t\t\t\tframesize = {{ 60 60 }}\n\t\t\t\t\tframe = {frame}\n\t\t\t\t}}\n"
-                        f'\t\t\t\tonclick = "[{click}]"\n\t\t\t\ttooltip = "SORT_BY_{skill.upper()}"\n\t\t\t\tusing = tooltip_ne\n'
+                        f"\t\t\t\ticon = {{\n\t\t\t\t\t{icon}\n\t\t\t\t}}\n"
+                        f'\t\t\t\tonclick = "[{click}]"\n\t\t\t\ttooltip = "{tip}"\n\t\t\t\tusing = tooltip_ne\n'
                         + (f"\t\t\t\tskillitem_sort_icon = {{ frame = {arrow} }}\n" if arrow else "") + "\t\t\t}\n")
             out += "\t\t}\n"
         return out + "\t}\n}\n"
@@ -483,7 +489,7 @@ INTEL_MAP = [
 
 # Windows that only exist in mods; the release leaves them out.
 FROM_MODS = {"gui/00_esr_portrait_opinion.gui", "gui/00_sotc_story_list.gui", "gui/multie_window.gui",
-             "gui/shared/RewReg_cooltip.gui", "gui/sotc_curia_window.gui"}
+             "gui/shared/00_miv_cooltip.gui", "gui/shared/RewReg_cooltip.gui", "gui/sotc_curia_window.gui"}
 # More Interactive Vassals tells how many of a defender's vassals will answer.
 MIV_VASSALS = [
     (r'(name = "miv_defender_(?:answering|withheld|betraying)"\s*\n\s*visible = "\[)(.*?)(\]")', 3,
@@ -505,7 +511,8 @@ PATCHES = {
     # Windows that print true values of people who may be strangers.
     "gui/00_esr_portrait_opinion.gui": [masked],  # the player's own opinion, next to a portrait
     "gui/multie_window.gui": [masked],
-    "gui/shared/cooltip.gui": [masked],  # a template: the hover text of an army
+    "gui/shared/cooltip.gui": [masked],  # templates: the hover text of an army and of an opinion
+    "gui/shared/00_miv_cooltip.gui": [masked],  # the same hover text of an opinion
     "gui/shared/RewReg_cooltip.gui": [masked],  # opinions of a liege or regent
     "gui/sotc_curia_window.gui": [masked, close_gaps],
     "gui/window_intrigue_potential_faction_member.gui": [masked],
@@ -557,7 +564,7 @@ PATCHES = {
          f'"[And( GuiMilitaryStrength.ShouldShow, {lvl(CLAIMANT)} )]"\n\t}}'),
     ],
     "gui/window_character_finder.gui": FINDER,
-    "gui/interaction_marriage.gui": MARRIAGE + [slot_overrides],
+    "gui/interaction_marriage.gui": MARRIAGE + [slot_overrides, masked],
     "gui/window_court.gui": [slot_overrides],
     "gui/window_kill_list.gui": [slot_overrides],
     "gui/interaction_concubine.gui": CONCUBINE + [close_gaps],

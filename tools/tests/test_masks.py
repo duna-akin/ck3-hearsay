@@ -82,6 +82,10 @@ def shadowed_types() -> list[str]:
     return out
 
 
+def read_yml(rel: str) -> dict[str, str]:
+    return dict(playset.LOC_LINE.findall((ROOT / rel).read_text(encoding="utf-8-sig")))
+
+
 class TestMasks(unittest.TestCase):
     def test_no_changed_type_is_shadowed(self):
         self.assertEqual(shadowed_types(), [])
@@ -92,7 +96,7 @@ class TestMasks(unittest.TestCase):
     def test_no_text_prints_a_true_value(self):
         index = playset.loc_index([*playset.game_and_mod_dirs(), playset.HEARSAY])
         # Texts of our own that are only reached when the truth is known.
-        known = {"hearsay_mil_exact", "hearsay_personality_known", "hearsay_personality_link_known"}
+        known = {"hearsay_opinion_of_us", "hearsay_opinion_of_them", "hearsay_mil_exact", "hearsay_personality_known", "hearsay_personality_link_known"}
         known |= {k for k in gen_wealth.build_loc()[1] if k.endswith("_exact")}  # see test_wealth
         self.assertEqual([k for k, (t, _) in index.items() if left_over(t) and k not in known], [])
         for key, (text, _) in index.items():
@@ -208,8 +212,40 @@ class TestMasks(unittest.TestCase):
             ("[Character.GetOpinionBreakdownText( CharacterWindow.GetCharacter.GetLiege )]", "CharacterWindow.GetCharacter.GetLiege"),
         ):
             self.assertIn(masks.nature_known(who), masks.mask(text), text)
-        own = "[Character.GetOpinionBreakdownText( GetPlayer )]"
-        self.assertEqual(masks.mask(own), own)
+
+    def test_strangers_show_no_opinion(self):
+        theirs, ours = masks.opinion_known("Character"), masks.regard_known("Character")
+        self.assertIn("HearsayOpinionVeil", theirs)
+        self.assertIn("HearsayRegardVeil", ours)
+        for text, known in (
+            ("[Character.GetOpinionOf( GetPlayer )|=]", theirs),
+            ("[Character.GetOpinionOfTint( GetPlayer )]", theirs),
+            ("[Character.GetOpinionBreakdownText( GetPlayer )]", theirs),
+            ("[GetPlayer.GetOpinionOf( Character.Self )|=]", ours),
+            ("[GetPlayer.GetOpinionOfTint( Character.Self )]", ours),
+        ):
+            new = masks.mask(text)
+            self.assertIn(known, new, text)
+            self.assertEqual(masks.mask(new), new)
+            self.assertEqual(new.count("("), new.count(")"))
+            self.assertNotIn("OfTint", new)  # the color would tell as much as the number
+        # What others think of each other, and the player's own vassals, stay.
+        for text in ("[Character.GetOpinionOf( Character.GetLiege )|=]", "[recipient.GetOpinionOf( GetPlayer )|+=]"):
+            self.assertEqual(masks.mask(text), text)
+
+    def test_offers_do_not_tell_a_strangers_opinion(self):
+        lines = read_yml("localization/replace/english/zzz_hearsay_masked_lines_l_english.yml")
+        for key, (who, _) in masks.OFFERS.items():
+            self.assertIn(f"{who}.Custom('Hearsay", lines[key], key)
+            self.assertIn("'$VALUE|", lines[key], key)
+
+    def test_when_an_opinion_is_known(self):
+        triggers = lint.top_level_blocks((ROOT / "common/scripted_triggers/hearsay_triggers.txt").read_text(encoding="utf-8"))
+        self.assertRegex(triggers["hearsay_opinion_hidden_trigger"], r"hearsay_cert < 2\s+hearsay_famous_trigger = no\s")
+        self.assertRegex(triggers["hearsay_famous_trigger"], r"global_var:hearsay_player \?= \{ prestige_level >= 3 \}")
+        loc = lint.top_level_blocks((ROOT / "common/customizable_localization/hearsay_opinion_loc.txt").read_text(encoding="utf-8"))
+        self.assertIn("hearsay_opinion_hidden_trigger = yes", loc["HearsayOpinionVeil"])
+        self.assertRegex(loc["HearsayRegardVeil"], r"hearsay_cert < 2\s")  # fame does not teach us about them
 
     @unittest.skipIf(playset.PLAIN, "about mods")
     def test_values_other_mods_work_out_from_skills(self):

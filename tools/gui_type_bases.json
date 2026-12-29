@@ -75,6 +75,14 @@
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/hud_outliner.gui",
     "sha256": "e26e07ca668a4eb4d28abc57e08e250bf6a61e79fd925ee328232c81f1be38e7"
   },
+  "portrait_opinion": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3828582426/gui/000_ihc_er_portraits.gui",
+    "sha256": "c5b5edb427319ba93f40ff13cea2c6002f1d16547b983da82715b130794d1dc4"
+  },
+  "portrait_opinion_small": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3832951727/gui/00_esr_portrait_opinion.gui",
+    "sha256": "2053af68e5b1d66b27ae02c19ee555ed878ddd4f321fcad3d5117f71ccf79e0f"
+  },
   "skill": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2636170225/gui/duel_overlay_types.gui",
     "sha256": "d7d6d38409d28b6d2acb539669b06032e7e5f02826a529e214d4fe976b34bf21"
@@ -82,6 +90,10 @@
   "skills_hbox": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/2636170225/gui/duel_overlay_types.gui",
     "sha256": "665b475d3ad190d51b4f94afcac3fe853bfeba91dfd87cd583a9ff51a2d83ceb"
+  },
+  "sotc_inq_group_portrait": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3827420629/gui/sotc_inq_tribunal_page.gui",
+    "sha256": "b14828cc26bf5710efdc91dba9887e5f956bc56ae6c6167aaac775dce5e28af9"
   },
   "ueig_knight_card_trial": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3817982211/gui/shared/ueig_knight_cards_trial.gui",
@@ -98,6 +110,10 @@
   "widget_christian_church_character_list_item": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3827420629/gui/window_pam_christian_church.gui",
     "sha256": "dcd452139ec6ccb826ea71b28f5916281e66afd87029e934b94b87bfd4726353"
+  },
+  "widget_christian_church_participant_portrait": {
+    "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3827420629/gui/window_pam_christian_church.gui",
+    "sha256": "3e9c4e33beb5f2372e8abe30fe3af9d696768866673515b1f14dc86a12741cf4"
   },
   "widget_confederation_member_list_item": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3783913999/gui/window_confederation.gui",

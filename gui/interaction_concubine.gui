@@ -662,6 +662,24 @@ widget = {
 widget = {
 	size = { 0 0 }
 	visible_at_creation = no
+	visible = "[And( GetVariableSystem.Exists( 'hearsay_picker_found' ), GetVariableSystem.HasValue( 'hearsay_picker_skill', 'opinion_desc' ) )]"
+	state = {
+		name = _show
+		on_start = "[GetScriptedGui('hearsay_picker_sort_opinion_desc').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
+	visible = "[And( GetVariableSystem.Exists( 'hearsay_picker_found' ), GetVariableSystem.HasValue( 'hearsay_picker_skill', 'opinion_asc' ) )]"
+	state = {
+		name = _show
+		on_start = "[GetScriptedGui('hearsay_picker_sort_opinion_asc').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+	}
+}
+widget = {
+	size = { 0 0 }
+	visible_at_creation = no
 	visible = "[And( GetVariableSystem.Exists( 'hearsay_picker_found' ), GetVariableSystem.HasValue( 'hearsay_picker_skill', 'diplomacy_desc' ) )]"
 	state = {
 		name = _show
@@ -951,12 +969,54 @@ widget = {
 blockoverride "sort_dropdown" {
 	dropdown_sort_characterlist = {
 		blockoverride "hearsay_sort_option" {
-			visible = "[Not( Or3( EqualTo_string( CharacterListSortItem.GetName, Localize('SORT_MILITARY_STRENGTH') ), EqualTo_string( CharacterListSortItem.GetName, Localize('CHARACTER_SORT_ALL_SKILLS') ), EqualTo_string( CharacterListSortItem.GetName, Localize('ALLIANCE_POWER_SORT') ) ) )]"
+			visible = "[And( Or( StringIsEmpty( GetPlayer.Custom('HearsayFameVeil') ), Not( EqualTo_string( CharacterListSortItem.GetName, Localize('SORT_OPINION') ) ) ), Not( Or3( EqualTo_string( CharacterListSortItem.GetName, Localize('SORT_MILITARY_STRENGTH') ), EqualTo_string( CharacterListSortItem.GetName, Localize('CHARACTER_SORT_ALL_SKILLS') ), EqualTo_string( CharacterListSortItem.GetName, Localize('ALLIANCE_POWER_SORT') ) ) ) )]"
 		}
 	}
 }
 blockoverride "skill_sort_buttons" {
 	hbox = {
+		widget = {
+			size = { 32 32 }
+			visible = "[Not( StringIsEmpty( GetPlayer.Custom('HearsayFameVeil') ) )]"
+			button_standard_hover = {
+				size = { 32 32 }
+				visible = "[Not( Or( GetVariableSystem.HasValue( 'hearsay_picker_skill', 'opinion_desc' ), GetVariableSystem.HasValue( 'hearsay_picker_skill', 'opinion_asc' ) ) )]"
+				icon = {
+					texture = "gfx/interface/icons/icon_opinion.dds"
+					parentanchor = center
+					size = { 24 24 }
+				}
+				onclick = "[GetVariableSystem.Set( 'hearsay_picker_skill', 'opinion_desc' )]"
+				tooltip = "hearsay_sort_by_opinion"
+				using = tooltip_ne
+			}
+			button_standard_hover = {
+				size = { 32 32 }
+				visible = "[GetVariableSystem.HasValue( 'hearsay_picker_skill', 'opinion_desc' )]"
+				icon = {
+					texture = "gfx/interface/icons/icon_opinion.dds"
+					parentanchor = center
+					size = { 24 24 }
+				}
+				onclick = "[GetVariableSystem.Set( 'hearsay_picker_skill', 'opinion_asc' )]"
+				tooltip = "hearsay_sort_by_opinion"
+				using = tooltip_ne
+				skillitem_sort_icon = { frame = 1 }
+			}
+			button_standard_hover = {
+				size = { 32 32 }
+				visible = "[GetVariableSystem.HasValue( 'hearsay_picker_skill', 'opinion_asc' )]"
+				icon = {
+					texture = "gfx/interface/icons/icon_opinion.dds"
+					parentanchor = center
+					size = { 24 24 }
+				}
+				onclick = "[GetVariableSystem.Clear( 'hearsay_picker_skill' )]"
+				tooltip = "hearsay_sort_by_opinion"
+				using = tooltip_ne
+				skillitem_sort_icon = { frame = 2 }
+			}
+		}
 		widget = {
 			size = { 32 32 }
 			button_standard_hover = {

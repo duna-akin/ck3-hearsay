@@ -165,7 +165,8 @@ MASKED = ("outliner_pinned_characters_info", "better_outliner_pinned_character_c
           "widget_confederation_title_item", "widget_confederation_member_list_item",
           "widget_christian_church_character_list_item", "dynastic_cycle_participant_groups",
           "widget_councillor_item", "domicile_location_icon", "outliner_prisoners_info",
-          "ueig_knight_card_trial", "js_cap_advisor_card")
+          "ueig_knight_card_trial", "js_cap_advisor_card",
+          "portrait_opinion", "portrait_opinion_small", "widget_christian_church_participant_portrait", "sotc_inq_group_portrait")
 
 
 def patch_stats_bar(text: str) -> str:
@@ -213,7 +214,7 @@ TYPES = {
 # Types that only exist in mods, or only there print a true value; the release leaves them out.
 FROM_MODS = {"barbershop_coa_realm", "better_outliner_pinned_character_compact_row", "duel_overlay", "edu_qol_adult_guardian_badge",
              "edu_qol_character_edu_bar_content", "js_cap_advisor_card", "miv_lb_vassal_tooltip", "outliner_prisoners_info",
-             "skill", "skills_hbox", "ueig_knight_card_trial"}
+             "skill", "skills_hbox", "sotc_inq_group_portrait", "ueig_knight_card_trial"}
 if playset.PLAIN:
     TYPES = {name: patch for name, patch in TYPES.items() if name not in FROM_MODS}
 

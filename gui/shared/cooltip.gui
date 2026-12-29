@@ -117,8 +117,8 @@ template character_opinion_tooltip {
 
 					block "ott_opinion_value_text"
 					{
-						text = "[Character.GetOpinionOf( GetPlayer )|=]"
-						fonttintcolor = "[Character.GetOpinionOfTint( GetPlayer )]"
+						text = "[SelectLocalization( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), 'hearsay_opinion_of_us', 'hearsay_mil_unknown' )]"
+						fonttintcolor = "[GetOpinionTint( Select_int32( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), Character.GetOpinionOf( GetPlayer ), '(int32)0' ) )]"
 					}
 
 					default_format = "#true_white"
@@ -168,7 +168,7 @@ template character_opinion_tooltip {
 				text_multi = {
 					block "ott_opinion_breakdown_text"
 					{
-						text = "[Character.GetOpinionBreakdownText( GetPlayer )]"
+						text = "[Select_CString( StringIsEmpty( Character.Custom('HearsayOpinionVeil') ), Character.GetOpinionBreakdownText( GetPlayer ), Localize( 'hearsay_opinion_hidden' ) )]"
 					}
 
 					autoresize = yes

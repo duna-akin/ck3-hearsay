@@ -248,3 +248,13 @@ hearsay_mocked_trigger = {
 		has_trait = lustful
 	}
 }
+
+# Root = a character. Does the player not know what they think of the player? Those one has heard little of have not heard of
+# the player either, unless the player is famous (from Illustrious on). Only shown so: the game goes on using the true opinion.
+hearsay_opinion_hidden_trigger = {
+	hearsay_cert < 2
+	hearsay_famous_trigger = no
+}
+hearsay_famous_trigger = {
+	global_var:hearsay_player ?= { prestige_level >= 3 }
+}

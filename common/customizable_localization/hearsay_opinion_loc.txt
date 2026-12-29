@@ -1,0 +1,43 @@
+﻿# Not empty when an opinion is hidden: what they think of the player, and what the player thinks of them.
+HearsayOpinionVeil = {
+	type = character
+	text = {
+		trigger = {
+			exists = this
+			hearsay_opinion_hidden_trigger = yes
+		}
+		localization_key = hearsay_veil_flag
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_veil_none
+	}
+}
+HearsayRegardVeil = {
+	type = character
+	text = {
+		trigger = {
+			exists = this
+			hearsay_cert < 2
+		}
+		localization_key = hearsay_veil_flag
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_veil_none
+	}
+}
+# Not empty when not everyone has heard of the player.
+HearsayFameVeil = {
+	type = character
+	text = {
+		trigger = {
+			hearsay_famous_trigger = no
+		}
+		localization_key = hearsay_veil_flag
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_veil_none
+	}
+}

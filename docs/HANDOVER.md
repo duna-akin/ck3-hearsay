@@ -22,6 +22,7 @@ behind each feature.
 | 1.6.0 | Newcomers at court become known with time | on `main`, pushed; seen in game without the other mods |
 | next | Traits of the body hidden until the player has met them or heard talk; spies report on the family | on `feat/looks`; seen in game without the other mods |
 | next | Two more levels: known by reputation, confidant | on `feat/levels`; seen in game without the other mods |
+| next | Opinions between strangers hidden; half the chance of being caught spying | on `feat/opinions`; **not yet seen in game** |
 | next | Rumor scenes with choices, other rumors as messages; spying again when there is someone new | on `feat/tales`; seen in game without the other mods |
 | 1.6.1 | Gold in the declare war window and the skill of foreign spymasters no longer leak; builds for Steam | on `main`, pushed; seen in game without the other mods |
 
@@ -121,6 +122,15 @@ knowledge:
   - Scenes with a choice: `events/hearsay_tale_events.txt`, picked by the on_action `hearsay_tales`; at most one a year, each at most
     once in ten years. If none fits, its fallback sends the message.
   - Rumors are always true, also what others say of the player (`hearsay.0061`). False ones are an idea for later (issue #6).
+
+**Opinions**
+- Below Rumored neither side's opinion of the other shows, only a "?". Theirs shows all the same once the player is Illustrious
+  (`hearsay_famous_trigger`): they have heard of the player. The player's view of them does not.
+- Display only: the game counts with the true opinion. The player chose this over a counterweight on the real number.
+- Rules in `tools/masks.py` (`THINKER`, `OFFERS`). The color of the number is hidden with it. Offers hide the number but keep the total.
+- Opinions of a third person, such as their liege, stay.
+- The game's sort by opinion follows the truth, so it is offered only to a famous player; for others the finder and the marriage
+  windows have a button of their own beside the skills (`gen_sort.BUTTONS`): those whose opinion is known first.
 
 **Military (v1.1)**
 - `tools/gen_mil.py` generates:
