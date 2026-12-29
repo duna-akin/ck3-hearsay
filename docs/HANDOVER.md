@@ -199,6 +199,7 @@ knowledge:
     intelligence −0.5…−2.5%" and "Monthly progress +2…+10" per aptitude level, through `custom_scaling_employer_modifier_description`.
 - The county is picked in the game's own picker, recolored: the hue says how many reports are left (green five, red one,
   grey none), the strength of the color how great the ruler is (`hearsay_intel_reports_left`, `hearsay_intel_rank`).
+  The hover text of a county says why it has its color (`hearsay_intel_loc.txt`), only while that map is shown.
   `tools/gen_intel_map.py` writes the map mode and the paintings.
   - The picker shows the map mode `council_county_task` for each county task without a mode of its own (binary, function
     at 0x3381a10). `zz_hearsay_map_modes.txt` redefines that mode with `color_mode = baronies`, so that it shows the title

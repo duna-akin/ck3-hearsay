@@ -53,6 +53,24 @@ class TestIntelMap(unittest.TestCase):
         self.assertRegex(window, re.escape(f'visible = "[{name.format(pick[0][0])}]"') + r'\s+text = "hearsay_intel_map_legend"')
         self.assertIn(" hearsay_intel_map_legend: ", read("localization/english/hearsay_intel_l_english.yml"))
 
+    def test_each_county_says_why_it_has_its_color(self):
+        loc = lint.top_level_blocks(read("common/customizable_localization/hearsay_intel_loc.txt"))
+        texts = dict(gen.playset.LOC_LINE.findall(read("localization/english/hearsay_intel_l_english.yml")))
+        self.assertEqual(re.findall(r"hearsay_intel_reports_left = (\d) \}\s*localization_key = (\w+)", loc["HearsayIntelHue"]),
+                         [(str(n), f"hearsay_intel_hue_{n}") for n in gen.REPORTS])
+        self.assertEqual(re.findall(r"hearsay_intel_rank = (\d) \}\s*localization_key = (\w+)", loc["HearsayIntelStrength"]),
+                         [(str(r), f"hearsay_intel_strength_{r}") for r in gen.RANKS])
+        for n in gen.REPORTS:  # the word has the very color of the map
+            rgb = ",".join(f"{c / 255:.2f}" for c in gen.color(n, 3))
+            self.assertRegex(texts[f"hearsay_intel_hue_{n}"], rf"^#color:\{{{re.escape(rgb)}\}} [\w ]+#!: {n} of 5 reports left$")
+        # Only while the map shows these colors, not in the council window.
+        self.assertEqual(texts["hearsay_intel_map_reason"],
+                         f"[SelectLocalization( IsMapMode('{gen.MODE}'), 'hearsay_intel_map_reason_shown', 'hearsay_veil_none' )]")
+        for custom in ("HearsayIntelHue", "HearsayIntelStrength", "HearsayIntelStanding"):
+            self.assertIn(f"county.GetHolder.Custom('{custom}')", texts["hearsay_intel_map_reason_shown"])
+        task = read("common/council_tasks/hearsay_council_tasks.txt")
+        self.assertRegex(task, r"effect_desc = \{\s*triggered_desc = \{\s*trigger = \{ exists = scope:county \}\s*desc = hearsay_intel_map_reason\s*\}")
+
     def test_mode_replaces_the_one_of_the_game(self):
         rel = "gfx/map/map_modes/zz_hearsay_map_modes.txt"
         self.assertGreater(rel, gen.MODES)  # the last definition counts

@@ -16,6 +16,10 @@ task_hearsay_gather_intel = {
 	}
 
 	effect_desc = {
+		triggered_desc = {
+			trigger = { exists = scope:county }
+			desc = hearsay_intel_map_reason
+		}
 		desc = hearsay_intel_effect_at_100
 		first_valid = {
 			triggered_desc = {

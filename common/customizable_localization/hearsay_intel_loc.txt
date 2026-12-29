@@ -1,0 +1,62 @@
+﻿# Root = the holder of a county on the map of Gather Intelligence: why it has its color (tools/gen_intel_map.py).
+HearsayIntelHue = {
+	type = character
+	text = {
+		trigger = { hearsay_intel_reports_left = 5 }
+		localization_key = hearsay_intel_hue_5
+	}
+	text = {
+		trigger = { hearsay_intel_reports_left = 4 }
+		localization_key = hearsay_intel_hue_4
+	}
+	text = {
+		trigger = { hearsay_intel_reports_left = 3 }
+		localization_key = hearsay_intel_hue_3
+	}
+	text = {
+		trigger = { hearsay_intel_reports_left = 2 }
+		localization_key = hearsay_intel_hue_2
+	}
+	text = {
+		trigger = { hearsay_intel_reports_left = 1 }
+		localization_key = hearsay_intel_hue_1
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_veil_none
+	}
+}
+HearsayIntelStrength = {
+	type = character
+	text = {
+		trigger = { hearsay_intel_rank = 3 }
+		localization_key = hearsay_intel_strength_3
+	}
+	text = {
+		trigger = { hearsay_intel_rank = 2 }
+		localization_key = hearsay_intel_strength_2
+	}
+	text = {
+		trigger = { hearsay_intel_rank = 1 }
+		localization_key = hearsay_intel_strength_1
+	}
+	text = {
+		trigger = { hearsay_intel_rank = 0 }
+		localization_key = hearsay_intel_strength_0
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_veil_none
+	}
+}
+HearsayIntelStanding = {
+	type = character
+	text = {
+		trigger = { is_independent_ruler = yes }
+		localization_key = hearsay_intel_independent
+	}
+	text = {
+		fallback = yes
+		localization_key = hearsay_intel_vassal
+	}
+}
