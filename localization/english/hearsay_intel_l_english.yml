@@ -78,5 +78,5 @@
  hearsay_intel_strength_2: "Strong: "
  hearsay_intel_strength_1: "Pale: "
  hearsay_intel_strength_0: "Faint: "
- hearsay_intel_independent: "independent [ROOT.Char.GetPrimaryTitle.GetTierAsNameNoTooltip]\n\n"
- hearsay_intel_vassal: "vassal [ROOT.Char.GetPrimaryTitle.GetTierAsNameNoTooltip]\n\n"
+ hearsay_intel_independent: "ruler of an independent [ROOT.Char.GetPrimaryTitle.GetTierAsNameNoTooltip|l]\n\n"
+ hearsay_intel_vassal: "ruler of a vassal [ROOT.Char.GetPrimaryTitle.GetTierAsNameNoTooltip|l]\n\n"
