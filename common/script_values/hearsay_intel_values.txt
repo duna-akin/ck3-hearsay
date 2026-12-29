@@ -19,7 +19,7 @@ hearsay_intel_guard = {
 }
 
 # Root = the player. How good an available Foreign Spy is: 1 + their aptitude level (0 terrible .. 4 excellent),
-# so 1-5. 0 with no available spy. Each level cuts the monthly discovery chance by 1% and adds 2 to the progress.
+# so 1-5. 0 with no available spy. Each level cuts the monthly discovery chance by 0.5% and adds 2 to the progress.
 hearsay_intel_spy_level = {
 	value = 0
 	every_court_position_holder = {
@@ -57,8 +57,8 @@ hearsay_intel_catch_pct = {
 	value = 5
 	add = hearsay_intel_guard
 	subtract = scope:councillor.liege.hearsay_intel_spy_level
-	min = 1
-	max = 8
+	multiply = 0.5
+	min = 0.5
 }
 
 # Root = the target. Next step that would teach something new (1-5), or 0 when nothing is left.

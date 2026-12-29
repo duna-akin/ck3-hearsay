@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import lint  # noqa: E402
 from hearsay_ranges import SPAN, grade_of  # noqa: E402
 from hearsay_intel import (  # noqa: E402
-    AGENT_CUTS, CATCH_BASE, CATCH_MAX, CATCH_MIN, GUARD_SLOWS, MAIN_VASSALS, PROGRESS_BASE, PROGRESS_MIN,
+    AGENT_CUTS, CATCH_BASE, CATCH_MIN, GUARD_SLOWS, MAIN_VASSALS, PROGRESS_BASE, PROGRESS_MIN,
     SPY_CULTURE, SPY_LANGUAGE, SPY_SPEED, WATCHFUL,
     catch_pct, guard, monthly_progress, months_per_step,
 )
@@ -60,12 +60,12 @@ class TestIntel(unittest.TestCase):
         self.assertEqual(monthly_progress(10, 10, True, 4), 0)
 
     def test_catch_chance(self):
-        self.assertEqual(catch_pct(None, 10), 6)   # nameless informants
-        self.assertEqual(catch_pct(None, 30), 7)   # against a watchful spymaster
-        self.assertEqual(catch_pct(2, 10), 3)      # average agent
-        self.assertEqual(catch_pct(4, 10), 1)      # excellent agent
-        self.assertEqual(catch_pct(4, None), 1)    # floor
-        self.assertEqual(AGENT_CUTS, (1, 2, 3, 4, 5))
+        self.assertEqual(catch_pct(None, 10), 3)   # nameless informants
+        self.assertEqual(catch_pct(None, 30), 3.5)   # against a watchful spymaster
+        self.assertEqual(catch_pct(2, 10), 1.5)    # average agent
+        self.assertEqual(catch_pct(4, 10), 0.5)    # excellent agent
+        self.assertEqual(catch_pct(4, None), 0.5)    # floor
+        self.assertEqual(AGENT_CUTS, (0.5, 1, 1.5, 2, 2.5))
 
     def test_script_values_match_mirror(self):
         body = values()
@@ -74,10 +74,11 @@ class TestIntel(unittest.TestCase):
         self.assertIn(f"min = {PROGRESS_MIN}", t)
         self.assertRegex(t, rf"hearsay_intel_has_agent_trigger = yes \}} \}}\s*add = \{{\s*"
                             rf"value = scope:councillor_liege\.hearsay_intel_spy_level\s*multiply = {SPY_SPEED}\s*desc = hearsay_intel_progress_spy")
-        self.assertIn(f"value = {CATCH_BASE}", body["hearsay_intel_catch_pct"])
+        # Counted in whole levels and halved at the end; the tooltip shows the half percents.
+        self.assertRegex(body["hearsay_intel_catch_pct"], rf"value = {2 * CATCH_BASE:g}\s+add = hearsay_intel_guard\s+"
+                         rf"subtract = scope:councillor\.liege\.hearsay_intel_spy_level\s+multiply = 0\.5\s+min = {CATCH_MIN}\s")
+        self.assertIn("SCOPE.ScriptValue('hearsay_intel_catch_pct')|1]", (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8"))
         self.assertIn("add = aptitude:hearsay_foreign_agent_court_position", body["hearsay_intel_spy_level"])
-        self.assertIn(f"min = {CATCH_MIN}", body["hearsay_intel_catch_pct"])
-        self.assertIn(f"max = {CATCH_MAX}", body["hearsay_intel_catch_pct"])
 
     def test_their_spymaster_tells_no_more_than_a_faint_rumor(self):
         """The tooltip names what guards them, so it may only tell F-C from B-S, the width of a faint rumor."""
@@ -324,11 +325,11 @@ class TestIntel(unittest.TestCase):
         self.assertIn("custom_scaling_employer_modifier_description = {", p)
         self.assertNotIn("custom_employer_modifier_description", p)
         yml = (ROOT / "localization/english/hearsay_intel_l_english.yml").read_text(encoding="utf-8")
-        for level, cut in zip(("terrible", "poor", "average", "good", "excellent"), AGENT_CUTS):
+        for n, (level, cut) in enumerate(zip(("terrible", "poor", "average", "good", "excellent"), AGENT_CUTS), 1):
             self.assertIn(f"hearsay_foreign_agent_discovery_{level}", p)
             line = yml.split(f" hearsay_foreign_agent_discovery_{level}:")[1].splitlines()[0]
             self.assertIn(f"-{cut}%", line)
-            self.assertIn(f"+{SPY_SPEED * cut}#!", line)
+            self.assertIn(f"+{SPY_SPEED * n}#!", line)
         self.assertIn(f"-{AGENT_CUTS[0]}% to -{AGENT_CUTS[-1]}%", yml.split(" hearsay_foreign_agent_discovery_range:")[1].splitlines()[0])
 
     def test_task_icon_exists_and_is_not_find_secrets(self):

@@ -154,7 +154,8 @@ knowledge:
   The progress tooltip has a line for each part.
 - Guard (`hearsay_intel_guard`): 1 for a target with a spymaster, 2 from intrigue 13 (grade B). Tooltips show what it does,
   so it tells no more than a faint rumor.
-- Discovery: a monthly roll of 5 + guard − spy level, clamped 1–8%.
+- Discovery: a monthly roll of half of (5 + guard − spy level), at least 0.5%. Halved before 1.7: over all five
+  reports it was 74% without a spy, now 48% (average spy 23%).
   - The live percentage shows in the task tooltip through `SCOPE.ScriptValue('hearsay_intel_catch_pct')`.
   - When caught: −25 opinion (`hearsay_caught_spying_opinion`, decays over 5 years) and the network lies low
     for 3 months (`var:hearsay_intel_lying_low` on the player; no progress and no rolls).
@@ -185,7 +186,7 @@ knowledge:
   - uses the vanilla validity trigger and hooks, and vanilla candidate scoring;
   - Translator's sealed-letters icon, copied under our key;
   - shows "Initial Enemy Hostile Scheme Success Chance −2…−10%" and "Chance of discovery while gathering
-    intelligence −1…−5%" and "Monthly progress +2…+10" per aptitude level, through `custom_scaling_employer_modifier_description`.
+    intelligence −0.5…−2.5%" and "Monthly progress +2…+10" per aptitude level, through `custom_scaling_employer_modifier_description`.
 - The county is picked in the game's own picker, recolored: the hue says how many reports are left (green five, red one,
   grey none), the strength of the color how great the ruler is (`hearsay_intel_reports_left`, `hearsay_intel_rank`).
   `tools/gen_intel_map.py` writes the map mode and the paintings.
