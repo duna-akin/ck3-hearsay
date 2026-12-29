@@ -62,12 +62,11 @@ class TestIntelMap(unittest.TestCase):
                          [(str(r), f"hearsay_intel_strength_{r}") for r in gen.RANKS])
         for n in gen.REPORTS:  # the word has the very color of the map
             rgb = ",".join(f"{c / 255:.2f}" for c in gen.color(n, 3))
-            self.assertRegex(texts[f"hearsay_intel_hue_{n}"], rf"^#color:\{{{re.escape(rgb)}\}} [\w ]+#!: {n} of 5 reports left$")
+            self.assertRegex(texts[f"hearsay_intel_hue_{n}"], rf"^#color:\{{{re.escape(rgb)}\}} [\w ]+#!: {n} of 5 reports left\\n$")
         # Only while the map shows these colors, not in the council window.
-        self.assertEqual(texts["hearsay_intel_map_reason"],
-                         f"[SelectLocalization( IsMapMode('{gen.MODE}'), 'hearsay_intel_map_reason_shown', 'hearsay_veil_none' )]")
-        for custom in ("HearsayIntelHue", "HearsayIntelStrength", "HearsayIntelStanding"):
-            self.assertIn(f"county.GetHolder.Custom('{custom}')", texts["hearsay_intel_map_reason_shown"])
+        # In one text: a text within a text no longer knows the county.
+        self.assertEqual(texts["hearsay_intel_map_reason"], "".join(
+            f"[Select_CString( IsMapMode('{gen.MODE}'), county.GetHolder.Custom('HearsayIntel{c}'), '' )]" for c in ("Hue", "Strength", "Standing")))
         task = read("common/council_tasks/hearsay_council_tasks.txt")
         self.assertRegex(task, r"effect_desc = \{\s*triggered_desc = \{\s*trigger = \{ exists = scope:county \}\s*desc = hearsay_intel_map_reason\s*\}")
 
