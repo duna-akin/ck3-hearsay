@@ -20,17 +20,18 @@ class TestIntelMap(unittest.TestCase):
         for rel, build in gen.FILES.items():
             self.assertEqual(read(rel), build(), rel)
 
-    def test_every_case_has_its_own_color(self):
-        colors = [gen.color(n, r) for n in gen.REPORTS for r in gen.RANKS] + [gen.NOTHING]
-        self.assertEqual(len(set(colors)), 21)
+    def test_color_counts_reports_and_rank(self):
+        table = {r: [gen.worth(n, r) for n in gen.REPORTS] for r in range(4)}
+        self.assertEqual(table, {3: [5, 4, 3, 2, 1], 2: [4, 3, 2, 2, 1], 1: [3, 2, 2, 1, 1], 0: [2, 2, 1, 1, 1]})
+        colors = [gen.color(w) for w in gen.WORTHS] + [gen.NOTHING]
+        self.assertEqual(len(set(colors)), 6)
         self.assertTrue(all(0 <= c <= 255 for rgb in colors for c in rgb))
-        for n in gen.REPORTS:  # a greater ruler is always the brighter one
-            shades = [max(gen.color(n, r)) for r in gen.RANKS]
-            self.assertEqual(shades, sorted(shades, reverse=True))
-        green, red = gen.color(5, 3), gen.color(1, 3)
+        green, red = gen.color(5), gen.color(1)
         self.assertGreater(green[1], green[0])
         self.assertGreater(red[0], red[1])
-        self.assertEqual(lint.top_level_blocks(gen.build_guis())["hearsay_intel_paint_map"].count("set_title_color"), 21)
+        painting = lint.top_level_blocks(gen.build_guis())["hearsay_intel_paint_map"]
+        self.assertEqual(painting.count("set_title_color"), 6)
+        self.assertIn("value = hearsay_intel_worth", painting)
 
     def test_values_cover_every_report(self):
         values = lint.top_level_blocks(read("common/script_values/hearsay_intel_values.txt"))
@@ -39,6 +40,9 @@ class TestIntelMap(unittest.TestCase):
         self.assertEqual([t for t, _ in left], [t for t, _ in following])
         self.assertEqual([n for _, n in following], list("12345"))
         self.assertIn("max = 3", values["hearsay_intel_rank"])
+        self.assertEqual(" ".join(values["hearsay_intel_worth"].split()),  # as gen.worth
+                         "value = hearsay_intel_rank add = 2 multiply = hearsay_intel_reports_left divide = 5 round = yes "
+                         "if = { limit = { hearsay_intel_reports_left > 0 } min = 1 }")
 
     def test_picker_paints_and_explains(self):
         window = read("gui/window_council.gui").split('name = "potential_task_location_window"')[1].split("types CouncilWindow")[0]
@@ -56,17 +60,19 @@ class TestIntelMap(unittest.TestCase):
     def test_each_county_says_why_it_has_its_color(self):
         loc = lint.top_level_blocks(read("common/customizable_localization/hearsay_intel_loc.txt"))
         texts = dict(gen.playset.LOC_LINE.findall(read("localization/english/hearsay_intel_l_english.yml")))
-        self.assertEqual(re.findall(r"hearsay_intel_reports_left = (\d) \}\s*localization_key = (\w+)", loc["HearsayIntelHue"]),
-                         [(str(n), f"hearsay_intel_hue_{n}") for n in gen.REPORTS])
-        self.assertEqual(re.findall(r"hearsay_intel_rank = (\d) \}\s*localization_key = (\w+)", loc["HearsayIntelStrength"]),
-                         [(str(r), f"hearsay_intel_strength_{r}") for r in gen.RANKS])
-        for n in gen.REPORTS:  # the word has the very color of the map
-            rgb = ",".join(f"{c / 255:.2f}" for c in gen.color(n, 3))
-            self.assertRegex(texts[f"hearsay_intel_hue_{n}"], rf"^#color:\{{{re.escape(rgb)}\}} [\w ]+#!: {n} of 5 reports left\\n$")
+        for name, value, key, cases in (("HearsayIntelWorth", "worth", "worth", gen.WORTHS),
+                                        ("HearsayIntelReports", "reports_left", "reports", gen.REPORTS)):
+            self.assertEqual(re.findall(rf"hearsay_intel_{value} = (\d) \}}\s*localization_key = (\w+)", loc[name]),
+                             [(str(n), f"hearsay_intel_{key}_{n}") for n in cases])
+        for n in gen.WORTHS:  # the word has the very color of the map
+            rgb = ",".join(f"{c / 255:.2f}" for c in gen.color(n))
+            self.assertRegex(texts[f"hearsay_intel_worth_{n}"], rf"^#color:\{{{re.escape(rgb)}\}} [\w ]+#!: [\w ]+\\n$")
+        for n in gen.REPORTS:
+            self.assertTrue(texts[f"hearsay_intel_reports_{n}"].startswith(f"{n} of 5 reports left"))
         # Only while the map shows these colors, not in the council window.
         # In one text: a text within a text no longer knows the county.
         self.assertEqual(texts["hearsay_intel_map_reason"], "".join(
-            f"[Select_CString( IsMapMode('{gen.MODE}'), county.GetHolder.Custom('HearsayIntel{c}'), '' )]" for c in ("Hue", "Strength", "Standing")))
+            f"[Select_CString( IsMapMode('{gen.MODE}'), county.GetHolder.Custom('HearsayIntel{c}'), '' )]" for c in ("Worth", "Reports", "Standing")))
         task = read("common/council_tasks/hearsay_council_tasks.txt")
         self.assertRegex(task, r"effect_desc = \{\s*triggered_desc = \{\s*trigger = \{ exists = scope:county \}\s*desc = hearsay_intel_map_reason\s*\}")
 

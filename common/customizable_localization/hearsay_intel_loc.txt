@@ -1,48 +1,52 @@
 ﻿# Root = the holder of a county on the map of Gather Intelligence: why it has its color (tools/gen_intel_map.py).
-HearsayIntelHue = {
+HearsayIntelWorth = {
 	type = character
 	text = {
-		trigger = { hearsay_intel_reports_left = 5 }
-		localization_key = hearsay_intel_hue_5
+		trigger = { hearsay_intel_worth = 5 }
+		localization_key = hearsay_intel_worth_5
 	}
 	text = {
-		trigger = { hearsay_intel_reports_left = 4 }
-		localization_key = hearsay_intel_hue_4
+		trigger = { hearsay_intel_worth = 4 }
+		localization_key = hearsay_intel_worth_4
 	}
 	text = {
-		trigger = { hearsay_intel_reports_left = 3 }
-		localization_key = hearsay_intel_hue_3
+		trigger = { hearsay_intel_worth = 3 }
+		localization_key = hearsay_intel_worth_3
 	}
 	text = {
-		trigger = { hearsay_intel_reports_left = 2 }
-		localization_key = hearsay_intel_hue_2
+		trigger = { hearsay_intel_worth = 2 }
+		localization_key = hearsay_intel_worth_2
 	}
 	text = {
-		trigger = { hearsay_intel_reports_left = 1 }
-		localization_key = hearsay_intel_hue_1
+		trigger = { hearsay_intel_worth = 1 }
+		localization_key = hearsay_intel_worth_1
 	}
 	text = {
 		fallback = yes
 		localization_key = hearsay_veil_none
 	}
 }
-HearsayIntelStrength = {
+HearsayIntelReports = {
 	type = character
 	text = {
-		trigger = { hearsay_intel_rank = 3 }
-		localization_key = hearsay_intel_strength_3
+		trigger = { hearsay_intel_reports_left = 5 }
+		localization_key = hearsay_intel_reports_5
 	}
 	text = {
-		trigger = { hearsay_intel_rank = 2 }
-		localization_key = hearsay_intel_strength_2
+		trigger = { hearsay_intel_reports_left = 4 }
+		localization_key = hearsay_intel_reports_4
 	}
 	text = {
-		trigger = { hearsay_intel_rank = 1 }
-		localization_key = hearsay_intel_strength_1
+		trigger = { hearsay_intel_reports_left = 3 }
+		localization_key = hearsay_intel_reports_3
 	}
 	text = {
-		trigger = { hearsay_intel_rank = 0 }
-		localization_key = hearsay_intel_strength_0
+		trigger = { hearsay_intel_reports_left = 2 }
+		localization_key = hearsay_intel_reports_2
+	}
+	text = {
+		trigger = { hearsay_intel_reports_left = 1 }
+		localization_key = hearsay_intel_reports_1
 	}
 	text = {
 		fallback = yes

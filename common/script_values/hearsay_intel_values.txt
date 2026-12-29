@@ -132,3 +132,16 @@ hearsay_intel_rank = {
 	}
 	max = 3
 }
+
+# Root = the target. The color on the map (0-5): the reports left, counted for less the lesser the ruler.
+hearsay_intel_worth = {
+	value = hearsay_intel_rank
+	add = 2
+	multiply = hearsay_intel_reports_left
+	divide = 5
+	round = yes
+	if = {
+		limit = { hearsay_intel_reports_left > 0 }
+		min = 1
+	}
+}
