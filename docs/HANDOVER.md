@@ -22,7 +22,7 @@ behind each feature.
 | 1.6.0 | Newcomers at court become known with time | on `main`, pushed; seen in game without the other mods |
 | next | Traits of the body hidden until the player has met them or heard talk; spies report on the family | on `feat/looks`; seen in game without the other mods |
 | next | Two more levels: known by reputation, confidant | on `feat/levels`; seen in game without the other mods |
-| next | Opinions between strangers hidden; half the chance of being caught spying | on `feat/opinions`; **not yet seen in game** |
+| next | Opinions between strangers hidden; half the chance of being caught spying | on `feat/opinions`; seen in game without other mods |
 | next | Rumor scenes with choices, other rumors as messages; spying again when there is someone new | on `feat/tales`; seen in game without the other mods |
 | 1.6.1 | Gold in the declare war window and the skill of foreign spymasters no longer leak; builds for Steam | on `main`, pushed; seen in game without the other mods |
 
