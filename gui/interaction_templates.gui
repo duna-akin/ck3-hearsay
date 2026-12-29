@@ -302,7 +302,18 @@ visible = "[StringIsEmpty( GuiScope.SetRoot( Character.MakeScope ).AddScope( 'tr
 							blockoverride "status_icons" {}
 						}
 
-						strength_balance = {
+						text_single = {
+	visible = "[Not( Not( StringIsEmpty( AllianceInfo.GetCharacter.Custom('HearsayMilExactFlag') ) ) )]"
+	text = "[AllianceInfo.GetCharacter.Custom('HearsayMilStrength')]"
+	tooltip = "[AllianceInfo.GetCharacter.Custom('HearsayMilQuality')]"
+	default_format = "#high"
+	align = center|nobaseline
+	layoutpolicy_vertical = expanding
+}
+strength_balance = {
+	blockoverride "StrengthBalanceVisible" {
+		visible = "[And( GuiMilitaryStrength.ShouldShow, Not( StringIsEmpty( AllianceInfo.GetCharacter.Custom('HearsayMilExactFlag') ) ) )]"
+	}
 							datacontext = "[AllianceInfo.GetMilitaryInfo]"
 							blockoverride "StrengthBalanceAllies" {}
 						}

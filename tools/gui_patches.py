@@ -496,6 +496,13 @@ MIV_VASSALS = [
      lambda m: f"{m.group(1)}And( {lvl(DEF)}, {m.group(2)} ){m.group(3)}"),
 ]
 
+def balance(who: str, start: str) -> str:
+    """The game's comparison of strength only when the truth is known, else the estimate."""
+    return (estimate_text(f"Not( {lvl(who)} )", f"{who}.Custom('HearsayMilStrength')", f"{who}.Custom('HearsayMilQuality')")
+            + start + '\n\tblockoverride "StrengthBalanceVisible" {\n\t\tvisible = '
+            f'"[And( GuiMilitaryStrength.ShouldShow, {lvl(who)} )]"\n\t}}')
+
+
 PATCHES = {
     "gui/window_council.gui": INTEL_MAP + [
         masked,
@@ -558,10 +565,7 @@ PATCHES = {
          lambda m: f"And3( {m.group(0)}, ClaimantEntry.IsCharacter, {lvl('ClaimantEntry.GetCharacter')} )"),
     ],
     "gui/window_title_claimants.gui": [
-        (r'strength_balance = \{(?=\s*\n\s*name = "strength_balance"\s*\n\s*datacontext = "\[GuiClaimant)', 1, lambda m:
-         estimate_text(f"Not( {lvl(CLAIMANT)} )", f"{CLAIMANT}.Custom('HearsayMilStrength')", f"{CLAIMANT}.Custom('HearsayMilQuality')")
-         + m.group(0) + '\n\tblockoverride "StrengthBalanceVisible" {\n\t\tvisible = '
-         f'"[And( GuiMilitaryStrength.ShouldShow, {lvl(CLAIMANT)} )]"\n\t}}'),
+        (r'strength_balance = \{(?=\s*\n\s*name = "strength_balance"\s*\n\s*datacontext = "\[GuiClaimant)', 1, lambda m: balance(CLAIMANT, m.group(0))),
     ],
     "gui/window_character_finder.gui": FINDER,
     "gui/interaction_marriage.gui": MARRIAGE + [slot_overrides, masked],
@@ -575,6 +579,8 @@ PATCHES = {
         (r"### ITEM MILITARY ###", 1, lambda m: m.group(0) + "\n" + estimate_text(
             f"And( CharacterInteractionConfirmationWindow.GetInteraction.ShowsMilitaryStrength, Not( {lvl(PICKED)} ) )",
             f"{PICKED}.Custom('HearsayMilStrength')", f"{PICKED}.Custom('HearsayMilQuality')")),
+        # An ally to be won by a marriage.
+        (r'strength_balance = \{(?=\s*\n\s*datacontext = "\[AllianceInfo)', 1, lambda m: balance("AllianceInfo.GetCharacter", m.group(0))),
     ],
     "gui/window_appoint_tax_collector.gui": [masked, close_gaps],
     "gui/window_court_position_appoint.gui": [masked, close_gaps],

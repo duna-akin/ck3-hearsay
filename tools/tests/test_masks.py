@@ -234,6 +234,13 @@ class TestMasks(unittest.TestCase):
         for text in ("[Character.GetOpinionOf( Character.GetLiege )|=]", "[recipient.GetOpinionOf( GetPlayer )|+=]"):
             self.assertEqual(masks.mask(text), text)
 
+    def test_every_strength_balance_is_guarded(self):
+        """The widget prints true soldiers, and nothing in it says whose."""
+        for path in sorted((ROOT / "gui").rglob("*.gui")):
+            text = path.read_text(encoding="utf-8-sig")
+            for use in re.finditer(r"(?<!type )\bstrength_balance = \{", text):
+                self.assertRegex(text[use.start():use.start() + 400], "HearsayMil|hearsay_mil", f"{path.name}:{text.count(chr(10), 0, use.start()) + 1}")
+
     def test_offers_do_not_tell_a_strangers_opinion(self):
         lines = read_yml("localization/replace/english/zzz_hearsay_masked_lines_l_english.yml")
         for key, (who, _) in masks.OFFERS.items():
