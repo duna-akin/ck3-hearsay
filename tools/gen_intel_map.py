@@ -26,8 +26,8 @@ def worth(reports: int, rank: int) -> int:
 
 
 def color(prize: int) -> tuple[int, int, int]:
-    """From green for the greatest prize to a darker red for the least."""
-    return tuple(round(255 * c) for c in colorsys.hsv_to_rgb((prize - 1) / 4 * 0.36, 0.9, 0.6 + 0.07 * prize))
+    """From green for the greatest prize to a slightly darker red for the least."""
+    return tuple(round(255 * c) for c in colorsys.hsv_to_rgb((prize - 1) / 4 * 0.36, 0.9, 0.73 + 0.04 * prize))
 
 
 def _paint(rgb, baronies: str = "every_direct_de_jure_vassal_title") -> str:

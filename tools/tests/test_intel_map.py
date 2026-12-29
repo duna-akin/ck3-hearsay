@@ -29,6 +29,7 @@ class TestIntelMap(unittest.TestCase):
         green, red = gen.color(5), gen.color(1)
         self.assertGreater(green[1], green[0])
         self.assertGreater(red[0], red[1])
+        self.assertGreater(red[0], 190)  # still readable as a word in a dark tooltip
         painting = lint.top_level_blocks(gen.build_guis())["hearsay_intel_paint_map"]
         self.assertEqual(painting.count("set_title_color"), 6)
         self.assertIn("value = hearsay_intel_worth", painting)

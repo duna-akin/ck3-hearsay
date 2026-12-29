@@ -17,22 +17,22 @@ hearsay_intel_paint_map = {
 				limit = { tier = tier_county }
 				if = {
 					limit = { local_var:hearsay_worth = 5 }
-					every_direct_de_jure_vassal_title = { set_title_color = { 24 242 59 } }
+					every_direct_de_jure_vassal_title = { set_title_color = { 24 237 58 } }
 				}
 				else_if = {
 					limit = { local_var:hearsay_worth = 4 }
-					every_direct_de_jure_vassal_title = { set_title_color = { 99 224 22 } }
+					every_direct_de_jure_vassal_title = { set_title_color = { 100 227 23 } }
 				}
 				else_if = {
 					limit = { local_var:hearsay_worth = 3 }
-					every_direct_de_jure_vassal_title = { set_title_color = { 192 207 21 } }
+					every_direct_de_jure_vassal_title = { set_title_color = { 201 217 22 } }
 				}
 				else_if = {
 					limit = { local_var:hearsay_worth = 2 }
-					every_direct_de_jure_vassal_title = { set_title_color = { 189 111 19 } }
+					every_direct_de_jure_vassal_title = { set_title_color = { 207 121 21 } }
 				}
 				else = {
-					every_direct_de_jure_vassal_title = { set_title_color = { 171 17 17 } }
+					every_direct_de_jure_vassal_title = { set_title_color = { 196 20 20 } }
 				}
 			}
 		}
