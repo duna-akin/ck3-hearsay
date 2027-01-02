@@ -28,10 +28,11 @@ behind each feature.
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`.
-- Two launcher entries, both outside the repo and both at `version="1.7.0"`:
-  - `../hearsay.mod`, called "Hearsay (dev)": this repo, for the author's playset. Never upload it: the launcher sends the whole
+- Two launcher entries, both outside the repo, both at `version="1.7.0"` and both called "Hearsay" (the launcher takes the name from
+  `descriptor.mod` in the folder). Tell them apart by the directory in the upload window:
+  - `../hearsay.mod`, directory `mod/hearsay`: this repo, for the author's playset. Never upload it: the launcher sends the whole
     folder, with `.git`, the notes and the windows of other mods.
-  - `../hearsay_steam.mod`, called "Hearsay": the release in `../hearsay_steam`, the only one to upload.
+  - `../hearsay_steam.mod`, directory `mod/hearsay_steam`: the release, the only one to upload.
 
 ## Environment
 
