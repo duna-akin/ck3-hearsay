@@ -38,6 +38,14 @@ class TestRelease(unittest.TestCase):
         # A window only the plain version replaces gets the form of the collection back.
         self.assertEqual(got, {"gui/a.gui": "mod", "gui/extra.gui": "mod", "gui/knights.gui": "mod"})
 
+    def test_one_mod_replaces_its_target_as_a_whole(self):
+        root = self.target("work", "steam")
+        (root / "work/descriptor.mod").write_text("new")
+        (root / "work/tools").mkdir()
+        (root / "steam/gui").mkdir()
+        release.install(root / "work", root / "steam")
+        self.assertEqual([p.name for p in (root / "steam").iterdir()], ["descriptor.mod"])
+
     def test_patch_descriptor(self):
         text = release.patch_descriptor((release.ROOT / "descriptor.mod").read_text())
         self.assertIn('name="Hearsay - IHC Patch"', text)

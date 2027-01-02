@@ -1,6 +1,7 @@
 """Build what goes on Steam, without the tools: Hearsay itself, and its patch for the Immersive Historical Collection (IHC).
 
-Usage: python3 tools/release.py <folder>        writes <folder>/hearsay and <folder>/hearsay_ihc
+Usage: python3 tools/release.py <folder>             writes <folder>/hearsay and <folder>/hearsay_ihc
+       python3 tools/release.py --hearsay <target>  writes Hearsay alone to <target>, whatever the playset
 
 Hearsay is made from the game alone. The repository holds the version for the author's playset, which is IHC, so the patch is
 what differs between the two. Takes the last commit, generates and checks everything in a temporary folder, and replaces the
@@ -58,6 +59,38 @@ def write_patch(mine: pathlib.Path, plain: pathlib.Path, mods: list[pathlib.Path
         shutil.copyfile(path, patch / rel)
 
 
+def install(source: pathlib.Path, target: pathlib.Path) -> None:
+    """Replace the target with what ships of the source."""
+    if target.exists():
+        shutil.rmtree(target)
+    target.mkdir()
+    for name in SHIPPED:
+        if (source / name).exists():
+            (source / name).rename(target / name)
+
+
+def make_plain(work: pathlib.Path) -> None:
+    """Turn a clone of the repository into the version made from the game alone, and check it."""
+    for rel in GENERATED:
+        shutil.rmtree(work / rel)
+    for name in GENERATORS:
+        run(work, f"tools/{name}.py")
+    checks = ["tools/lint.py", "tools/check_gui_bases.py",
+              *(p.relative_to(work).as_posix() for p in sorted((work / "tools/tests").glob("test_*.py")))]
+    with ThreadPoolExecutor() as pool:
+        list(pool.map(lambda script: run(work, script), checks))
+
+
+def build_hearsay(target: pathlib.Path) -> None:
+    check_target(target)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
+        work = pathlib.Path(tmp) / "hearsay"
+        subprocess.run(["git", "clone", "-q", str(ROOT), str(work)], check=True)
+        make_plain(work)
+        install(work, target)
+
+
 def build(folder: pathlib.Path) -> None:
     targets = {name: folder / name for name in ("hearsay", "hearsay_ihc")}
     for target in targets.values():
@@ -71,28 +104,19 @@ def build(folder: pathlib.Path) -> None:
         work, mine, patch = (pathlib.Path(tmp) / name for name in ("hearsay", "mine", "hearsay_ihc"))
         subprocess.run(["git", "clone", "-q", str(ROOT), str(work)], check=True)
         shutil.copytree(work, mine)
-        for rel in GENERATED:
-            shutil.rmtree(work / rel)
-        for name in GENERATORS:
-            run(work, f"tools/{name}.py")
-        checks = ["tools/lint.py", "tools/check_gui_bases.py",
-                  *(p.relative_to(work).as_posix() for p in sorted((work / "tools/tests").glob("test_*.py")))]
-        with ThreadPoolExecutor() as pool:
-            list(pool.map(lambda script: run(work, script), checks))
+        make_plain(work)
         write_patch(mine, work, mods, patch)
         (patch / "descriptor.mod").write_text(patch_descriptor((work / "descriptor.mod").read_text()))
         shutil.copyfile(work / "tools/ihc_thumbnail.png", patch / "thumbnail.png")
-        for source, target in ((work, targets["hearsay"]), (patch, targets["hearsay_ihc"])):
-            if target.exists():
-                shutil.rmtree(target)
-            target.mkdir()
-            for name in SHIPPED:
-                if (source / name).exists():
-                    (source / name).rename(target / name)
+        install(work, targets["hearsay"])
+        install(patch, targets["hearsay_ihc"])
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) == 3 and sys.argv[1] == "--hearsay":
+        build_hearsay(pathlib.Path(sys.argv[2]).resolve())
+    elif len(sys.argv) == 2 and not sys.argv[1].startswith("-"):
+        build(pathlib.Path(sys.argv[1]).resolve())
+    else:
         raise SystemExit(__doc__)
-    build(pathlib.Path(sys.argv[1]).resolve())
-    print(f"Release built in {sys.argv[1]}")
+    print(f"Release built in {sys.argv[-1]}")
