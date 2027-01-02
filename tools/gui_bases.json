@@ -65,7 +65,7 @@
   },
   "gui/window_army_select_commander.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/workshop/content/1158310/3836988455/gui/window_army_select_commander.gui",
-    "sha256": "f54d9ec294af1c0b16ac1cdbf0a52003395e3f347636c71f7ba875dd28325e7c"
+    "sha256": "dd05e7a7ed236e0d3da524684cb4552f6fea6239cb51d17aec2b0f43dc427cf7"
   },
   "gui/window_artifact_details.gui": {
     "base": "/home/tuna/.local/share/Steam/steamapps/common/Crusader Kings III/game/gui/window_artifact_details.gui",
