@@ -9,6 +9,10 @@ GAME = pathlib.Path(os.path.expanduser("~/.local/share/Steam/steamapps/common/Cr
 HEARSAY = pathlib.Path(__file__).resolve().parent.parent
 # Set by release.py: build from the game alone, as if no mod were installed.
 PLAIN = bool(os.environ.get("HEARSAY_PLAIN"))
+# Hearsay in the launcher, as the repo and as the release. Neither is ever a base, also not when the tools run in a clone.
+OWN = (HEARSAY, PDX / "mod/hearsay", PDX / "mod/hearsay_steam")
+# Mods of the collection that the author switched off. The IHC patch is for the whole collection, so they count as enabled.
+SWITCHED_OFF = ("2992026311",)  # Council Advisors - UPDATED
 LOC_LINE = re.compile(r'^\s*([A-Za-z0-9_.\-]+):\d*\s*"(.*)"', re.M)
 
 
@@ -21,12 +25,13 @@ def enabled_mod_dirs() -> list[pathlib.Path]:
     try:
         rows = con.execute(
             "select m.dirPath from playsets p join playsets_mods pm on pm.playsetId = p.id "
-            "join mods m on m.id = pm.modId where p.isActive = 1 and pm.enabled = 1 order by pm.position"
+            "join mods m on m.id = pm.modId where p.isActive = 1 and (pm.enabled = 1 or m.steamId in "
+            f"({', '.join('?' * len(SWITCHED_OFF))})) order by pm.position", SWITCHED_OFF
         ).fetchall()
     finally:
         con.close()
     dirs = [pathlib.Path(r[0]) for r in rows if r[0]]
-    return [d for d in dirs if d.resolve() != HEARSAY]
+    return [d for d in dirs if d.resolve() not in OWN]
 
 
 def game_and_mod_dirs() -> list[pathlib.Path]:
