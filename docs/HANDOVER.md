@@ -5,7 +5,7 @@ letter-grade ranges, and foreign army strength shows as estimates. Knowledge imp
 war and a spymaster task. Read this file first, then the specs in `docs/superpowers/specs/` for the reasoning
 behind each feature.
 
-## Status (2026-12-28)
+## Status (2027-01-02)
 
 | Version | What | State |
 |---|---|---|
@@ -20,15 +20,18 @@ behind each feature.
 | 1.5.0 | Skills of all who serve the player as letters, Gather Intelligence only in diplomatic range | on `main`, pushed |
 | 1.6.0 | Personal modifiers hidden below a Reliable account | on `main`, pushed; seen in game |
 | 1.6.0 | Newcomers at court become known with time | on `main`, pushed; seen in game without the other mods |
-| next | Traits of the body hidden until the player has met them or heard talk; spies report on the family | on `feat/looks`; seen in game without the other mods |
-| next | Two more levels: known by reputation, confidant | on `feat/levels`; seen in game without the other mods |
-| next | Opinions between strangers hidden; half the chance of being caught spying | on `feat/opinions`; seen in game without other mods |
-| next | Rumor scenes with choices, other rumors as messages; spying again when there is someone new | on `feat/tales`; seen in game without the other mods |
 | 1.6.1 | Gold in the declare war window and the skill of foreign spymasters no longer leak; builds for Steam | on `main`, pushed; seen in game without the other mods |
+| 1.7.0 | Traits of the body hidden until the player has met them or heard talk; spies report on the family | on `main`, pushed; seen in game without the other mods |
+| 1.7.0 | Two more levels: known by reputation, confidant | on `main`, pushed; seen in game without the other mods |
+| 1.7.0 | Opinions between strangers hidden; half the chance of being caught spying | on `main`, pushed; seen in game without other mods |
+| 1.7.0 | Rumor scenes with choices, other rumors as messages; spying again when there is someone new | on `main`, pushed; seen in game without the other mods |
 
 - Repo: `~/.local/share/Paradox Interactive/Crusader Kings III/mod/hearsay/`, remote
   `git@github.com:duna-akin/ck3-hearsay.git`.
-- The launcher descriptor `../hearsay.mod` (outside the repo) is already at `version="1.6.1"`.
+- Two launcher entries, both outside the repo and both at `version="1.7.0"`:
+  - `../hearsay.mod`, called "Hearsay (dev)": this repo, for the author's playset. Never upload it: the launcher sends the whole
+    folder, with `.git`, the notes and the windows of other mods.
+  - `../hearsay_steam.mod`, called "Hearsay": the release in `../hearsay_steam`, the only one to upload.
 
 ## Environment
 
@@ -334,6 +337,8 @@ python3 tools/release.py <folder>                   # build both mods for Steam,
     (`playset.PLAIN`). What exists only in mods is listed in `FROM_MODS` (`gui_patches.py`, `gen_traits.py`).
   - `hearsay_ihc`: every file of the repo that differs from it, so both together are the repo. A window only the plain version
     replaces (knights) gets the form of the collection back. Rebuild it after each update of the collection.
+  - `release.py --hearsay ../hearsay_steam` builds the first one alone, whatever the playset. The launcher keeps the Steam id in its
+    database and in `hearsay_steam.mod`, so keep that file, and upload the rebuilt folder as an update.
   - The player sees only the playset version: look at the plain one in the sealed game (`MOD=<folder>/hearsay`).
 - Development docs: specs, plans, and spike results (in the v1.2 plan) are in `docs/superpowers/`.
 
@@ -410,7 +415,10 @@ python3 tools/release.py <folder>                   # build both mods for Steam,
 
 ## Open items
 
-- Release on Steam: both mods are built, the texts are in `docs/steam_page.txt` and `docs/steam_page_ihc.txt`. Still to do: the
-  upload by the player, then the links between the two pages. The patch was compared file by file, not run as a mod of its own.
+- Release on Steam: Hearsay 1.7.0 is built in `../hearsay_steam`, the text is `docs/steam_page.txt`. Still to do: the upload by the
+  player. Screenshots `4_marriage` and `5_finder` are older than hidden opinions and have to be taken again.
+- The IHC patch comes later: one base window (Prisoners of War - Reborn, `window_army_select_commander.gui`) has to be merged again, and
+  it needs Council Advisors switched on in the playset. Before it is published, ask the authors of the windows in it. Then add its
+  link to both pages. It was compared file by file, not run as a mod of its own.
 - Not yet seen in game: the maps of the kurultai tasks and of the real Convince De Jure (both need a DLC; stand-in tasks
   worked), prisoners in the outliner.
