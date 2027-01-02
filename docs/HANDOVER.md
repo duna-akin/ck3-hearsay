@@ -321,6 +321,7 @@ python3 tools/release.py <folder>                   # build both mods for Steam,
 ```
 
 - Every `common/` and `events/` file needs exactly one UTF-8 BOM. Loc files start with BOM + `l_english:`.
+- Mods of the collection that the author switches off go in `playset.SWITCHED_OFF`, so that the patch still fits the whole collection.
 - Generated files are committed. Never hand-edit them; change the generator and regenerate.
 - After a game or mod update, run `check_gui_bases.py`. If it fails, run `gen_mil.py gui` or, for a GUI type, `gen_traits.py types`;
   review the diff, then commit.
@@ -417,8 +418,7 @@ python3 tools/release.py <folder>                   # build both mods for Steam,
 
 - Release on Steam: Hearsay 1.7.0 is built in `../hearsay_steam`, the text is `docs/steam_page.txt`. Still to do: the upload by the
   player. Screenshots `4_marriage` and `5_finder` are older than hidden opinions and have to be taken again.
-- The IHC patch comes later: one base window (Prisoners of War - Reborn, `window_army_select_commander.gui`) has to be merged again, and
-  it needs Council Advisors switched on in the playset. Before it is published, ask the authors of the windows in it. Then add its
-  link to both pages. It was compared file by file, not run as a mod of its own.
+- The IHC patch builds again (`release.py <folder>`), but is not published: first ask the authors of the windows in it, then add
+  its link to both pages. It was compared file by file, not run as a mod of its own.
 - Not yet seen in game: the maps of the kurultai tasks and of the real Convince De Jure (both need a DLC; stand-in tasks
   worked), prisoners in the outliner.
