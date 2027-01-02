@@ -1,6 +1,6 @@
 [h1]Hearsay for the Immersive Historical Collection[/h1]
 
-[b]Hearsay[/b] (link: ADD AFTER THE UPLOAD) hides what your character should not know: skills, traits, armies and wealth of others. This patch makes it fit the [url=https://steamcommunity.com/workshop/filedetails/?id=3493464410]Immersive Historical Collection (IHC)[/url] by PreFire. The windows keep what the collection adds to them, and the traits and texts of its mods are hidden too.
+[b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3868890155]Hearsay[/url][/b] hides what your character should not know: skills, traits, armies and wealth of others. This patch makes it fit the [url=https://steamcommunity.com/workshop/filedetails/?id=3493464410]Immersive Historical Collection (IHC)[/url] by PreFire. The windows keep what the collection adds to them, and the traits and texts of its mods are hidden too.
 
 [h2]Load order[/h2]
 [olist]

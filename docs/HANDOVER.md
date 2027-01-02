@@ -418,7 +418,9 @@ python3 tools/release.py <folder>                   # build both mods for Steam,
 ## Open items
 
 - Release on Steam: Hearsay 1.7.0 is built in `../hearsay_steam`, seen in game without other mods on 2027-01-02, and the pictures are new.
-  The text is `docs/steam_page.txt`. Still to do: the upload by the player.
+  The text is `docs/steam_page.txt`. Uploaded on 2027-01-02: https://steamcommunity.com/sharedfiles/filedetails/?id=3868890155
+  For an update the upload window must show mod ID 3868890155 (type it in if it is empty, or Steam makes a second item), and the
+  description is sent again each time. Steam must be logged in, or the launcher says "Unknown error from Steam".
 - The IHC patch builds again (`release.py <folder>`), but is not published: first ask the authors of the windows in it, then add
   its link to both pages. It was compared file by file, not run as a mod of its own.
 - Not yet seen in game: the maps of the kurultai tasks and of the real Convince De Jure (both need a DLC; stand-in tasks
